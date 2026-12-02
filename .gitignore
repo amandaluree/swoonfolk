@@ -1,3 +1,13 @@
 # local tooling, not part of the app
 .claude/
 *.zip
+node_modules/
+# built copy of the web game for the native apps (npm run build)
+www/
+# native build output
+ios/App/Pods/
+ios/App/build/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties

@@ -1,0 +1,16 @@
+{
+  "appId": "com.swoonfolk.app",
+  "appName": "Swoonfolk",
+  "webDir": "www",
+  "backgroundColor": "#1d1030",
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#1d1030",
+      "showSpinner": false
+    },
+    "LocalNotifications": {
+      "iconColor": "#ff5c8a"
+    }
+  }
+}

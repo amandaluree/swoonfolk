@@ -36,7 +36,7 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
 
 ## Add-on packs
 
-Free on the web for now; planned as paid add-ons in the app stores. Unlock them from your profile.
+Free on the web. In the iPhone and Android apps they're one-time in-app purchases (with Restore purchases). Unlock them from your profile.
 
 - **🎡 Date Pack** (`date-pack.js`): 8 more dates: mini golf, amusement park, aquarium, cooking class, stargazing, roller rink, pottery class, escape room.
 - **🐺 Monster Pack** (`monster-pack.js`): werewolf, merfolk, vampire, fae, ghost, gargoyle, siren and centaur. Each comes as a guy, a girl, or nonbinary (you pick per profile), with their own 4-chapter story.
@@ -60,10 +60,18 @@ Up to 3 profiles, each its own persona with its own matches. Progress is saved i
 | `style.css` | All the styling |
 | `data.js` | Characters, chat lines, dates, relationships, consent lines, hangouts, break-ups and other content |
 | `stories.js` | The 4-chapter storyline for every character |
-| `heat-pack.js` | The 18+ Heat Pack content (starts empty; see the notes inside) |
+| `monster-pack.js`, `date-pack.js` | The add-on packs |
+| `heat-pack.js` | Draft of the future 18+ Heat Pack (not loaded) |
 | `app.js` | The game logic and screens |
+| `native.js` | Phone-app features (notifications, haptics, purchases); does nothing on the web |
+| `vendor/`, `fonts/` | Bundled avatar generator and Nunito font, so it works offline |
+| `privacy.html` | Privacy policy (linked from the stores) |
 
-No build step and no dependencies. Serve the folder with any static server, or use GitHub Pages.
+The website needs no build step: serve the folder with any static server, or use GitHub Pages.
+
+## Phone apps
+
+`ios/` and `android/` are Capacitor projects built in the cloud by Codemagic (`codemagic.yaml`). `npm run sync` copies the game into them. The full store checklist is in [APP_STORE.md](APP_STORE.md): accounts, signing, in-app purchases, listing text, age rating and privacy answers.
 
 ### About the Heat Pack
 

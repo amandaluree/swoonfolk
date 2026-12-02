@@ -7,6 +7,8 @@
   const PACK = typeof HEAT_PACK !== 'undefined' ? HEAT_PACK : null;
   const MONSTERS = typeof MONSTER_PACK !== 'undefined' && Array.isArray(MONSTER_PACK.creatures) ? MONSTER_PACK : null;
   const DATES = typeof DATE_PACK !== 'undefined' && DATE_PACK.venues ? DATE_PACK : null;
+  // phone features from native.js; everything no-ops on the website
+  const NATIVE = window.Native || { isNative: false, storeReady: false, haptic() {}, askNotifications: async () => false };
   // Date Pack venues join VENUES (so past dates always resolve) but are only offered once unlocked
   if (DATES) Object.entries(DATES.venues).forEach(([k, v]) => { VENUES[k] = { ...v, pack: true }; });
   const venueOpen = ([, v]) => !v.pack || state.datePack;
@@ -31,10 +33,12 @@
   }));
   const $screen = document.getElementById('screen');
   const $toast = document.getElementById('toast');
+  // avatars are drawn on the device (vendor/avatars.js); the DiceBear web API is only a fallback
+  const avatarSrc = params => window.SwoonAvatar ? window.SwoonAvatar(params) : AVATAR_API + '?' + new URLSearchParams(params);
   const CHAR = Object.fromEntries([...CHARACTERS, ...CREATURES].map(c => [c.id, {
     ...c,
     pr: PRONOUN_SETS[c.prUse || c.pronouns],
-    img: AVATAR_API + '?' + new URLSearchParams({ seed: c.id, ...AVATAR_BASE, ...(LOOKS[c.id] || {}) }),
+    get img() { return this._img || (this._img = avatarSrc({ seed: c.id, ...AVATAR_BASE, ...(LOOKS[c.id] || {}) })); },
   }]));
   const HOBBY = Object.fromEntries(HOBBIES.map(h => [h.id, h]));
   const POINTS = { love: 2, ok: 1, meh: 0 };
@@ -159,7 +163,7 @@
     }
     if (!('facialHair' in look)) p.facialHairProbability = '0';
     if (!('accessories' in look)) p.accessoriesProbability = '0';
-    return AVATAR_API + '?' + new URLSearchParams(p);
+    return avatarSrc(p);
   }
   function playerAvatar(size = 48, p = state.profile) {
     const img = p && p.look ? `<img src="${esc(lookUrl(p.look))}" alt="" onerror="this.remove()">` : '';
@@ -288,6 +292,10 @@
     m.energy = TIME_GATE.energy;
     m.restUntil = now() + TIME_GATE.restMinutes * 60000;
     m.log.push({ from: 'them', text: pick(TIME_GATE.signoff) });
+    if (NATIVE.isNative && !state.notifyAsked) { // the first time someone heads off, offer a heads-up when they're back
+      state.notifyAsked = true;
+      NATIVE.askNotifications().then(ok => { state.notify = ok; save(); });
+    }
     save();
     if (state.matches[id] === m) { refreshChat(id); if (view.screen === 'home') render(); }
   }
@@ -797,6 +805,40 @@
     save(); render();
     if (n) startDrip();
   }
+  /* ----- add-on packs: free toggles on the web, one-time purchases in the phone app ----- */
+  let packPrices = {}, storeBusy = false;
+  const PACK_NAMES = { datePack: 'Date Pack', monsterPack: 'Monster Pack' };
+  function grantPacks(list, announce) {
+    for (const k of list) {
+      if (k === 'monsterPack') unlockMonsters();
+      else if (k === 'datePack' && DATES && !state.datePack) { state.datePack = true; save(); }
+    }
+    if (announce) render();
+  }
+  function packButton(k) {
+    if (!NATIVE.isNative) return `<button class="btn primary slim" data-act="buyPack" data-arg="${k}">Unlock</button>`;
+    if (!NATIVE.storeReady) return '<span class="cost soon">Coming soon</span>';
+    return `<button class="btn primary slim" data-act="buyPack" data-arg="${k}" ${storeBusy ? 'disabled' : ''}>Unlock${packPrices[k] ? ' · ' + esc(packPrices[k]) : ''}</button>`;
+  }
+  async function buyPack(k) {
+    if (!NATIVE.isNative) return grantPacks([k], true); // free on the web
+    if (!NATIVE.storeReady || storeBusy) return;
+    storeBusy = true; render();
+    const ok = await NATIVE.buy(k);
+    storeBusy = false;
+    if (ok) { grantPacks([k], true); if (k === 'datePack') toast(null, '🎡 Date Pack unlocked', 'New dates are on the date list.', () => {}); }
+    else render(); // cancelled or failed: nothing changes
+  }
+  async function restorePacks() {
+    if (!NATIVE.storeReady || storeBusy) return;
+    storeBusy = true; render();
+    const got = await NATIVE.restore();
+    storeBusy = false;
+    grantPacks(got, true);
+    toast(null, got.length ? '✨ Purchases restored' : 'Nothing to restore',
+      got.length ? got.map(k => PACK_NAMES[k]).join(' + ') + ' unlocked.' : 'No pack purchases were found for this Apple ID / Google account.', () => {});
+  }
+
   function unlockMonsters() {
     if (!MONSTERS || state.monsterPack) return;
     state.monsterPack = true;
@@ -882,7 +924,8 @@
 
   let toastTimer = null;
   function toast(c, title, text, onClick) {
-    $toast.innerHTML = `${avatar(c, 38)}<div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+    NATIVE.haptic(c ? 'Medium' : 'Light');
+    $toast.innerHTML = `${c ? avatar(c, 38) : '<div class="av" style="--a:#ff5c8a;--b:#8b5cf6;--s:38px"><span>💞</span></div>'}<div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
     $toast.onclick = () => { $toast.classList.remove('show'); onClick(); };
     $toast.classList.add('show');
     clearTimeout(toastTimer);
@@ -1575,7 +1618,7 @@
       ${DATES && !state.datePack ? `<div class="pad"><div class="pack dp">
         <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
         <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
-        <button class="btn primary slim" data-act="unlockDates">Unlock</button></div></div>` : ''}`;
+        ${packButton('datePack')}</div></div>` : ''}`;
   }
 
   /* ----- the date ----- */
@@ -1705,16 +1748,16 @@
         </div>
         ${true ? `<div class="card">
           <h4>Add-on packs</h4>
-          <p class="hint" style="margin:0 0 10px">Free on the web for now. These will be paid add-ons in the app stores.</p>
+          <p class="hint" style="margin:0 0 10px">${NATIVE.isNative ? 'One-time purchases. Yours to keep, on every device signed in to the same store account.' : 'Free on the web for now. These are paid add-ons in the iPhone and Android apps.'}</p>
           <div class="packs">
             ${DATES ? `<div class="pack dp">
               <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
               <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
-              ${state.datePack ? '<span class="cost">Unlocked</span>' : '<button class="btn primary slim" data-act="unlockDates">Unlock</button>'}</div>` : ''}
+              ${state.datePack ? '<span class="cost">Unlocked</span>' : packButton('datePack')}</div>` : ''}
             ${MONSTERS ? `<div class="pack mp">
               <span class="p-emoji" aria-hidden="true">${CREATURE_TYPES.slice(0, 3).map(t => t.emoji).join('')}</span>
               <div><b>Monster Pack</b><small>${CREATURE_TYPES.length} creatures to date: ${CREATURE_TYPES.map(t => esc(t.creature.toLowerCase()) + 's').join(', ')}. Each with their own story.</small></div>
-              ${state.monsterPack ? '<span class="cost">Unlocked</span>' : '<button class="btn primary slim" data-act="unlockMonsters">Unlock</button>'}</div>
+              ${state.monsterPack ? '<span class="cost">Unlocked</span>' : packButton('monsterPack')}</div>
             ${state.monsterPack ? `<div class="creature-picks">
               <p class="hint" style="margin:0">Pick who you'd like to meet. Each creature comes as a guy, a girl or a nonbinary sweetheart.</p>
               ${CREATURE_TYPES.map((t, i) => {
@@ -1730,6 +1773,7 @@
               <div><b>Heat Pack · 18+</b><small>The 5th pepper: longer, more intimate scenes, slow burns and morning-afters.</small></div>
               ${state.heatPack && PACK ? '<span class="cost">Unlocked</span>' : '<span class="cost soon">Coming soon</span>'}</div>
           </div>
+          ${NATIVE.isNative && NATIVE.storeReady ? `<button class="btn ghost restore" data-act="restorePacks" ${storeBusy ? 'disabled' : ''}>↺ Restore purchases</button>` : ''}
         </div>` : ''}
         <div class="card">
           <h4>Appearance</h4>
@@ -1741,6 +1785,9 @@
           <h4>Motion</h4>
           <button class="toggle ${state.reduceMotion ? 'on' : ''}" data-act="toggleMotion" role="switch" aria-checked="${!!state.reduceMotion}">
             <span class="knob"></span> Reduce animations</button>
+          ${NATIVE.isNative ? `<h4>Notifications</h4>
+          <button class="toggle ${state.notify ? 'on' : ''}" data-act="toggleNotify" role="switch" aria-checked="${!!state.notify}">
+            <span class="knob"></span> Tell me when matches are back</button>` : ''}
         </div>
         <div class="card">
           <h4>Your profiles (${state.slots.filter(s => s.profile).length}/${MAX_PROFILES})</h4>
@@ -1752,6 +1799,7 @@
           </div>
         </div>
         <button class="btn danger" data-act="reset">Delete this profile</button>
+        <p class="legal"><a href="https://amandaluree.github.io/swoonfolk/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · Everyone here is fictional. Your save stays on this device.</p>
       </div>`;
   }
 
@@ -1840,9 +1888,19 @@
     packNo() { view.packAsk = false; render(); },
     packOff() { state.heatPack = false; if (state.spice > 4) state.spice = 4; save(); render(); },
     claimStreak() { claimStreak(); },
-    unlockMonsters() { unlockMonsters(); },
+    unlockMonsters() { buyPack('monsterPack'); },
+    buyPack(k) { if (PACK_NAMES[k]) buyPack(k); },
+    restorePacks() { restorePacks(); },
+    async toggleNotify() {
+      if (state.notify) state.notify = false;
+      else {
+        state.notify = await NATIVE.askNotifications();
+        if (!state.notify) toast(null, 'Notifications are off', 'You can turn them on for Swoonfolk in your phone\'s Settings.', () => {});
+      }
+      state.notifyAsked = true; save(); render();
+    },
     setCreature(arg) { setCreature(arg); },
-    unlockDates() { if (DATES) { state.datePack = true; save(); render(); } },
+    unlockDates() { if (DATES) buyPack('datePack'); },
     playStory() { playStory(); },
     resumeStory() { const m = state.matches[view.id]; if (!busy && m.storyRun) storyAdvance(view.id, m); },
     memories(id) { go({ screen: 'memories', id }); },
@@ -1918,6 +1976,7 @@
   $screen.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
+    NATIVE.haptic();
     ACTIONS[el.dataset.act](el.dataset.arg, el);
   });
   $screen.addEventListener('input', e => {
@@ -1955,6 +2014,46 @@
     html.classList.toggle('reduce-motion', !!state.reduceMotion);
   }
   applyTheme();
+
+  /* ---------- phone app (Capacitor): purchases, notifications, back button ---------- */
+  if (NATIVE.isNative) {
+    // packs you own come from the App Store / Google Play (never revoked here on a flaky connection)
+    NATIVE.initStore().then(async ok => {
+      if (!ok) return;
+      packPrices = await NATIVE.prices();
+      grantPacks(await NATIVE.owned(), false);
+      if (view.screen === 'me' || view.screen === 'venues') render();
+    });
+    // reminders only while the app is closed; in the app, the usual toasts do the job
+    const NOTE_BACK = 1000, NOTE_MISS = 2000;
+    let noteIds = [];
+    NATIVE.onPause(() => {
+      if (!state.profile || !state.notify) return;
+      noteIds = [];
+      state.order.forEach((id, i) => {
+        const m = state.matches[id];
+        if (isActive(m) && m.restUntil > now()) {
+          NATIVE.notifyAt(NOTE_BACK + i, `${CHAR[id].name} is back 💬`, 'Free to chat again.', m.restUntil);
+          noteIds.push(NOTE_BACK + i);
+        }
+      });
+      const talker = state.order.find(id => isActive(state.matches[id]) && state.matches[id].step >= 3);
+      if (talker) { // matches the "welcome back" texts catchUp() adds after a long break
+        NATIVE.notifyAt(NOTE_MISS, `${CHAR[talker].name} texted you`, 'Your matches are wondering where you went 💌', now() + 6 * 3600000);
+        noteIds.push(NOTE_MISS);
+      }
+    });
+    NATIVE.onResume(() => {
+      NATIVE.cancelNotify(noteIds); noteIds = [];
+      catchUp(); save();
+      if (['home', 'chat'].includes(view.screen) && !busy) render();
+    });
+    NATIVE.onBack(() => {
+      if (busy) return;
+      if (view.screen === 'home' || view.screen === 'onboard') NATIVE.minimize();
+      else go({ screen: 'home' });
+    });
+  }
 
   catchUp();
   render();

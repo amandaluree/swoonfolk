@@ -1,3 +1,10 @@
+/* Nunito (SIL Open Font License), bundled in fonts/ */
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 400; font-display: swap; src: url('fonts/nunito-400.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 600; font-display: swap; src: url('fonts/nunito-600.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 700; font-display: swap; src: url('fonts/nunito-700.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 800; font-display: swap; src: url('fonts/nunito-800.woff2') format('woff2'); }
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 900; font-display: swap; src: url('fonts/nunito-900.woff2') format('woff2'); }
+
 :root {
   --pink: #ff5c8a;
   --pink-2: #ff8fb1;
@@ -507,7 +514,11 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .pack div { flex: 1; min-width: 0; }
 .pack b { display: block; font-size: 15px; }
 .pack small { font-size: 12px; opacity: .85; line-height: 1.35; display: block; }
-.pack .btn.slim { padding: 8px 14px; flex: none; }
+.pack { flex-wrap: wrap; align-items: flex-start; padding: 14px; }
+.pack .p-emoji { font-size: 22px; white-space: nowrap; letter-spacing: 2px; line-height: 1.2; }
+.pack > div { flex: 1 1 140px; }
+.pack > .btn.slim, .pack > .cost { flex: 1 1 100%; width: auto; margin-top: 2px; text-align: center; }
+.pack > .btn.slim { padding: 10px 14px; }
 .pack.dp { --a: #fbd786; --b: #f7797d; }
 .fav.new { background: rgba(255, 255, 255, .85); color: #7a2a4a; }
 .creature-picks { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
@@ -521,6 +532,13 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .pep.soon { opacity: .45; filter: none; border-style: dashed; }
 .pep.soon i { background: linear-gradient(135deg, #ffd3a5, #fd6585); color: #3a1020; }
 .pack.teaser { opacity: .85; }
+.btn.ghost.restore { display: block; margin: 8px auto 0; font-size: 14px; padding: 8px 14px; }
+.legal { text-align: center; font-size: 12px; color: var(--muted); margin: 14px 16px 24px; line-height: 1.5; }
+.legal a { color: var(--pink-ink, var(--pink)); font-weight: 700; }
+/* phone app: the real status bar replaces the pretend one; keep clear of notches and home bars */
+.native .statusbar { display: none; }
+.native .phone { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+.native .toast { top: calc(10px + env(safe-area-inset-top)); }
 .cost.soon { background: rgba(255, 255, 255, .7); color: #7a2a4a; white-space: nowrap; }
 .btn-row.wrap { flex-wrap: wrap; }
 .btn-row.wrap .btn { flex: 1 1 auto; }
