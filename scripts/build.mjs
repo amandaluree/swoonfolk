@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const out = join(root, 'www');
-const FILES = ['index.html', 'style.css', 'native.js', 'data.js', 'stories.js', 'monster-pack.js', 'date-pack.js', 'dark-pack.js', 'games-pack.js', 'games-pack.css', 'app.js'];
+const FILES = ['index.html', 'style.css', 'native.js', 'data.js', 'stories.js', 'monster-pack.js', 'date-pack.js', 'dark-pack.js', 'games-pack.js', 'games-pack.css', 'special-dates.js', 'bonus-a.js', 'bonus-b.js', 'bonus-packs.js', 'app.js'];
 const DIRS = ['vendor', 'fonts'];
 
 rmSync(out, { recursive: true, force: true });

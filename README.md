@@ -7,10 +7,11 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
 ## How it plays
 
 1. **Make a profile**: name, gender (or describe your own), pronouns (including custom), who you're interested in, hobbies, the vibe you're after, and your own avatar.
-2. **Get matches**: people who fit your interests and age range (an 18–99 slider in your profile) trickle in as phone-style notifications. Shared hobbies rank higher, and every optional profile detail brings one more match.
+2. **Get matches**: people who fit your interests trickle in as phone-style notifications. The 18–99 age slider in your profile sets how old everyone is: characters keep their age if it's in your range, otherwise they're shifted into it (same order, older stays older). Shared hobbies rank higher, and every optional profile detail brings one more match.
 3. **Chat**: pick your replies. Every match has a personality (sweet, witty, or adventurous) and reacts differently to 💗 sweet, 😏 witty, and 🔥 bold answers. They text you first sometimes, too, and notice if you leave them on read. When they ask about your favorite book, game, movie, song or show, you can type your own answer. They react to it ("never heard of it, tell me more!") and bring it up again later. You can ask them things too (❓ Ask … something). After you send a gift it's your turn to ask, and then they pick up where you left off. You can always ✏️ type your own reply instead of picking one; they'll answer, a little vaguely. Monster and Dark Romance characters have their own first replies and first question. Not feeling it? **🙅 I'm not interested** (with an "Are you sure?") removes a new match and brings someone else in (for a pack character, that type stops showing up).
 4. **Go on dates**: coffee shop, movies, park, arcade, dinner, or bookstore. Everyone has a favorite spot.
-5. **Follow their story**: each of the 14 characters has a 4-chapter storyline that unlocks as you get closer, with a real ending. Every chapter leaves a keepsake in your **📒 memory scrapbook**.
+5. **Follow their story**: each of the 14 characters has a 4-chapter storyline that unlocks as you get closer, with a real ending. Every chapter leaves a keepsake in your **📒 memory scrapbook**. Finish a story and 🌟 **bonus chapters** open up for ✨40 each (two per main character, one per pack character).
+   **✨ Special dates**: after a first date, book one of six bigger nights (masquerade, sunrise balloon ride, lantern festival, after-hours museum, snowed-in cabin, night market) for ✨30–60. Each has four scenes and leaves its own keepsake.
 6. **Decide what you are** on each match's profile: Strangers, Friends, Situationship, Queerplatonic partners, Dating, Friends with benefits, Ducking 🦆, Polycule, Partnered.
 7. **Date more than one person.** Your partners know about each other. Unlock **Polycule 💞** and bring two of them on a 👥 group hangout.
 8. **End things** if it's not working: let them down gently, be blunt about it, or ghost them (they'll notice).
@@ -63,6 +64,8 @@ Up to 3 profiles, each its own persona with its own matches. Progress is saved i
 | `data.js` | Characters, chat lines, dates, relationships, consent lines, hangouts, break-ups and other content |
 | `stories.js` | The 4-chapter storyline for every character |
 | `monster-pack.js`, `date-pack.js`, `dark-pack.js`, `games-pack.js` + `games-pack.css` | The add-on packs |
+| `special-dates.js` | The six sparkle-booked special dates |
+| `bonus-a.js`, `bonus-b.js`, `bonus-packs.js` | Bonus chapters (main cast, and pack characters by type) |
 | `heat-pack.js` | Draft of the future 18+ Heat Pack (not loaded) |
 | `app.js` | The game logic and screens |
 | `native.js` | Phone-app features (notifications, haptics, purchases); does nothing on the web |

@@ -13,7 +13,14 @@
   const NATIVE = window.Native || { isNative: false, storeReady: false, haptic() {}, askNotifications: async () => false };
   // Date Pack venues join VENUES (so past dates always resolve) but are only offered once unlocked
   if (DATES) Object.entries(DATES.venues).forEach(([k, v]) => { VENUES[k] = { ...v, pack: true }; });
-  const venueOpen = ([, v]) => !v.pack || state.datePack;
+  const venueOpen = ([, v]) => !v.special && (!v.pack || state.datePack);
+  // special dates (special-dates.js): bigger nights booked with sparkles; they live in VENUES so dates just work
+  const SPECIALS = typeof SPECIAL_DATES !== 'undefined' ? SPECIAL_DATES : {};
+  Object.entries(SPECIALS).forEach(([k, v]) => { VENUES[k] = { ...v, special: true }; });
+  // bonus chapters (bonus-*.js): unlocked with sparkles once a character's main story is done
+  const BONUS = { ...(typeof BONUS_A !== 'undefined' ? BONUS_A : {}), ...(typeof BONUS_B !== 'undefined' ? BONUS_B : {}) };
+  const BONUS_BY_TYPE = typeof BONUS_PACKS !== 'undefined' ? BONUS_PACKS : {};
+  const BONUS_COST = 40;
   const STORY = { ...(typeof STORIES !== 'undefined' ? STORIES : {}) };
   const DARK = typeof DARK_PACK !== 'undefined' && Array.isArray(DARK_PACK.creatures) ? DARK_PACK : null;
   /* Cast packs (Monster Pack, Dark Romance Pack): each character type comes in
@@ -414,7 +421,40 @@
     save();
     setTimeout(() => toast(CHAR[id], `📖 New chapter: ${s.ch.title}`, `Something's going on with ${CHAR[id].name}.`, () => openChat(id)), 1800);
   }
-  const storyBeat = m => m.storyRun && STORY[m.id] ? STORY[m.id][m.storyRun.idx].beats[m.storyRun.beat] : null;
+  const bonusFor = id => BONUS[id] || (CHAR[id] && CHAR[id].type && BONUS_BY_TYPE[CHAR[id].type]) || [];
+  const runChapters = (id, run) => run.bonus ? bonusFor(id) : STORY[id];
+  const storyBeat = m => m.storyRun && runChapters(m.id, m.storyRun) ? runChapters(m.id, m.storyRun)[m.storyRun.idx].beats[m.storyRun.beat] : null;
+  function bonusNext(id) {
+    const m = state.matches[id];
+    if (!m || m.ended || !m.storyDone || m.storyRun) return null;
+    const chs = bonusFor(id), done = m.bonusDone || [];
+    const idx = chs.findIndex((ch, i) => !done.includes(i) && okTopics(ch.topics));
+    if (idx < 0) return null;
+    return { idx, ch: chs[idx], paid: (m.bonusPaid || []).includes(idx) };
+  }
+  function bonusButton(c, m) {
+    const b = bonusNext(c.id);
+    if (!b) return '';
+    const can = b.paid || state.sparkles >= BONUS_COST;
+    return `<button class="btn story-btn bonus" data-act="playBonus" ${can ? '' : 'disabled'}>🌟 Bonus chapter: ${b.ch.emoji} ${esc(b.ch.title)} <small>${b.paid ? 'Unlocked' : '✨' + BONUS_COST} · ⚡${TIME_GATE.costs.story}</small></button>
+      ${can ? '' : `<button class="btn ghost game-link" data-act="earn">✨ Need ${BONUS_COST - state.sparkles} more sparkles for the bonus chapter</button>`}`;
+  }
+  async function playBonus() {
+    if (busy) return;
+    const id = view.id, m = state.matches[id], b = bonusNext(id);
+    if (!b || resting(m)) return;
+    if (!b.paid) {
+      if (state.sparkles < BONUS_COST) return;
+      state.sparkles -= BONUS_COST;
+      (m.bonusPaid = m.bonusPaid || []).push(b.idx); // paid once, even if they get tired mid-chapter
+    }
+    busy = true;
+    spend(id, 'story');
+    m.storyRun = { idx: b.idx, beat: 0, score: 0, bonus: true };
+    m.log.push({ from: 'sys', text: `🌟 Bonus chapter: ${b.ch.emoji} ${b.ch.title}` });
+    save(); refreshChat(id);
+    await storyAdvance(id, m);
+  }
   async function playStory() {
     if (busy) return;
     const id = view.id, m = state.matches[id], s = storyNext(id);
@@ -428,7 +468,7 @@
   }
   async function storyAdvance(id, m) {
     busy = true;
-    const run = m.storyRun, ch = STORY[id][run.idx];
+    const run = m.storyRun, ch = runChapters(id, run)[run.idx];
     while (run.beat < ch.beats.length && ch.beats[run.beat].them) {
       const text = ch.beats[run.beat].them;
       await sleep(350);
@@ -451,6 +491,7 @@
     await storyAdvance(id, m);
   }
   async function finishChapter(id, m) {
+    if (m.storyRun.bonus) return finishBonus(id, m);
     const c = CHAR[id], chs = STORY[id], run = m.storyRun, ch = chs[run.idx];
     const last = storyNext(id).last;
     m.chapters = [...(m.chapters || []), run.idx];
@@ -470,8 +511,22 @@
       }
       m.storyDone = true;
       m.log.push({ from: 'sys', text: `💫 You finished ${c.name}'s story. You can keep chatting and dating as long as you like.` });
+      if (bonusNext(id)) m.log.push({ from: 'sys', text: `🌟 Bonus chapters with ${c.name} are now open. Find them under the chat for ✨${BONUS_COST} each.` });
       save();
     }
+    busy = false;
+    settle(id, m);
+    refreshChat(id);
+  }
+  async function finishBonus(id, m) {
+    const run = m.storyRun, ch = bonusFor(id)[run.idx];
+    m.bonusDone = [...(m.bonusDone || []), run.idx];
+    m.storyRun = null;
+    remember(id, ch.emoji, ch.keepsake.title, ch.keepsake.text);
+    m.log.push({ from: 'sys', text: `🌟 Bonus chapter complete. Saved to your memories: “${ch.keepsake.title}”` });
+    addAffection(id, STORY_REWARD.affection + run.score);
+    if (run.score >= 3) warm(m, HEAT_STEPS.greatDate);
+    save();
     busy = false;
     settle(id, m);
     refreshChat(id);
@@ -814,7 +869,20 @@
   // the ages this profile wants to see (18–99)
   const AGE_MIN = 18, AGE_MAX = 99;
   const ageRange = p => (p && p.ageRange) || [AGE_MIN, AGE_MAX];
-  const inAgeRange = (p, c) => { const [lo, hi] = ageRange(p); return c.age >= lo && c.age <= hi; };
+  // Everyone fits your range: a character keeps their written age if it's already in it,
+  // otherwise they're spread across your range in the same order (older stays older).
+  // Spread is capped at 12 years so an "18–99" pick doesn't make anyone 90.
+  const BASE_AGES = Object.values(CHAR).map(c => c.age);
+  const BASE_LO = Math.min(...BASE_AGES), BASE_HI = Math.max(...BASE_AGES);
+  function ageOf(c, p = state.profile) {
+    const [lo, hi] = ageRange(p);
+    if (c.age >= lo && c.age <= hi) return c.age;
+    const t = BASE_HI > BASE_LO ? (c.age - BASE_LO) / (BASE_HI - BASE_LO) : 0.5;
+    const span = Math.min(hi - lo, 12);
+    const from = c.age > hi ? Math.max(lo, hi - span) : lo; // too old: count down from the top of the range
+    return Math.round(from + t * span);
+  }
+  const inAgeRange = () => true; // ages adapt (see ageOf), so the range never hides anyone
   function findMatches(p, exclude = []) {
     const elsewhere = new Set();
     state.slots.forEach((s, i) => { if (i !== state.active) Object.keys(s.matches).concat(s.queue).forEach(id => elsewhere.add(id)); });
@@ -973,8 +1041,8 @@
   function filledCount(details) { return PROFILE_DETAILS.filter(f => detailFilled(details, f)).length; }
   // two-thumb slider: both range inputs share one track
   function ageCountText(p) {
-    const n = CHARACTERS.filter(c => p.interests.includes(c.gender) && inAgeRange(p, c)).length;
-    return n ? `${n} ${n === 1 ? 'person' : 'people'} in this range` : 'Nobody in this range yet. Try widening it.';
+    const [lo, hi] = ageRange(p);
+    return lo === AGE_MIN && hi === AGE_MAX ? 'Everyone, at their own age' : 'Everyone you meet will be in this range';
   }
   function ageSlider(p) {
     const [lo, hi] = ageRange(p), pct = v => ((v - AGE_MIN) / (AGE_MAX - AGE_MIN) * 100).toFixed(1);
@@ -1027,7 +1095,7 @@
         if (f.type === 'text') input = `<textarea class="field sm" data-field="d_${f.key}" maxlength="${f.max}" rows="3" placeholder="${esc(f.placeholder)}">${esc(v)}</textarea>`;
         else if (f.type === 'line') input = `<input class="field sm" data-field="d_${f.key}" maxlength="${f.max}" placeholder="${esc(f.placeholder)}" value="${esc(v)}">`;
         else {
-          const opts = f.venues ? Object.entries(VENUES).filter(([, v]) => !v.pack).map(([k, ven]) => [k, `${ven.emoji} ${ven.name}`]) : f.options.map(o => [o, o]);
+          const opts = f.venues ? Object.entries(VENUES).filter(([, v]) => !v.pack && !v.special).map(([k, ven]) => [k, `${ven.emoji} ${ven.name}`]) : f.options.map(o => [o, o]);
           input = `<div class="chips">${opts.map(([val, label]) =>
             `<button class="chip ${v === val ? 'on' : ''}" data-act="pickDetail" data-arg="${f.key}:${esc(val)}">${esc(label)}</button>`).join('')}</div>`;
         }
@@ -1217,7 +1285,7 @@
           (m.step === 0 && !m.dates && !m.storyRun ? `<button class="btn ghost game-link" data-act="passScreen" data-arg="${c.id}">🙅 Not interested in ${c.name}</button>` : '');
       } else {
         const again = m.dates > 0, s = storyNext(c.id);
-        bottom = `${hintTools(c, m)}${s && s.open ? `<button class="btn story-btn" data-act="playStory">📖 Chapter ${s.num}: ${s.ch.emoji} ${esc(s.ch.title)} <small>⚡${TIME_GATE.costs.story}</small></button>` : ''}
+        bottom = `${hintTools(c, m)}${bonusButton(c, m)}${s && s.open ? `<button class="btn story-btn" data-act="playStory">📖 Chapter ${s.num}: ${s.ch.emoji} ${esc(s.ch.title)} <small>⚡${TIME_GATE.costs.story}</small></button>` : ''}
         <div class="btn-row">
           <button class="btn soft" data-act="keepChatting">${h >= 2 ? '🌶️' : '💬'} Keep chatting</button>
           <button class="btn primary" data-act="planDate">📍 ${again ? 'Another date' : 'Ask on a date'}</button>
@@ -1554,9 +1622,9 @@
               <span class="e-emoji">${g.emoji}</span><div><b>${g.name}</b><small>${g.blurb}</small></div>
               <span class="cost">✨ ${GAME_REWARDS.lose.sparkles}–${GAME_REWARDS.win.sparkles}</span></button>`).join('')}
           </div>
-          ${GPACK && !state.gamesPack ? `<div class="packs" style="margin-top:12px">${gamesPackCard()}</div>` : ''}
           <p class="hint center">Win for ✨ ${GAME_REWARDS.win.sparkles}. Lose and you still get ✨ ${GAME_REWARDS.lose.sparkles}, and they like you a little more for being a good sport.</p>`
         : `<div class="empty">Match with someone first, then challenge them to a game.</div>`}
+        ${GPACK && !state.gamesPack ? `<div class="packs" style="margin-top:16px">${gamesPackCard()}</div>` : ''}
       </div>`;
   }
 
@@ -1571,14 +1639,14 @@
       ${state.gamesPack ? '<span class="cost">Unlocked</span>' : packButton('gamesPack')}</div>`;
   }
   function quizPartner(c) {
-    return { name: c.name, archetype: c.archetype, job: c.job, age: c.age,
+    return { name: c.name, archetype: c.archetype, job: c.job, age: ageOf(c),
       hobbies: (c.hobbies || []).map(h => HOBBY[h] ? HOBBY[h].label : h),
       venue: VENUES[c.venue] ? VENUES[c.venue].name : '', favGift: GIFT[FAV_GIFTS[c.id]] ? GIFT[FAV_GIFTS[c.id]].name : '' };
   }
   function quizPool() {
     const cs = Object.values(CHAR);
-    return { jobs: cs.map(c => c.job), ages: cs.map(c => c.age), hobbies: HOBBIES.map(h => h.label),
-      venues: Object.values(VENUES).map(v => v.name), gifts: GIFTS.map(g => g.name) };
+    return { jobs: cs.map(c => c.job), ages: cs.map(c => ageOf(c)), hobbies: HOBBIES.map(h => h.label),
+      venues: Object.values(VENUES).filter(v => !v.special).map(v => v.name), gifts: GIFTS.map(g => g.name) };
   }
   function startPackGame(gid, solo) {
     if (!solo) { const id = view.id; if (!id || !state.matches[id] || resting(state.matches[id])) return; spend(id, 'game'); }
@@ -1864,7 +1932,7 @@
     return `
       <div class="cprof" style="--a:${c.colors[0]};--b:${c.colors[1]}">
         <button class="back light" data-act="openChat" data-arg="${c.id}" aria-label="Back">‹</button>
-        <div class="cprof-hero">${avatar(c, 110)}<div class="hero-tag"><h2>${c.name}, ${c.age}</h2><p>${c.pronouns}${c.creature ? ` · ${c.emoji} ${esc(c.creature)}` : ''} · ${esc(c.job)}</p></div></div>
+        <div class="cprof-hero">${avatar(c, 110)}<div class="hero-tag"><h2>${c.name}, ${ageOf(c)}</h2><p>${c.pronouns}${c.creature ? ` · ${c.emoji} ${esc(c.creature)}` : ''} · ${esc(c.job)}</p></div></div>
         <div class="card">
           <p class="bio">“${esc(c.bio)}”</p>
           <h4>Into</h4>
@@ -1916,7 +1984,12 @@
       if (m.dates < s.gate.dates) bits.push(`${s.gate.dates - m.dates} more date${s.gate.dates - m.dates > 1 ? 's' : ''}`);
       need = `<p class="hint">Next chapter: ${bits.join(' + ')}</p>`;
     }
-    return `<ol class="chapters">${list}</ol>${m.storyDone ? '<p class="hint">💫 Story complete</p>' : need}`;
+    const bonus = bonusFor(c.id), bdone = m.bonusDone || [];
+    const blist = bonus.length ? `<ol class="chapters bonus-list">${bonus.map((ch, i) => {
+      const isDone = bdone.includes(i), skipped = !isDone && !okTopics(ch.topics);
+      return `<li class="${isDone ? 'done' : ''}"><span>${isDone ? ch.emoji : '🌟'}</span> ${isDone ? esc(ch.title) : `Bonus ${i + 1}`} <small>${isDone ? '✓' : skipped ? 'skipped' : m.storyDone ? '✨' + BONUS_COST : '🔒 after the story'}</small></li>`;
+    }).join('')}</ol>` : '';
+    return `<ol class="chapters">${list}</ol>${m.storyDone ? '<p class="hint">💫 Story complete</p>' : need}${blist}`;
   }
 
   function renderMemories() {
@@ -1993,17 +2066,53 @@
   }
 
   /* ----- pick a venue ----- */
+  // Venue cards put text straight on a two-color gradient. For WCAG AA we pick white or dark text
+  // and the lightest tint (dark for white text, white for dark text) that makes every stop pass 4.5:1.
+  const rgbOf = h => { const n = parseInt(h.replace('#', ''), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const lumOf = c => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+  const ratioOf = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const tintOn = (tint, a, c) => c.map((v, i) => tint[i] * a + v * (1 - a));
+  const inkCache = {};
+  function venueInk(colors) {
+    const key = colors.join();
+    if (inkCache[key]) return inkCache[key];
+    const stops = colors.map(rgbOf), W = [255, 255, 255], D = [20, 10, 30], SUB = rgbOf('#3a2a4a');
+    for (const a of [0, .1, .2, .3, .4, .5, .6]) {
+      const white = Math.min(...stops.map(s => ratioOf(W, tintOn(D, a, s))));
+      const dark = Math.min(...stops.map(s => ratioOf(SUB, tintOn(W, a, s))));
+      if (white >= 4.6 || dark >= 4.6) {
+        const ink = dark >= white;
+        return (inkCache[key] = { ink, cls: ink ? ' ink' : '', tint: ink ? `rgba(255,255,255,${a})` : `rgba(20,10,30,${a})` });
+      }
+    }
+    return (inkCache[key] = { ink: false, cls: '', tint: 'rgba(20,10,30,.6)' });
+  }
+  const venueStyle = v => `--a:${v.colors[0]};--b:${v.colors[1]};--tint:${venueInk(v.colors).tint}`;
+  function specialList(c) {
+    const list = Object.entries(VENUES).filter(([, v]) => v.special);
+    if (!list.length) return '';
+    const m = state.matches[c.id], ready = (m.dates || 0) >= 1;
+    return `<h3 class="shop-title">✨ Special dates</h3>
+      <p class="hint" style="margin:4px 16px 0">${ready ? 'Bigger, one-of-a-kind nights. Booked with sparkles, and each one leaves a keepsake.' : `Go on one regular date with ${esc(c.name)} first to unlock these.`}</p>
+      <div class="venues">${list.map(([k, v]) => `
+        <button class="venue special${venueInk(v.colors).cls}" data-act="startSpecial" data-arg="${k}" ${ready && state.sparkles >= v.cost ? '' : 'disabled'} style="${venueStyle(v)}">
+          <span class="v-emoji">${v.emoji}</span><b>${v.name}</b><small>${v.blurb}</small>
+          <span class="fav new">✨ ${v.cost}</span>
+        </button>`).join('')}
+      </div>`;
+  }
   function renderVenues() {
     const c = CHAR[view.id];
     return `
       <header class="chat-head"><button class="back" data-act="openChat" data-arg="${c.id}" aria-label="Back">‹</button>
         <div class="who"><b>Where to?</b><small>Your date with ${c.name}</small></div></header>
       <div class="venues">${Object.entries(VENUES).filter(venueOpen).map(([k, v]) => `
-        <button class="venue" data-act="startDate" data-arg="${k}" style="--a:${v.colors[0]};--b:${v.colors[1]}">
+        <button class="venue${venueInk(v.colors).cls}" data-act="startDate" data-arg="${k}" style="${venueStyle(v)}">
           <span class="v-emoji">${v.emoji}</span><b>${v.name}</b><small>${v.blurb}</small>
           ${k === c.venue ? `<span class="fav">${c.name} loves this place</span>` : v.pack ? '<span class="fav new">Date Pack</span>' : ''}
         </button>`).join('')}
       </div>
+      ${specialList(c)}
       ${DATES && !state.datePack ? `<div class="pad"><div class="pack dp">
         <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
         <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
@@ -2028,7 +2137,7 @@
         <button class="btn primary big" data-act="dateNext">${view.beat < v.beats.length - 1 ? 'Continue' : 'End of the night…'}</button>`;
     }
     return `
-      <div class="date" style="--a:${v.colors[0]};--b:${v.colors[1]}">
+      <div class="date${venueInk(v.colors).ink ? ' light' : ''}" style="${venueStyle(v)}">
         <div class="date-hero"><span class="v-emoji">${v.emoji}</span><b>${v.name}</b><div class="beats">${dots}</div></div>
         <div class="date-card">
           ${view.phase === 'choose' ? `<p class="narr">${say(c, beat.text)}</p>
@@ -2065,7 +2174,8 @@
     m.status = end.status;
     m.declined = false; // they may check in about spice again after a date
     if (key === 'great') warm(m, HEAT_STEPS.greatDate);
-    remember(c.id, v.emoji, `Date at the ${v.name.toLowerCase()}`, end.title);
+    if (v.special && v.keepsake) { remember(c.id, v.emoji, v.keepsake.title, v.keepsake.text); m.affection += 2; }
+    else remember(c.id, v.emoji, `Date at the ${v.name.toLowerCase()}`, end.title);
     const reward = SPARKLE_REWARDS[{ great: 'dateGreat', good: 'dateGood', friends: 'dateFriends' }[key]];
     state.sparkles += reward;
     save();
@@ -2145,9 +2255,7 @@
             ${DATES ? `<div class="pack dp">
               <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
               <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
-              ${state.datePack ? '<span class="cost">Unlocked</span>' : packButton('datePack')}</div>` : ''}
-            ${GPACK ? gamesPackCard() : ''}
-            ${CAST_PACKS.map(cp => `<div class="pack ${cp.cls}">
+              ${state.datePack ? '<span class="cost">Unlocked</span>' : packButton('datePack')}</div>` : ''}            ${CAST_PACKS.map(cp => `<div class="pack ${cp.cls}">
               <span class="p-emoji" aria-hidden="true">${cp.data.creatures.slice(0, 3).map(t => t.emoji).join('')}</span>
               <div><b>${esc(cp.name)}${cp.minAge >= 16 ? ' · 16+' : ''}</b><small>${esc(cp.blurb(cp.data.creatures.length))}</small></div>
               ${state[cp.key] ? '<span class="cost">Unlocked</span>' : packButton(cp.key)}</div>
@@ -2288,6 +2396,14 @@
     unlockMonsters() { buyPack('monsterPack'); },
     sendTyped() { sendTyped(); },
     useHint() { useHint(); },
+    playBonus() { playBonus(); },
+    startSpecial(k) {
+      const v = VENUES[k], m = state.matches[view.id];
+      if (!v || !v.special || !m || resting(m) || (m.dates || 0) < 1 || state.sparkles < v.cost) return;
+      state.sparkles -= v.cost;
+      spend(view.id, 'date');
+      go({ screen: 'date', id: view.id, venue: k, beat: 0, phase: 'choose', score: 0 });
+    },
     undoReply() { undoReply(); },
     askSomething() {
       const m = state.matches[view.id];
