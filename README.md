@@ -6,7 +6,7 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
 
 ## How it plays
 
-1. **Make a profile**: name, gender (or describe your own), pronouns (including custom), who you're interested in, hobbies, the vibe you're after, and your own avatar.
+1. **Make a profile**: name, gender (or describe your own), pronouns (including custom), who you're interested in, hobbies (change them any time under **Things I'm into** in your profile), the vibe you're after, and your own avatar.
 2. **Get matches**: people who fit your interests trickle in as phone-style notifications. The 18–99 age slider in your profile sets how old everyone is: characters keep their age if it's in your range, otherwise they're shifted into it (same order, older stays older). Shared hobbies rank higher, and every optional profile detail brings one more match.
 3. **Chat**: pick your replies. Every match has a personality (sweet, witty, or adventurous) and reacts differently to 💗 sweet, 😏 witty, and 🔥 bold answers. They text you first sometimes, too, and notice if you leave them on read. When they ask about your favorite book, game, movie, song or show, you can type your own answer. They react to it ("never heard of it, tell me more!") and bring it up again later. You can ask them things too (❓ Ask … something). After you send a gift it's your turn to ask, and then they pick up where you left off. You can always ✏️ type your own reply instead of picking one; they'll answer, a little vaguely. Every character has their own first replies, first question and reaction lines (`cast-chat-a.js`, `cast-chat-b.js` for the main cast; inline `chat` blocks in the pack files). Not feeling it? **🙅 I'm not interested** (with an "Are you sure?") removes a new match and brings someone else in (for a pack character, that type stops showing up).
 4. **Go on dates**: coffee shop, movies, park, arcade, dinner, or bookstore. Everyone has a favorite spot.
@@ -33,15 +33,16 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
   Your age is asked once, the first time you pick a level that needs it. Everything stays non-graphic and fades to black.
 - **Your answers drive the heat.** Each match starts low. Bold answers turn it up one level at a time, sweet answers cool it, and the relationship type sets its own cap. The chat header shows how far you've gone (bright peppers) and how far you could go (faded). Date endings match the heat you've reached.
 - **They ask first.** Before things get spicier with someone, they check in. Say no and they respect it, and won't ask again until after your next date.
-- **Topics I'd rather skip**: pick topics (bodies, drinking, family, exes, work stress, health, kink) in your profile. Matches won't bring them up, and story chapters about them are skipped.
+- **Things I'm not into**: pick topics (bodies, drinking, family, exes, work stress, health, kink) in your profile. Matches won't bring them up, and story chapters about them are skipped.
 
 ## Add-on packs
 
-Free on the web. In the iPhone and Android apps they're one-time in-app purchases (with Restore purchases). Unlock them from your profile.
+Free on the web. In the iPhone and Android apps they're one-time in-app purchases (with Restore purchases). They all live on the **🛍️ Dating packs** page: tap "See more dating packs" on the home screen, or "Dating packs" in your profile. Unlocked character packs fold into a compact card; tap it to open the panel where you pick who you meet.
 
 - **🎡 Date Pack** (`date-pack.js`): 8 more dates: mini golf, amusement park, aquarium, cooking class, stargazing, roller rink, pottery class, escape room.
 - **🐺 Monster Pack** (`monster-pack.js`): werewolf, merfolk, vampire, fae, ghost, gargoyle, siren and centaur. Each comes as a guy, a girl, or nonbinary (you pick per profile), with their own 4-chapter story.
 - **🌹 Dark Romance Pack** (`dark-pack.js`, 16+): mafia boss, MC member, outlaw, bodyguard, retired assassin, shadow prince, sworn rival and masked vigilante. Same guy / girl / nonbinary pick. Danger stays offscreen, and chapters tagged 🔪 Danger & crime are skipped if you turn that topic off.
+- **👑 Fantasy Court Pack** (`court-pack-a.js`, `court-pack-b.js`): runaway royal, royal knight, court mage, dragon rider, elven ambassador, court bard, royal spymaster and hedge witch from the Court of Aurelle, who found the app through a magic mirror. Guy / girl / nonbinary pick, a 4-chapter story each, plus a bonus chapter (inline as `bonus`).
 - **🕹️ Games Pack** (`games-pack.js`, `games-pack.css`): three more game dates (Rock Paper Scissors, How Well Do You Know Me?, Sea Battle) and two solo sparkle puzzles on the Earn screen (Sweet Swap, Heart Drop).
 - **🔥 Heat Pack** (18+, coming soon): the 5th pepper. Longer, more intimate scenes, slow burns and morning-afters. A draft lives in `heat-pack.js` but isn't loaded yet.
 
@@ -63,7 +64,7 @@ Up to 3 profiles, each its own persona with its own matches. Progress is saved i
 | `style.css` | All the styling |
 | `data.js` | Characters, chat lines, dates, relationships, consent lines, hangouts, break-ups and other content |
 | `stories.js` | The 4-chapter storyline for every character |
-| `monster-pack.js`, `date-pack.js`, `dark-pack.js`, `games-pack.js` + `games-pack.css` | The add-on packs |
+| `monster-pack.js`, `date-pack.js`, `dark-pack.js`, `court-pack-a.js` + `court-pack-b.js`, `games-pack.js` + `games-pack.css` | The add-on packs |
 | `special-dates.js` | The six sparkle-booked special dates |
 | `bonus-a.js`, `bonus-b.js`, `bonus-packs.js` | Bonus chapters (main cast, and pack characters by type) |
 | `heat-pack.js` | Draft of the future 18+ Heat Pack (not loaded) |

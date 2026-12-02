@@ -38,11 +38,12 @@ The app ID is **`com.swoonfolk.app`**, set in `capacitor.config.json`, the iOS p
    - In Codemagic, go to Team settings → Integrations → Developer Portal.
    - Add the key and name it **`Codemagic`**, the name `codemagic.yaml` expects.
 4. Codemagic → Code signing identities → iOS: **generate** a distribution certificate and an App Store profile for `com.swoonfolk.app`. Codemagic can do both with the API key.
-5. **In-app purchases** (your app → Monetization → In-App Purchases), four **Non-Consumable** products:
+5. **In-app purchases** (your app → Monetization → In-App Purchases), five **Non-Consumable** products:
    - `swoonfolk.datepack`: "Date Pack", for example $2.99
    - `swoonfolk.monsterpack`: "Monster Pack", for example $3.99
    - `swoonfolk.darkpack`: "Dark Romance Pack", for example $3.99
    - `swoonfolk.gamespack`: "Games Pack", for example $1.99
+   - `swoonfolk.courtpack`: "Fantasy Court Pack", for example $3.99
    - Each needs a display name, a description, a review screenshot of the pack card, and a price.
 6. Four **Consumable** products for the sparkle shop (Earn sparkles screen):
    - `swoonfolk.starter`: "Starter Bundle", $0.99 (300 sparkles + a Wish in a Jar gift; the game only offers it once)
@@ -61,17 +62,18 @@ The app ID is **`com.swoonfolk.app`**, set in `capacitor.config.json`, the iOS p
    - Create it in Google Cloud and grant it access in Play Console → Users & permissions.
    - Put its JSON into a Codemagic environment variable group named **`google_play`** as `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS`, and mark it secure.
 4. **The very first `.aab` must be uploaded by hand.** Run the `android-release` workflow, download the `.aab` from the build's artifacts, and upload it to Testing → Internal testing. Codemagic can upload every build after that.
-5. **In-app products** (Monetize → Products → In-app products): `swoonfolk.datepack`, `swoonfolk.monsterpack`, `swoonfolk.darkpack`, `swoonfolk.gamespack`, plus the sparkle products `swoonfolk.starter`, `swoonfolk.sparkles120`, `swoonfolk.sparkles400` and `swoonfolk.sparkles900`, using the same names and prices as Apple. You can only create these after the first upload. (Play has no consumable flag; RevenueCat consumes the sparkle purchases so they can be bought again.)
+5. **In-app products** (Monetize → Products → In-app products): `swoonfolk.datepack`, `swoonfolk.monsterpack`, `swoonfolk.darkpack`, `swoonfolk.gamespack`, `swoonfolk.courtpack`, plus the sparkle products `swoonfolk.starter`, `swoonfolk.sparkles120`, `swoonfolk.sparkles400` and `swoonfolk.sparkles900`, using the same names and prices as Apple. You can only create these after the first upload. (Play has no consumable flag; RevenueCat consumes the sparkle purchases so they can be bought again.)
 
 ## 5. RevenueCat
 
 1. Create a project named "Swoonfolk". Add an **App Store** app with the bundle ID, plus the App Store Connect in-app purchase key that RevenueCat asks for. Add a **Play Store** app with the package name and service-account JSON.
-2. **Products**: import all eight products above from both stores.
+2. **Products**: import all nine products above from both stores.
 3. **Entitlements** (packs only; the sparkle products get no entitlement):
    - `date_pack`: attach both `swoonfolk.datepack` products.
    - `monster_pack`: attach both `swoonfolk.monsterpack` products.
    - `dark_pack`: attach both `swoonfolk.darkpack` products.
    - `games_pack`: attach both `swoonfolk.gamespack` products.
+   - `court_pack`: attach both `swoonfolk.courtpack` products.
 4. **API keys**: copy the *public* Apple key (`appl_…`) and the *public* Google key (`goog_…`) into `RC_KEYS` at the top of `native.js`.
    - These public keys are meant to ship inside apps, so committing them is fine. Never paste a *secret* key (`sk_…`) anywhere in the app.
 
@@ -116,6 +118,7 @@ To test purchases without paying:
 > 🐺 Monster Pack: date werewolves, vampires, merfolk, sirens, centaurs and more. Pick each one as a guy, a girl or nonbinary.
 > 🌹 Dark Romance Pack: a mafia boss, an MC member, an outlaw, a shadow prince and more. Loyal, protective, and trouble in the best way.
 > 🕹️ Games Pack: Rock Paper Scissors, a "How well do you know me?" quiz and Sea Battle with your matches, plus two sparkle puzzles.
+> 👑 Fantasy Court Pack: a runaway royal, a knight, a court mage, a dragon rider, an elven ambassador and more, all stepping through a magic mirror to find love.
 >
 > ✨ Bonus chapters and special dates (a masquerade, a sunrise balloon ride, a snowed-in cabin…) unlock with sparkles you earn by playing.
 >
@@ -162,8 +165,8 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 > To play, tap through the short profile setup. Matches appear within a few seconds. Content intensity is set by the player under Me → Spice level, and steamier levels require confirming you're 18+. Intimate scenes fade to black.
 >
 > In-app purchases:
-> - Date Pack, Monster Pack and Dark Romance Pack (non-consumable): Me tab → "Add-on packs". "Restore purchases" is under the pack list. The Dark Romance Pack also asks for the player's age (16+).
-> - Games Pack (non-consumable): open any chat → "🎲 Challenge … to a game"; the pack card is at the bottom of that screen.
+> - Date Pack, Games Pack, Monster Pack, Dark Romance Pack and Fantasy Court Pack (non-consumable): tap "See more dating packs" on the home screen, or Me → "Dating packs". "Restore purchases" is at the bottom of that page. The Dark Romance Pack also asks for the player's age (16+).
+> - The Games Pack card also appears at the bottom of "🎲 Challenge … to a game" in any chat.
 > - Sparkles (consumable, in-game currency only): tap the ✨ counter at the top → "Sparkle shop" at the bottom of the Earn screen. The Starter Bundle is offered once. Sparkles buy gifts, hints, bonus chapters and special dates; everything can also be earned for free by playing.
 >
 > Local notifications are optional. They tell the player when a character is back from a break.

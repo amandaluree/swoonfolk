@@ -23,6 +23,8 @@
   const BONUS_COST = 40;
   const STORY = { ...(typeof STORIES !== 'undefined' ? STORIES : {}) };
   const DARK = typeof DARK_PACK !== 'undefined' && Array.isArray(DARK_PACK.creatures) ? DARK_PACK : null;
+  const COURT_LIST = [...(typeof COURT_A !== 'undefined' ? COURT_A : []), ...(typeof COURT_B !== 'undefined' ? COURT_B : [])];
+  const COURT = COURT_LIST.length ? { creatures: COURT_LIST } : null;
   /* Cast packs (Monster Pack, Dark Romance Pack): each character type comes in
      male / female / nonbinary versions that share a personality and story.
      Each version becomes its own character; the player picks one per type. */
@@ -35,6 +37,10 @@
       blurb: n => `${n} dangerous hearts: ${n_list(DARK)}. Loyal, protective, and trouble in the best way.`,
       pickHint: "Pick who you'd like to meet: ♂ male, ♀ female or ⚲ non-binary. Skip 🔪 Danger & crime under topics to keep it lighter.",
       unlocked: '🌹 Dark Romance Pack unlocked', joining: n => `${n} dangerous match${n > 1 ? 'es are' : ' is'} checking out your profile…` },
+    { key: 'courtPack', name: 'Fantasy Court Pack', cls: 'fc', data: COURT, minAge: 0,
+      blurb: n => `${n} courtiers from the Court of Aurelle: ${n_list(COURT)}. They found the app through a magic mirror.`,
+      pickHint: "Pick who you'd like to meet: ♂ male, ♀ female or ⚲ non-binary. You can swap anyone you haven't messaged yet.",
+      unlocked: '👑 Fantasy Court Pack unlocked', joining: n => `${n} courtier${n > 1 ? 's are' : ' is'} stepping through the Mirror…` },
   ].filter(p => p.data);
   function n_list(pack, s = '') { // lower-case, but keep acronyms like "MC"
     return pack.creatures.map(t => t.creature.split(' ').map(w => w === w.toUpperCase() ? w : w.toLowerCase()).join(' ') + s).join(', ');
@@ -56,6 +62,8 @@
     FAV_GIFTS[id] = t.favGift;
     STORY[id] = t.stories;
   }));
+  // pack types can carry their bonus chapters inline (Fantasy Court)
+  CREATURE_TYPES.forEach(t => { if (t.bonus && !BONUS_BY_TYPE[t.type]) BONUS_BY_TYPE[t.type] = t.bonus; });
   const $screen = document.getElementById('screen');
   const $toast = document.getElementById('toast');
   // avatars are drawn on the device (vendor/avatars.js); the DiceBear web API is only a fallback
@@ -69,9 +77,12 @@
   const CAST_CHAT = { ...(typeof CAST_CHAT_A !== 'undefined' ? CAST_CHAT_A : {}), ...(typeof CAST_CHAT_B !== 'undefined' ? CAST_CHAT_B : {}) };
   Object.entries(CAST_CHAT).forEach(([id, v]) => { if (CHAR[id] && !CHAR[id].chat) CHAR[id].chat = v; });
   // how they react to a reply: their own lines most of the time, their archetype's shared pool otherwise
+  const lastReact = {}; // never the same reaction twice in a row from one person
   function reactLine(c, lvl) {
     const own = c.chat && c.chat.reactions && c.chat.reactions[lvl];
-    return pick(own && own.length && Math.random() < 0.65 ? own : ARCHETYPES[c.archetype].reactions[lvl]);
+    const pool = own && own.length && Math.random() < 0.65 ? own : ARCHETYPES[c.archetype].reactions[lvl];
+    const fresh = pool.filter(l => l !== lastReact[c.id]);
+    return (lastReact[c.id] = pick(fresh.length ? fresh : pool));
   }
   const HOBBY = Object.fromEntries(HOBBIES.map(h => [h.id, h]));
   const POINTS = { love: 2, ok: 1, meh: 0 };
@@ -767,6 +778,7 @@
     breakup: renderBreakup,
     pass: renderPass,
     hangout: renderHangout,
+    packs: renderPacks,
   };
 
   /* ----- onboarding ----- */
@@ -991,6 +1003,60 @@
       got.length ? got.map(k => PACK_NAMES[k]).join(' + ') + ' unlocked.' : 'No pack purchases were found for this Apple ID / Google account.', () => {});
   }
 
+  /* ----- the Packs page: every add-on in one place ----- */
+  function packList() {
+    return [
+      DATES && { k: 'datePack', cls: 'dp', name: 'Date Pack', emoji: Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join(''),
+        desc: `${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => v.name).join(', ')}.` },
+      GPACK && { k: 'gamesPack', cls: 'gp-pack', name: 'Games Pack', emoji: GPACK.games.slice(0, 3).map(g => g.emoji).join(''),
+        desc: `${GPACK.games.map(g => g.name).join(', ')}. Three new game dates and two solo puzzles for sparkles.` },
+      ...CAST_PACKS.map(cp => ({ k: cp.key, cls: cp.cls, cast: cp, name: cp.name + (cp.minAge >= 16 ? ` · ${cp.minAge}+` : ''),
+        emoji: cp.data.creatures.slice(0, 3).map(t => t.emoji).join(''), desc: cp.blurb(cp.data.creatures.length) })),
+    ].filter(Boolean);
+  }
+  const packsOwned = () => packList().filter(p => state[p.k]).length;
+  function castPanel(cp) {
+    if (!castAgeOk(cp.key)) return `<div class="pack-panel">
+      <p class="hint" style="margin:0">${state.age ? `This pack is for ages ${cp.minAge}+.` : `This pack is for ages ${cp.minAge}+. How old are you?`}</p>
+      ${state.age ? '' : `<div class="seg mini">${AGE_OPTIONS.map(o => `<button data-act="castAge" data-arg="${o.age}">${esc(o.label)}</button>`).join('')}</div>`}</div>`;
+    return `<div class="pack-panel creature-picks">
+      <p class="hint" style="margin:0">${esc(cp.pickHint)}</p>
+      ${cp.data.creatures.map(t => {
+        const i = CREATURE_TYPES.indexOf(t), cur = creaturePref(t, i), met = metType(t.type), matched = met && state.matches[met] && !untouched(state.matches[met]);
+        return `<div class="cp-row"><span class="cp-name">${t.emoji} ${esc(t.creature)}</span>${matched
+          ? `<small class="cp-met">Matched with ${esc(CHAR[met].name)}</small>`
+          : `<div class="seg mini" role="group" aria-label="${esc(t.creature)}">${[['male', '♂', 'Male'], ['female', '♀', 'Female'], ['nonbinary', '⚲', 'Non-binary'], ['off', 'Off', 'Skip']].filter(([g]) => g === 'off' || t.variants[g]).map(([g, l, a]) =>
+            `<button class="${cur === g ? 'on' : ''} ${g === 'off' ? '' : 'sym'}" data-act="setCreature" data-arg="${t.type}:${g}" aria-pressed="${cur === g}" aria-label="${a}${g === 'off' ? '' : ': ' + esc(t.variants[g].name)}" title="${a}${g === 'off' ? '' : ' · ' + esc(t.variants[g].name)}">${l}</button>`).join('')}</div>`}</div>`;
+      }).join('')}</div>`;
+  }
+  function renderPacks() {
+    const all = packList(), locked = all.filter(p => !state[p.k]), mine = all.filter(p => state[p.k]);
+    const head = p => `<span class="p-emoji" aria-hidden="true">${p.emoji}</span><div><b>${esc(p.name)}</b><small>${esc(p.desc)}</small></div>`;
+    const lockedCard = p => `<div class="pack ${p.cls}">${head(p)}${packButton(p.k)}</div>`;
+    const ownedCard = p => {
+      if (!p.cast) return `<div class="pack ${p.cls} owned">${head(p)}<span class="cost">✓ Unlocked</span></div>`;
+      const open = view.open === p.k;
+      return `<div class="pack-mod ${open ? 'open' : ''}">
+        <button class="pack ${p.cls} owned" data-act="packOpen" data-arg="${p.k}" aria-expanded="${open}">${head(p)}
+          <span class="cost">${open ? 'Close ▴' : '✓ Unlocked · Choose who you meet ▾'}</span></button>
+        ${open ? castPanel(p.cast) : ''}</div>`;
+    };
+    return `
+      <header class="chat-head"><button class="back" data-act="${view.from || 'home'}" aria-label="Back">‹</button>
+        <div class="who"><b>🛍️ Dating packs</b><small>${packsOwned()} of ${all.length} unlocked</small></div></header>
+      <div class="pad packs-page">
+        <p class="hint">${NATIVE.isNative ? 'One-time purchases. Yours to keep, on every device signed in to the same store account.' : 'Free on the web for now. These are paid add-ons in the iPhone and Android apps.'}</p>
+        ${locked.length ? `<h3>More to unlock</h3><div class="packs">${locked.map(lockedCard).join('')}</div>` : ''}
+        ${mine.length ? `<h3>Your packs</h3><div class="packs">${mine.map(ownedCard).join('')}</div>` : ''}
+        <h3>Coming soon</h3>
+        <div class="packs"><div class="pack hp ${state.heatPack && PACK ? '' : 'teaser'}">
+          <span class="p-emoji" aria-hidden="true">🔥</span>
+          <div><b>Heat Pack · 18+</b><small>The 5th pepper: longer, more intimate scenes, slow burns and morning-afters.</small></div>
+          ${state.heatPack && PACK ? '<span class="cost">Unlocked</span>' : '<span class="cost soon">Coming soon</span>'}</div></div>
+        ${NATIVE.isNative && NATIVE.storeReady ? `<button class="btn ghost restore" data-act="restorePacks" ${storeBusy ? 'disabled' : ''}>↺ Restore purchases</button>` : ''}
+      </div>`;
+  }
+
   /* ----- sparkle shop: consumable purchases, phone app only ----- */
   let sparklePrices = {};
   const shopOpen = () => NATIVE.isNative && NATIVE.storeReady;
@@ -1033,6 +1099,7 @@
     const p = CAST_BY_KEY[key];
     if (!p || state[key]) return;
     state[key] = true;
+    if (view.screen === 'packs') view.open = key; // open its panel so you can pick who you meet
     const n = addCreatures();
     save(); render();
     if (n) {
@@ -1212,6 +1279,8 @@
         ${ids.length ? `<div class="list">${ids.map(row).join('')}</div>` : ''}
         ${filledCount(p.details) < PROFILE_DETAILS.length && matchLimit(p) < poolSize(p) ? `
           <button class="nudge" data-act="editDetails">✨ <span><b>Want more matches?</b> Every profile detail you add brings 1 more person your way.</span> ›</button>` : ''}
+        ${packsOwned() < packList().length ? `
+          <button class="packs-link" data-act="packs">🛍️ <span><b>See more dating packs</b>Monsters, dark romance, a fantasy court and more</span> ›</button>` : ''}
         ${waiting ? `<div class="waiting"><span class="dots"><i></i><i></i><i></i></span> ${waiting} more ${waiting === 1 ? 'person is' : 'people are'} checking out your profile…</div>` : ''}
         ${!ids.length && !waiting ? `<div class="empty">No matches yet. Try widening who you're interested in from your profile.</div>` : ''}
         ${past.length ? `<details class="past"><summary>Past connections (${past.length})</summary><div class="list">${past.map(row).join('')}</div></details>` : ''}
@@ -2245,50 +2314,24 @@
           <h4>Interested in</h4><p>${p.interests.map(i => INTERESTS.find(x => x.id === i).label).join(', ')}</p>
           <h4>Age range</h4>
           ${ageSlider(p)}
-          <h4>Into</h4><div class="chips static">${p.hobbies.map(h => `<span class="chip on">${HOBBY[h].emoji} ${HOBBY[h].label}</span>`).join('')}</div>
           <h4>Looking for</h4><p>${vibe.emoji} ${vibe.label}</p>
           <h4>Spice level</h4>
           ${spicePicker()}
           ${state.heatPack && PACK ? `<p class="hint">🔥 Heat Pack unlocked. <button class="link" data-act="packOff">Turn it off</button></p>` : ''}
-          <h4>Topics I'd rather skip</h4>
+          <h4>Things I'm into</h4>
+          <p class="hint" style="margin:0 0 8px">Tap to change (pick at least 2). New matches who share these rank higher, and they come up in chats.</p>
+          <div class="chips">${HOBBIES.map(h => {
+            const on = p.hobbies.includes(h.id);
+            return `<button class="chip ${on ? 'on' : ''}" data-act="toggleHobby" data-arg="${h.id}" aria-pressed="${on}">${h.emoji} ${esc(h.label)}</button>`;
+          }).join('')}</div>
+          <h4>Things I'm not into</h4>
           <p class="hint" style="margin:0 0 8px">Your matches won't bring these up, and story chapters about them are skipped.</p>
           <div class="chips">${SKIP_TOPICS.map(t => {
             const on = (p.skipTopics || []).includes(t.id);
             return `<button class="chip ${on ? 'on skip' : ''}" data-act="toggleSkip" data-arg="${t.id}" aria-pressed="${on}">${on ? '🚫' : t.emoji} ${t.label}</button>`;
           }).join('')}</div>
         </div>
-        ${true ? `<div class="card">
-          <h4>Add-on packs</h4>
-          <p class="hint" style="margin:0 0 10px">${NATIVE.isNative ? 'One-time purchases. Yours to keep, on every device signed in to the same store account.' : 'Free on the web for now. These are paid add-ons in the iPhone and Android apps.'}</p>
-          <div class="packs">
-            ${DATES ? `<div class="pack dp">
-              <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
-              <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
-              ${state.datePack ? '<span class="cost">Unlocked</span>' : packButton('datePack')}</div>` : ''}            ${CAST_PACKS.map(cp => `<div class="pack ${cp.cls}">
-              <span class="p-emoji" aria-hidden="true">${cp.data.creatures.slice(0, 3).map(t => t.emoji).join('')}</span>
-              <div><b>${esc(cp.name)}${cp.minAge >= 16 ? ' · 16+' : ''}</b><small>${esc(cp.blurb(cp.data.creatures.length))}</small></div>
-              ${state[cp.key] ? '<span class="cost">Unlocked</span>' : packButton(cp.key)}</div>
-            ${state[cp.key] && !castAgeOk(cp.key) ? `<div class="creature-picks">
-              <p class="hint" style="margin:0">${state.age ? `This pack is for ages ${cp.minAge}+.` : `This pack is for ages ${cp.minAge}+. How old are you?`}</p>
-              ${state.age ? '' : `<div class="seg mini">${AGE_OPTIONS.map(o => `<button data-act="castAge" data-arg="${o.age}">${esc(o.label)}</button>`).join('')}</div>`}
-            </div>` : ''}
-            ${castOpen(cp.key) ? `<div class="creature-picks">
-              <p class="hint" style="margin:0">${esc(cp.pickHint)}</p>
-              ${cp.data.creatures.map(t => {
-                const i = CREATURE_TYPES.indexOf(t), cur = creaturePref(t, i), met = metType(t.type), matched = met && state.matches[met] && !untouched(state.matches[met]);
-                return `<div class="cp-row"><span class="cp-name">${t.emoji} ${esc(t.creature)}</span>${matched
-                  ? `<small class="cp-met">Matched with ${esc(CHAR[met].name)}</small>`
-                  : `<div class="seg mini" role="group" aria-label="${esc(t.creature)}">${[['male', '♂', 'Male'], ['female', '♀', 'Female'], ['nonbinary', '⚲', 'Non-binary'], ['off', 'Off', 'Skip']].filter(([g]) => g === 'off' || t.variants[g]).map(([g, l, a]) =>
-                    `<button class="${cur === g ? 'on' : ''} ${g === 'off' ? '' : 'sym'}" data-act="setCreature" data-arg="${t.type}:${g}" aria-pressed="${cur === g}" aria-label="${a}${g === 'off' ? '' : ': ' + esc(t.variants[g].name)}" title="${a}${g === 'off' ? '' : ' · ' + esc(t.variants[g].name)}">${l}</button>`).join('')}</div>`}</div>`;
-              }).join('')}
-            </div>` : ''}`).join('')}
-            <div class="pack hp ${state.heatPack && PACK ? '' : 'teaser'}">
-              <span class="p-emoji" aria-hidden="true">🔥</span>
-              <div><b>Heat Pack · 18+</b><small>The 5th pepper: longer, more intimate scenes, slow burns and morning-afters.</small></div>
-              ${state.heatPack && PACK ? '<span class="cost">Unlocked</span>' : '<span class="cost soon">Coming soon</span>'}</div>
-          </div>
-          ${NATIVE.isNative && NATIVE.storeReady ? `<button class="btn ghost restore" data-act="restorePacks" ${storeBusy ? 'disabled' : ''}>↺ Restore purchases</button>` : ''}
-        </div>` : ''}
+        <button class="packs-link" data-act="packs">🛍️ <span><b>Dating packs</b>${packsOwned()} of ${packList().length} unlocked · See all packs</span> ›</button>
         <div class="card">
           <h4>Appearance</h4>
           <div class="seg">${[['auto', '🌗 Auto'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([k, l]) =>
@@ -2436,6 +2479,14 @@
       state.notifyAsked = true; save(); render();
     },
     setCreature(arg) { setCreature(arg); },
+    toggleHobby(h) {
+      const hs = state.profile.hobbies, i = hs.indexOf(h);
+      if (i >= 0) { if (hs.length <= 2) return toast(null, 'Keep at least 2', 'Pick another one first, then turn this one off.', () => {}); hs.splice(i, 1); }
+      else if (HOBBY[h]) hs.push(h);
+      save(); render();
+    },
+    packs() { go({ screen: 'packs', from: view.screen === 'me' ? 'me' : 'home' }); },
+    packOpen(k) { view.open = view.open === k ? null : k; render(); },
     unlockDates() { if (DATES) buyPack('datePack'); },
     playStory() { playStory(); },
     resumeStory() { const m = state.matches[view.id]; if (!busy && m.storyRun) storyAdvance(view.id, m); },

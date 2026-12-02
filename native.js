@@ -20,6 +20,7 @@
     monsterPack: { entitlement: 'monster_pack', product: 'swoonfolk.monsterpack' },
     darkPack:    { entitlement: 'dark_pack',    product: 'swoonfolk.darkpack' },
     gamesPack:   { entitlement: 'games_pack',   product: 'swoonfolk.gamespack' },
+    courtPack:   { entitlement: 'court_pack',   product: 'swoonfolk.courtpack' },
   };
 
   const Native = {

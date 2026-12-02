@@ -1,0 +1,745 @@
+/* Swoonfolk Fantasy Court Pack (part A): add-on content.
+   Courtiers from the Court of Aurelle, reached through the old gilt Mirror at the back
+   of a bookstore. They found the app through an enchanted hand-mirror that gets one bar
+   of signal. Runaway royal, royal knight, court mage and dragon rider, each in male,
+   female and nonbinary versions the player picks. Light, warm, small-stakes intrigue;
+   the love interest never threatens or controls the player. Each type has four story
+   chapters plus a bonus epilogue chapter.
+   Shared text uses {name} and {cthey} {cthem} {ctheir} {ctheyre} for the character. */
+const COURT_A = [
+  /* ---------------- Runaway Royal ---------------- */
+  { type: 'royal', creature: 'Runaway Royal', emoji: '👑', age: 26, archetype: 'sweet',
+    hobbies: ['coffee', 'books', 'dancing'], venue: 'coffee', colors: ['#3b2a6b', '#9a6f0b'], favGift: 'latte',
+    job: 'Barista in training (formerly: heir to a throne)', bio: 'Completely normal person from a completely normal place. Recently discovered escalators. Learning to make a flat white. Please do not bow.',
+    opener: "Hello! I am a regular citizen of this city and I would like to take you for a coffee. I have learned to order one myself. It took four attempts. ☕",
+    chat: {
+      openerReplies: [
+        { tone: 'sweet', text: "Four attempts is very brave. I'd love to get coffee with you. ☕" },
+        { tone: 'witty', text: "A 'regular citizen,' huh. Regular citizens don't usually announce it." },
+        { tone: 'bold',  text: "Coffee's on you, then. Show me those hard-won ordering skills." },
+      ],
+      hobbyReplies: [
+        { tone: 'sweet', text: "It's the thing that makes an ordinary day feel a little bit special." },
+        { tone: 'witty', text: "Very into it. Royally into it. Sorry. Normally into it." },
+        { tone: 'bold',  text: "Seriously into it. I'll show you mine if you show me yours." },
+      ],
+      question: {
+        text: "Important research question for a normal person who is definitely from here: what is the greatest invention in your world? 🤔",
+        choices: [
+          { tone: 'sweet', text: "Libraries. You can borrow any story you want, for free." },
+          { tone: 'witty', text: "The vending machine. Snacks, on demand, from a glowing box. Magic." },
+          { tone: 'bold',  text: "Dating apps. Look who it brought me." },
+        ],
+      },
+      reactions: {
+        love: [
+          "Oh! That's wonderful. I would knight you for that, if I were the knighting sort. Which I am not.",
+          "Ha! I laughed so loudly the barista asked if I was all right. I am more than all right. 👑",
+          "I'm writing that down in my Book of Excellent Things About This World. You are on page one.",
+          "That is the best thing anyone has said to me since I learned what a croissant was.",
+          "We are delighted. I mean I. I am delighted. Very normally delighted.",
+          "Halloran would faint. I'm grinning like a commoner. A proud, happy commoner.",
+        ],
+        ok: [
+          "How lovely. Noted, with a little flourish.",
+          "Ah, I see! Another custom of your world. I approve.",
+          "That's good. Quietly good. Like a well-made cup of tea.",
+          "Mm, yes. I shall consider that most carefully. Carefully and normally.",
+          "Very fair. I'm still learning, but I think that was a good one.",
+          "Ha, all right. Filed under 'things I like about you.' ☕",
+        ],
+        meh: [
+          "Oh. Hm. Is that a joke here? I'll laugh in a moment, once I'm sure.",
+          "I'm afraid that one flew over my crown. My hat. My normal hat.",
+          "That's... interesting. I'm smiling politely, the way I was trained to.",
+          "Mm. I'll accept it, the way one accepts a very small decorative spoon.",
+          "I don't quite follow, but I like that you said it.",
+          "That is the sort of thing my chamberlain says right before a long sigh.",
+        ],
+      },
+    },
+    variants: {
+      male:      { name: 'Florian', pronouns: 'he/him',
+        look: { top: 'shortWaved', hairColor: 'd6b370', skinColor: 'ffdbb4', clothing: 'blazerAndShirt', clothesColor: '1b2a4a' } },
+      female:    { name: 'Amaranthe', pronouns: 'she/her',
+        look: { top: 'bigHair', hairColor: '2c1b18', skinColor: '614335', clothing: 'blazerAndSweater', clothesColor: '6a3093' } },
+      nonbinary: { name: 'Oriel', pronouns: 'they/them',
+        look: { top: 'curly', hairColor: 'a55728', skinColor: 'edb98a', clothing: 'collarAndSweater', clothesColor: '5c1a2e' } },
+    },
+    stories: [
+      {
+        title: 'A Perfectly Normal Latte',
+        emoji: '☕',
+        topics: [],
+        beats: [
+          { them: "Report on my first week of normal life. I rode an escalator nine times. A child asked if I was lost. I said 'only spiritually.' He gave me a gummy bear." },
+          { them: "I also tried to pay for a muffin with a gold coin. The cashier bit it, said 'huh,' and gave me the muffin and eleven dollars in change. I think I accidentally bought the muffin shop." },
+          { choices: [
+            { tone: 'sweet', text: "You're doing great. Coffee Saturday? I'll show you how a debit card works.", reply: "A card that pays for things? Without a single coin purse? Saturday. I'll practise my order in the mirror. A normal mirror. Not a magic one." },
+            { tone: 'witty', text: "You're not very good at hiding that you're royalty.", reply: "I am an excellent hider! I've been gone three weeks and nobody... hm. Please don't tell anyone. Especially if they're wearing a large feathered hat." },
+            { tone: 'bold',  text: "Saturday. I'm buying. You're clearly a menace with money.", reply: "A menace! Nobody has ever called me a menace. I'm writing it on my hand so I remember how good it felt." },
+          ] },
+          { them: "Saturday was perfect. I ordered a 'medium oat latte, please' with no help at all. You clapped. I have been applauded by eight hundred people at once, and that was better." },
+          { them: "May I tell you a secret? Where I'm from, everyone knows my name before I say it. You only knew it because I typed it. That's the nicest thing that has ever happened to me." },
+          { choices: [
+            { tone: 'sweet', text: "Then I'll keep learning who you are the slow way. I like the slow way.", reply: "The slow way. One latte at a time. I didn't know anyone could make patience sound so romantic." },
+            { tone: 'witty', text: "Should I be worried there's a kingdom out looking for you?", reply: "Only a small one. Medium. Fine, it's a kingdom. But it's a very polite kingdom, and they're terrible at finding things." },
+            { tone: 'bold',  text: "Whoever you were back there, I like who you are here.", reply: "...I had to put my latte down. That's the first time anyone's liked me for the person who can't work the milk steamer yet." },
+          ] },
+          { them: "Next week I'm learning about the 'self-checkout.' I'm told it will judge me. I'm used to that. But this time I'll have you beside me. 👑" },
+        ],
+        keepsake: { title: 'The Oat Latte', text: '{name} ordered a medium oat latte all by {cthem}self, and you clapped like it was a coronation.' },
+      },
+      {
+        title: 'The Chamberlain',
+        emoji: '🕊️',
+        topics: [],
+        beats: [
+          { them: "Slight problem. A pigeon landed on my windowsill this morning with a letter tied to its leg. It's from Lord Halloran. My chamberlain. He's found me." },
+          { them: "The letter says: 'Your Highness. Please come home. Also, please stop leaving gold coins in muffin shops, we can see the trail from the palace.' There's a small tear stain. He's very dramatic." },
+          { choices: [
+            { tone: 'sweet', text: "He sounds worried about you. Maybe write back and tell him you're happy?", reply: "That's... very wise. I'll tell him I'm safe, I'm happy, and I have someone who claps when I order coffee. He'll cry again. Good tears this time." },
+            { tone: 'witty', text: "Your royal security system is a pigeon and a guilt trip?", reply: "The pigeon is named Sir Reginald and he outranks three dukes. The guilt trip is ancient tradition. Both are very effective." },
+            { tone: 'bold',  text: "If Halloran wants you back, he'll have to come through me first.", reply: "He's seventy-four and owns eleven cardigans. I think you'd win. But I love that you said it. Truly." },
+          ] },
+          { them: "Update. Halloran came through the Mirror. In person. He's in the bookstore. He's been in the poetry section for an hour because he thinks it's a library and is too polite to leave." },
+          { them: "Would you come with me to talk to him? I'm braver when you're there. Also he'll want to meet you. He'll pretend he doesn't. He absolutely does." },
+          { choices: [
+            { tone: 'sweet', text: "Of course. I'll bring him a coffee. Everyone deserves a welcome.", reply: "You brought him a cinnamon latte and he said 'oh, my' four times. He's asked for the recipe. He's asked if you're married. I'm mortified and delighted." },
+            { tone: 'witty', text: "I'll explain escalators to him. Slowly. We'll start with the stairs.", reply: "He rode the escalator once, gripped the rail, and declared it 'witchcraft, but polite.' He's now done it six times. We've lost him." },
+            { tone: 'bold',  text: "Let's go. I'll tell him to his face you're staying as long as you want.", reply: "You said it so kindly and so firmly that he bowed to you. He doesn't bow to anyone but my mother. I think he's adopted you." },
+          ] },
+          { them: "Halloran went home with a paper cup and a bag of muffins for the kitchen staff. He said I seemed 'lighter.' He's right. I didn't know I was carrying anything until I put it down." },
+        ],
+        keepsake: { title: 'Sir Reginald', text: "{name}'s chamberlain sent a pigeon, then came through the Mirror and rode the escalator six times." },
+      },
+      {
+        title: 'Through the Mirror',
+        emoji: '🪞',
+        topics: ['family'],
+        beats: [
+          { them: "Sir Reginald brought a new letter. This one has a wax seal. It's from my mother. Queen Ysolde. It says, in full: 'Come home for the Midsummer Ball. Bring the one who claps.'" },
+          { them: "She knows about you. Of course she knows. She knows everything. She once knew I'd eaten a tart by looking at my shoes. I need to go. Will you come through the Mirror with me?" },
+          { choices: [
+            { tone: 'sweet', text: "I'll come. Whatever happens, you won't face her alone.", reply: "Thank you. I didn't know how much I needed someone to say that until you said it. Hold my hand when we step through? The glass feels cold for a second, then warm." },
+            { tone: 'witty', text: "Meeting the parents is scary. Meeting the parents who are a monarchy is a whole new level.", reply: "Think of her as a very strict mother who happens to own a lot of swords. Ha. That didn't help. Bring snacks. She's soft about shortbread." },
+            { tone: 'bold',  text: "Let's go. I want to see where you come from.", reply: "Then step through with me. Mind the frame, it's gilded and it bites. Welcome to Lumenhold." },
+          ] },
+          { them: "This is the palace. Yes, it's very large. No, I didn't choose the forty-foot portrait of me as a baby. Yes, that is a pony. His name is Lord Pickles. He was named by committee." },
+          { them: "Mother wants to see us both in the rose garden. She's sitting very straight. That's her 'I'm angry' posture. Or her 'I'm about to cry' posture. They're the same posture." },
+          { choices: [
+            { tone: 'sweet', text: "Tell her the truth. You love her, and you needed to find out who you are without the crown.", reply: "I said it. She was quiet for a long time. Then she said 'I ran away once too. For one afternoon. To a fish market.' My mother. At a fish market. I've never felt closer to her." },
+            { tone: 'witty', text: "Should I curtsey? Bow? Do a small, respectful jazz hand?", reply: "You did a bow-curtsey hybrid and my mother, the stern Queen Ysolde, made a sound I've never heard. It was a laugh. A real one. You've broken her. Thank you." },
+            { tone: 'bold',  text: "I'll speak first. Someone should tell her how brave you've been.", reply: "You told my mother that I learned to order coffee alone and that it took courage. She looked at me like she was seeing me for the first time. In a good way." },
+          ] },
+          { them: "She's not angry. She was scared. She said the throne can wait a year, as long as I write every week. By pigeon. Sir Reginald is going to be so tired. 👑" },
+        ],
+        keepsake: { title: 'The Rose Garden', text: "Queen Ysolde laughed in the rose garden. Halloran said nobody had heard that sound in eleven years." },
+      },
+      {
+        title: 'The Midsummer Ball',
+        emoji: '💃',
+        topics: [],
+        beats: [
+          { them: "Tonight is the Midsummer Ball. Three hundred courtiers, one orchestra, and a chandelier that once fell on a baron. He was fine. He was mostly hat." },
+          { them: "I've been asked to open the first dance. Tradition says the heir dances with someone of their choosing. Everyone's whispering. They think I'll pick a duke. I don't want a duke." },
+          { choices: [
+            { tone: 'sweet', text: "If you're asking me, the answer is yes. I don't know the steps, though.", reply: "Nobody knows the steps. We all just glide and look confident. Hold on to me and I'll do the gliding. You do the looking lovely. You're already very good at it." },
+            { tone: 'witty', text: "I hope the first dance isn't too different from a slow shuffle at a wedding.", reply: "It's exactly a slow shuffle, but with more velvet. Halloran has been teaching it to the pigeon. Sir Reginald is better at it than most earls." },
+            { tone: 'bold',  text: "Pick me. In front of everyone.", reply: "In front of everyone. Every duke, every countess, every portrait on the wall. I've been waiting all night to say it out loud." },
+          ] },
+          { them: "We danced. My mother watched from the throne and did a very small, very regal thumbs up. She learned it from you. Halloran wept into a napkin. The chandelier stayed up. Perfect night." },
+          { them: "Out on the balcony now. You can see all of Lumenhold from here. The lanterns, the river, the bakery I used to sneak out to. I always thought this view was a cage. With you here, it just looks like home." },
+          { choices: [
+            { tone: 'sweet', text: "It's beautiful. Not as beautiful as the person showing it to me.", reply: "Oh. You can't say things like that on a balcony. It's against the rules of balconies. Say it again." },
+            { tone: 'witty', text: "Nice view. Is that a vending machine I see on the horizon?", reply: "Ha! No. But I've asked Mother if we could have one at court. She said, and I quote, 'absolutely not, unless it sells shortbread.' So. Negotiations are open." },
+            { tone: 'bold',  text: "Come here. I want to kiss you under the Midsummer lanterns.", reply: "The lanterns, the music, all of it. I've had a hundred titles. None of them mean as much as the moment you just asked me that." },
+          ] },
+          { them: "I ran away to find out who I was without a crown. Turns out I'm someone who loves oat lattes, escalators, and you. I'd choose that over any throne." },
+        ],
+        keepsake: { title: 'The First Dance', text: "{name} chose you for the first dance at the Midsummer Ball, and Queen Ysolde gave a very small thumbs up." },
+        ending: {
+          close: "Then here's my plan. A year of lattes and escalators on your side of the Mirror, Midsummer at court, and you beside me for every bit of it. I don't need a crown. I'd rather have you. Halloran has already started knitting you a cardigan. 👑",
+          apart: "Whatever you choose, you gave me the bravest year of my life. You'll always have a seat at the Midsummer Ball, and Sir Reginald will always know where to find you. Thank you for clapping when I needed it most.",
+        },
+      },
+    ],
+    bonus: [
+      {
+        title: 'The Shortbread Treaty',
+        emoji: '🍪',
+        topics: ['family'],
+        beats: [
+          { them: "Diplomatic emergency. My mother wants to visit your world. Queen Ysolde. Here. She's asked for 'a tour of the coffee house and the moving staircase.' Halloran is packing her a cardigan." },
+          { them: "She's coming through the Mirror on Sunday. In disguise. Her disguise is a slightly smaller crown. I've told her that's not a disguise. She's ignoring me." },
+          { choices: [
+            { tone: 'sweet', text: "We'll make her feel so welcome. I'll bake her shortbread.", reply: "Shortbread. That's her one weakness. She'll pretend to be stern for four minutes, then ask for the recipe. Then she'll ask if you've thought about joining the royal kitchens." },
+            { tone: 'witty', text: "A queen at the self-checkout. I need to see this.", reply: "Oh, she'll beat it. She'll look at it until it scans everything correctly out of fear. Machines respect her. Everyone respects her. Except Lord Pickles the pony." },
+            { tone: 'bold',  text: "Bring her. I'll show her the best coffee in town.", reply: "She'll love that. She won't say it. She'll just drink every last drop and say 'adequate.' 'Adequate' from my mother is a love letter." },
+          ] },
+          { them: "Report: My mother rode the escalator three times. She ordered an oat latte by herself. She tipped the barista a ruby. The barista has quit and is now opening a café of her own." },
+          { them: "And she said something to me in the car. She said, 'I was worried you'd never be happy in the palace. I didn't realize you just needed somewhere else to be happy first.'" },
+          { choices: [
+            { tone: 'sweet', text: "She's proud of you. I could see it the whole day.", reply: "She is. I saw it too, for the first time. I think she's been proud of me for a long while. She just needed a latte to say it." },
+            { tone: 'witty', text: "And a ruby tip. Your family really does keep leaving treasure everywhere.", reply: "Hereditary condition. We cannot be trusted with money. That's why we have Halloran. He has a ledger. He weeps into it." },
+            { tone: 'bold',  text: "She's not the only one who's proud of you.", reply: "You can't just say that while I'm holding a hot coffee. I almost dropped it. Say it again, but let me put it down first." },
+          ] },
+          { them: "She's signed what she's calling the Shortbread Treaty. Biscuits exchanged across the Mirror every Midsummer. In perpetuity. I think that means she likes you. 🍪" },
+        ],
+        keepsake: { title: 'The Shortbread Treaty', text: "Queen Ysolde came through the Mirror, mastered the escalator, and signed a treaty of biscuits in your honor." },
+      },
+    ],
+  },
+
+  /* ---------------- Royal Knight ---------------- */
+  { type: 'knight', creature: 'Royal Knight', emoji: '🛡️', age: 29, archetype: 'adventurous',
+    hobbies: ['fitness', 'animals', 'hiking'], venue: 'park', colors: ['#1b2a4a', '#7a5c12'], favGift: 'bouquet',
+    job: 'Knight of the Silver Gate, Court of Aurelle', bio: 'Sworn to protect the realm, the weak, and any duck who needs help crossing the road. Very good with a sword. Very bad at this. Please be patient.',
+    opener: "Good day! I have studied the ancient texts on courtship and am prepared to recite a sonnet. Or, if you prefer, we could simply walk in the park. Tibbs says to lead with the park. 🛡️",
+    chat: {
+      openerReplies: [
+        { tone: 'sweet', text: "The park sounds lovely. Maybe save the sonnet for later? 🌿" },
+        { tone: 'witty', text: "Who is Tibbs, and why are they giving you dating advice?" },
+        { tone: 'bold',  text: "Park first. Sonnet second. I want both." },
+      ],
+      hobbyReplies: [
+        { tone: 'sweet', text: "It makes me feel strong, and calm at the same time." },
+        { tone: 'witty', text: "Devoted. Not knightly-oath devoted, but pretty close." },
+        { tone: 'bold',  text: "Very into it. I'll race you sometime. Loser buys lunch." },
+      ],
+      question: {
+        text: "A knight must know thy heart's true quest. What is the one thing you'd travel any distance for? ⚔️",
+        choices: [
+          { tone: 'sweet', text: "My people. Family, friends, the ones I love." },
+          { tone: 'witty', text: "Really good tacos. I'd cross any mountain for those." },
+          { tone: 'bold',  text: "A real adventure. Bring your sword, I'll bring snacks." },
+        ],
+      },
+      reactions: {
+        love: [
+          "HUZZAH! Sorry. That came out loud. I meant it, though. Huzzah.",
+          "That is the finest thing I have heard since I was knighted. I may need to sit down on my shield.",
+          "Tibbs says I'm smiling like a fool. Tibbs is right, and I do not care. 🛡️",
+          "I'm writing that on the inside of my helmet so I can read it during jousts.",
+          "By my oath, you are wonderful. I'm not being dramatic. I'm being accurate.",
+          "Sir Turnip just whinnied. He agrees. He's a horse of excellent judgement.",
+        ],
+        ok: [
+          "A fine answer. Honest and true. I respect it.",
+          "Good. Very good. I'm nodding solemnly. You can't see it, but it's happening.",
+          "Noted, and filed in my heart under 'things to remember.'",
+          "That's fair. A knight always appreciates fairness.",
+          "Ha, all right. I'll give that a respectful salute.",
+          "Mm, solid. Like a well-forged buckle.",
+        ],
+        meh: [
+          "I, ah... I'm afraid I didn't quite understand. Was that a riddle? I'm bad at riddles.",
+          "Tibbs says that was a joke. I'm going to trust Tibbs and laugh. Ha. Ha.",
+          "Hm. I'll accept that as a test of my patience. I have a lot of patience.",
+          "Interesting. I'll ponder it while polishing my boots.",
+          "That's... fine. Like a slightly bent spoon. Still usable.",
+          "Sir Turnip is looking at me strangely. I think he's confused too.",
+        ],
+      },
+    },
+    variants: {
+      male:      { name: 'Bastian', pronouns: 'he/him',
+        look: { top: 'shortFlat', hairColor: '4a312c', skinColor: 'ae5d29', facialHair: 'beardLight', facialHairProbability: '100', clothing: 'shirtCrewNeck', clothesColor: '25557c' } },
+      female:    { name: 'Gwenna', pronouns: 'she/her',
+        look: { top: 'bun', hairColor: 'c93305', skinColor: 'ffdbb4', clothing: 'shirtVNeck', clothesColor: '3c4f5c' } },
+      nonbinary: { name: 'Corbin', pronouns: 'they/them',
+        look: { top: 'shortRound', hairColor: '2c1b18', skinColor: 'd08b5b', clothing: 'collarAndSweater', clothesColor: '929598' } },
+    },
+    stories: [
+      {
+        title: 'The Sonnet Problem',
+        emoji: '📜',
+        topics: [],
+        beats: [
+          { them: "Greetings! I've prepared for our walk. I brought a map, a flask of water, a spare cloak, and a book called 'The Knight's Manual of Courtly Love.' Tibbs says it's three hundred years out of date." },
+          { them: "Tibbs is my squire. Fourteen years old. Deeply unimpressed by me. Thinks I should 'just be normal.' I don't know how to be normal. I know how to be honorable, which is different." },
+          { choices: [
+            { tone: 'sweet', text: "Honorable is better than normal. I like you just the way you are.", reply: "You... like me the way I am? Not after training? Not after reading chapter nine? I need a moment. Tibbs, don't look at me." },
+            { tone: 'witty', text: "What does chapter one of the Manual say?", reply: "'Chapter One: Present thy beloved with a slain boar.' I've decided to skip chapter one. I've brought a lemon cake instead. Tibbs says that was the right call." },
+            { tone: 'bold',  text: "Ditch the manual. Just hold my hand and walk with me.", reply: "Ditch the... it's three hundred years old. All right. I've put it in my pack. Your hand is warm. This is much better than chapter four." },
+          ] },
+          { them: "Walk report: I helped six ducks cross the path. I saluted a dog. I accidentally challenged a park bench to a duel because I thought it insulted you. It didn't. It was just a plaque." },
+          { them: "And then I tried the sonnet. I got to line three and forgot the rest because you smiled at me. That's never happened. I once recited the whole Code of Silver Gate during a thunderstorm." },
+          { choices: [
+            { tone: 'sweet', text: "The first three lines were perfect. I'll wait for the rest.", reply: "You'll wait? Then I'll finish it. Properly. Even if it takes me a hundred drafts. Tibbs is already sighing." },
+            { tone: 'witty', text: "Line three was 'thy eyes are like a... sorry, what was the question?' Very moving.", reply: "That is NOT what line three was. It was 'thine eyes are like the morning star.' Then I looked at you and lost the rest. It's your fault, really." },
+            { tone: 'bold',  text: "Forget the sonnet. Tell me what you're feeling, right now.", reply: "Right now? I feel like I just won a tournament I didn't know I'd entered. And I'm terrified, in the good way." },
+          ] },
+          { them: "Tibbs says I talked about you the whole way home. I said that's not true. Tibbs showed me a list. It was true. 🛡️" },
+        ],
+        keepsake: { title: "The Knight's Manual", text: "{name} skipped chapter one of a three-hundred-year-old courtship manual and brought you lemon cake instead." },
+      },
+      {
+        title: 'The Tourney',
+        emoji: '🏇',
+        topics: [],
+        beats: [
+          { them: "I'd like to invite you through the Mirror. There's a tourney in Lumenhold this week. Jousting, archery, and a pie-eating contest Tibbs has trained all year for." },
+          { them: "And it's tradition for a knight to carry a favor from someone dear. A ribbon or a scarf. I've never carried one. Would you... I mean, only if... Tibbs, stop making that face." },
+          { choices: [
+            { tone: 'sweet', text: "I'd be honored. Here, take my scarf. It's my favorite.", reply: "Your favorite scarf. I'm going to tie it to my lance so carefully. I'd rather lose the joust than lose this scarf." },
+            { tone: 'witty', text: "I don't have a ribbon. Will a hair tie do? It's a very sturdy hair tie.", reply: "A hair tie. I'll wear it proudly. Tibbs is explaining to the other knights what a hair tie is. They're fascinated. One of them wants to buy it." },
+            { tone: 'bold',  text: "Take it. And you'd better win.", reply: "Then I'll win. For you. I've never had a better reason to stay on my horse." },
+          ] },
+          { them: "Bad news: I lost the joust. Sir Turnip saw a butterfly and wandered off mid-charge. Good news: Tibbs won the pie-eating contest. Ate eleven. Now lying down in a hay bale, glowing with pride." },
+          { them: "I'm sorry I didn't win. I wanted you to see me be good at something. I'm good at so many things. Just not, apparently, at the precise moment it matters." },
+          { choices: [
+            { tone: 'sweet', text: "I saw you be good at something. You let your horse chase a butterfly instead of forcing him on.", reply: "...He was so happy. I couldn't pull him away. You noticed that. That's the kindest thing anyone's said about my riding." },
+            { tone: 'witty', text: "Honestly, a horse abandoning a joust to chase a butterfly is the best thing I've ever seen.", reply: "The crowd did cheer louder for the butterfly than for the winner. Sir Turnip got a garland. He's wearing it with great dignity." },
+            { tone: 'bold',  text: "I don't need you to win. I need you to come here and let me kiss you.", reply: "In front of the whole tourney? The heralds are watching. I don't care. Let them herald it." },
+          ] },
+          { them: "My scarf is still tied to the lance. Yours, I mean. I'm keeping it there forever. Tibbs says that's 'excessive.' Tibbs is full of pie and has no authority right now." },
+        ],
+        keepsake: { title: 'Your Favor', text: "{name} carried your favor into the joust and lost to a butterfly. Sir Turnip got a garland anyway." },
+      },
+      {
+        title: 'The Whispering Wood',
+        emoji: '🌲',
+        topics: ['danger'],
+        beats: [
+          { them: "I've been given a quest! Queen Ysolde's prize goose, Lady Honk, has escaped into the Whispering Wood. It's a small quest. But it's my first solo quest. Would you come with me?" },
+          { them: "The Wood is safe, mostly. The trees whisper gossip, and the mist plays tricks. I'll keep you safe, and if you ever want to turn back, we turn back. That's a promise. On my oath." },
+          { choices: [
+            { tone: 'sweet', text: "I trust you. Let's go find Lady Honk together.", reply: "You trust me. I'll carry that the way I carry my shield. Carefully, and always close. Let's go find our goose." },
+            { tone: 'witty', text: "A goose named Lady Honk. This is the quest of a lifetime.", reply: "Do not underestimate her. She bit a duke in 1987. Well. Our equivalent of 1987. She bit a duke. She's a legend." },
+            { tone: 'bold',  text: "Lead the way. I'll watch your back.", reply: "You'll watch my back. That's what knights say to each other before a battle. I'm honored. Truly." },
+          ] },
+          { them: "The mist came in thick. I lost the path. I'm sorry. I don't want you to be scared. Stay close to me. If we keep to the stream, it leads home. The trees are whispering that you're 'brave and pretty.' The trees are right." },
+          { them: "...Listen. Hear that? Honking. Very angry honking. She's this way. Hold my hand. We'll go slow." },
+          { choices: [
+            { tone: 'sweet', text: "I'm right here. We'll find her and go home together.", reply: "Together. There she is, on a log, looking very offended. I'll scoop her up. She bit me. That's how I know she likes me." },
+            { tone: 'witty', text: "I'll distract her with my best goose impression. You grab her.", reply: "Your goose impression was so convincing she tried to court you. I grabbed her while she was charmed. Quest complete. You're a natural." },
+            { tone: 'bold',  text: "I'll go first. You've been leading all day. Let me take a turn.", reply: "You went first, held out a breadcrumb and said 'come here, your ladyship.' She did. I've never been so impressed by anyone in my life." },
+          ] },
+          { them: "We made it back. Lady Honk is in her pond. The Queen looked at her goose, then at us, and said 'well done, both of you.' Both of us. Tibbs fainted from pride. 🛡️" },
+        ],
+        keepsake: { title: 'Lady Honk', text: "{name} kept you safe in the Whispering Wood, and you came back with the Queen's prize goose." },
+      },
+      {
+        title: 'The Oath',
+        emoji: '⚔️',
+        topics: [],
+        beats: [
+          { them: "The Midsummer Ball is tomorrow. Knights stand guard all night. But Queen Ysolde says I've earned a dance, after Lady Honk. One dance. I want to spend it with you." },
+          { them: "I've also finished the sonnet. All fourteen lines. Tibbs read it and said, 'it's actually good.' Then Tibbs cried, but claimed it was allergies. Tibbs has no allergies." },
+          { choices: [
+            { tone: 'sweet', text: "Read it to me tomorrow, under the lanterns.", reply: "Under the lanterns. I'll practise it a thousand times tonight. Sir Turnip has heard it so often he nods along." },
+            { tone: 'witty', text: "Fourteen whole lines? Who are you and what did you do with the knight who forgot line four?", reply: "That knight learned a lot this year. He was rescued by a person who does goose impressions. He's a changed knight." },
+            { tone: 'bold',  text: "Skip the dance. Read it to me right now.", reply: "Right now? All right. Deep breath. 'Thine eyes are like the morning star...' and this time I'm not going to forget." },
+          ] },
+          { them: "The Ball was perfect. I danced. I didn't step on your feet. I didn't challenge a single bench. And when I finished the sonnet, the whole hall went quiet, and then the Queen started clapping." },
+          { them: "There's one more thing. Knights only swear one oath on their own, outside the Code. I've never sworn mine. I'd like to swear it to you. Not to guard you. Just to stand beside you." },
+          { choices: [
+            { tone: 'sweet', text: "Then I'll swear mine back. Side by side, always.", reply: "Side by side. That's the oath, said back to me. I didn't know how much I wanted to hear it until I did." },
+            { tone: 'witty', text: "Do I need to kneel? I wore my good trousers.", reply: "No kneeling. Good trousers are sacred. We'll just stand here, hold hands, and Tibbs will pretend not to be crying behind a pillar." },
+            { tone: 'bold',  text: "Swear it. And then kiss me.", reply: "I swear to stand beside you, in battle or in bookshops, in the Wood or in the park. And now, as you command, I'll kiss you." },
+          ] },
+          { them: "I always thought being a knight meant protecting people. You taught me it also means letting someone help carry the shield." },
+        ],
+        keepsake: { title: 'The Fourteenth Line', text: "{name} finished the sonnet at the Midsummer Ball, and Queen Ysolde led the applause." },
+        ending: {
+          close: "Then by my oath, and by my heart, and by Sir Turnip's very confused whinny, I'm yours. We'll walk in your parks and gallop in my woods. Side by side. Always. Tibbs is already planning the ceremony. 🛡️",
+          apart: "Whatever you choose, my oath stands. If you ever need a knight, a sonnet, or someone to rescue a goose, you know where to find me. You made me braver. I'll carry that always.",
+        },
+      },
+    ],
+    bonus: [
+      {
+        title: "Tibbs's Knighting",
+        emoji: '🗡️',
+        topics: [],
+        beats: [
+          { them: "Big news. Tibbs is being knighted next week. The youngest knight in fifty years. Tibbs asked if you'd come. Tibbs said, and I quote, 'bring the goose person.'" },
+          { them: "I've been asked to give the speech. I've written three drafts. One is a sonnet. One is a list of every time Tibbs saved me from myself. The third just says 'Tibbs is great.' Help." },
+          { choices: [
+            { tone: 'sweet', text: "Use the list. Tibbs deserves to hear how much they mattered to you.", reply: "The list it is. It's forty-two items long. Number one is 'told me to lead with the park.' That one changed my life." },
+            { tone: 'witty', text: "The third draft is perfect. Short, honest, a little devastating.", reply: "Ha! Tibbs would love it. Tibbs hates long speeches. But I'll add one line. 'Tibbs is great, and also was right about the sonnet.'" },
+            { tone: 'bold',  text: "Do all three. Make the whole hall cry.", reply: "All three. The sonnet, the list, and the one-liner. Halloran has already ordered extra handkerchiefs for the front row." },
+          ] },
+          { them: "The ceremony was beautiful. Tibbs knelt, the Queen tapped the sword on each shoulder, and Sir Turnip ate a decorative wreath. Very fitting." },
+          { them: "And then Tibbs turned to us and said 'you two are disgustingly happy and I'm glad I had something to do with it.' Then ran off before we could hug them. Very knightly." },
+          { choices: [
+            { tone: 'sweet', text: "Let's find Tibbs and hug them anyway.", reply: "We found them hiding behind the stables. They pretended to fight it. Then hugged back very hard. Squires grow up so fast." },
+            { tone: 'witty', text: "'Disgustingly happy.' Put that on our wedding invitations.", reply: "Our... wedding invitations? You said that so casually. I need to lie down in a hay bale. Like Tibbs after the pies." },
+            { tone: 'bold',  text: "Tibbs is right. We are disgustingly happy. Come here.", reply: "Coming. Disgustingly. Happily. With great honor. 🛡️" },
+          ] },
+          { them: "Tibbs needs a squire now. They've chosen a twelve-year-old who is deeply unimpressed by them. The cycle is complete. I've never been prouder." },
+        ],
+        keepsake: { title: 'Sir Tibbs', text: "Tibbs was knighted, called you both 'disgustingly happy,' and fled before the hugging." },
+      },
+    ],
+  },
+
+  /* ---------------- Court Mage ---------------- */
+  { type: 'mage', creature: 'Court Mage', emoji: '🔮', age: 34, archetype: 'witty',
+    hobbies: ['books', 'art', 'cooking'], venue: 'bookstore', colors: ['#2e1a5c', '#0f6b61'], favGift: 'book',
+    job: 'Court Mage of Aurelle (currently on probation)', bio: 'Brilliant. Allegedly. My last experiment turned the royal fountain into lemonade for a week. Nobody complained. I was still put on probation. I have a toad.',
+    opener: "Hello. I'm writing a paper on your world's 'microwave' and I need a research partner. Also a date. Mostly a date. The microwave is a cover story. 🔮",
+    chat: {
+      openerReplies: [
+        { tone: 'sweet', text: "I'd love to be your research partner. And your date. 🔮" },
+        { tone: 'witty', text: "The microwave is a cover story. Classic mage move." },
+        { tone: 'bold',  text: "Forget the microwave. Just ask me out properly." },
+      ],
+      hobbyReplies: [
+        { tone: 'sweet', text: "It's the thing I do when I need to feel like myself again." },
+        { tone: 'witty', text: "Into it the way you're into experiments. Mildly obsessed. Slightly dangerous." },
+        { tone: 'bold',  text: "Very. I'll teach you mine if you teach me a spell." },
+      ],
+      question: {
+        text: "Scientific inquiry: if you could have one magical power, but it had to be useless, what would it be? 🧪",
+        choices: [
+          { tone: 'sweet', text: "Making any cup of tea the perfect temperature. Useless, but lovely." },
+          { tone: 'witty', text: "Knowing exactly how many jellybeans are in any jar. Never wrong. Never helpful." },
+          { tone: 'bold',  text: "Making you blush on command. Wait, that's not useless." },
+        ],
+      },
+      reactions: {
+        love: [
+          "Fascinating. Truly. I'm writing that in my lab book under 'best results.' It's a short list. You're on it twice.",
+          "Ha. That was so good my spoon levitated. That's not a metaphor. Marlowe is very annoyed.",
+          "Marlowe croaked. He never croaks. You've impressed a toad who used to be a duke. 🔮",
+          "Correct answer. Peer-reviewed. Approved. Laminated.",
+          "Oh, I like you. That's a dangerous conclusion for a scientist. I'm drawing it anyway.",
+          "That caused a small explosion in my chest. Controlled. Mostly. Very pleasant.",
+        ],
+        ok: [
+          "Hm. A reasonable hypothesis. I'll allow it.",
+          "Noted, in the margins, with a small star.",
+          "Respectable. Like a well-measured potion.",
+          "Interesting data point. I'll file it under 'promising.'",
+          "Ha. Fair. Marlowe blinked. That's toad for 'acceptable.'",
+          "That's decent work. Not prize-winning. But decent.",
+        ],
+        meh: [
+          "Hm. That result was inconclusive. We'll need more trials.",
+          "I'm going to pretend I didn't hear that, for science.",
+          "Marlowe just sighed. He's a toad, but he's very expressive.",
+          "That's adorable. In the way a failed experiment is adorable. A little smoky.",
+          "Interesting. Not 'good' interesting. 'Lab notes' interesting.",
+          "Mm. Let's say it was a control result and move on.",
+        ],
+      },
+    },
+    variants: {
+      male:      { name: 'Ambrose', pronouns: 'he/him',
+        look: { top: 'shaggy', hairColor: 'e8e1e1', skinColor: 'd08b5b', accessories: 'prescription02', accessoriesProbability: '100', clothing: 'blazerAndSweater', clothesColor: '6a3093' } },
+      female:    { name: 'Mirabel', pronouns: 'she/her',
+        look: { top: 'longButNotTooLong', hairColor: '2bb3a3', skinColor: 'fd9841', accessories: 'round', accessoriesProbability: '100', clothing: 'shirtScoopNeck', clothesColor: '5c1a2e' } },
+      nonbinary: { name: 'Quill', pronouns: 'they/them',
+        look: { top: 'frizzle', hairColor: '724133', skinColor: '614335', accessories: 'prescription01', accessoriesProbability: '100', clothing: 'hoodie', clothesColor: '1b2a4a' } },
+    },
+    stories: [
+      {
+        title: 'The Mirror Shelf',
+        emoji: '📚',
+        topics: [],
+        beats: [
+          { them: "Let's meet at the bookstore. The one with the old gilt Mirror in the back. I come through it every Thursday. The owner thinks I'm a very punctual customer who never buys anything." },
+          { them: "I'll be in the science section, quietly furious about your world's understanding of thermodynamics. You'll know me because I'll be holding a toad. That's Marlowe. He's my familiar. He used to be a duke." },
+          { choices: [
+            { tone: 'sweet', text: "I'll bring Marlowe a little treat. What do former dukes like?", reply: "Dried crickets and flattery. You're the first person to ask. He's now sitting up very straight. You've made a friend for life. Toad life is long." },
+            { tone: 'witty', text: "Is he a toad because of an experiment, or because he earned it?", reply: "Both. He insulted my hat. I said 'you'll regret that.' I didn't mean it as a spell. Turns out I'm very powerful when I'm irritated." },
+            { tone: 'bold',  text: "Science section. Thursday. Don't be late, mage.", reply: "I'm never late. I'm occasionally early by an hour because time moves differently through the Mirror. I'll bring a book." },
+          ] },
+          { them: "You came! Lab report: subject arrived on time, laughed at my thermodynamics rant, and bought me a book on clouds. Results: overwhelmingly positive. Marlowe approves." },
+          { them: "May I show you a small spell? Nothing dramatic. Just a little thing I've been working on. It's... hold out your hand." },
+          { choices: [
+            { tone: 'sweet', text: "I trust you. Show me.", reply: "Look. A tiny paper star, glowing and floating above your palm. It'll last until morning. I made it for you. It's useless, which is the point." },
+            { tone: 'witty', text: "Is this going to turn me into a toad? I'm not ready for that commitment.", reply: "Only if you insult my hat. Here. A little glowing star. Don't tell anyone in the bookstore. They think magic is something you buy in the fantasy aisle." },
+            { tone: 'bold',  text: "Show me something that'll make me fall for you.", reply: "That's a big order. Let's start small. Here. A glowing star, just for you. If it works, I'll make you a constellation." },
+          ] },
+          { them: "You put the star in your pocket. It's still glowing. I can see it through the fabric. I don't usually get attached to my experiments. I'm getting attached. 🔮" },
+        ],
+        keepsake: { title: 'The Pocket Star', text: "{name} made you a tiny glowing star in the back of the bookstore. It lasted until morning." },
+      },
+      {
+        title: 'The Espresso Incident',
+        emoji: '☕',
+        topics: [],
+        beats: [
+          { them: "I've done something. I'm not proud of it. I'm a little proud of it. I tried to improve the café's espresso machine with a minor enchantment. It's now sentient. It's named itself Bartholomew." },
+          { them: "Bartholomew is polite but very opinionated about milk. He refuses to steam oat milk. He says it's 'disrespectful to the cow.' I don't think he understands how oat milk works." },
+          { choices: [
+            { tone: 'sweet', text: "Poor Bartholomew. Can we help him understand oat milk gently?", reply: "You explained oats to Bartholomew for twenty minutes with a diagram. He's now steaming oat milk and calling it 'the field drink.' You're a better teacher than me." },
+            { tone: 'witty', text: "So you're telling me you accidentally created a barista with feelings.", reply: "Technically, I created a coffee machine with feelings. The barista with feelings already existed. Her name is Tova. She's taking it well." },
+            { tone: 'bold',  text: "Let's go have a word with Bartholomew. Together.", reply: "We went. You said 'Bartholomew, we need to talk.' He made you a perfect cappuccino out of sheer intimidation. I've never seen a machine fear someone." },
+          ] },
+          { them: "I'm meant to reverse the spell, but Bartholomew's become a fan favorite. The café has a line around the block. People are asking him for life advice. He's good at it." },
+          { them: "Here's the problem. Back at court, my probation officer, Archmage Wendeline, will hear about this. She'll say I'm reckless. She's said it about the lemonade fountain. And the singing teapots." },
+          { choices: [
+            { tone: 'sweet', text: "You're not reckless. You're curious. And you made a lot of people happy.", reply: "...I've never heard anyone call it curious. They always say chaotic. Can I keep 'curious'? I'll put it on a badge." },
+            { tone: 'witty', text: "To be fair, singing teapots sound like an improvement on regular teapots.", reply: "They sang in harmony! Four-part! One was a baritone! Nobody appreciates art at court. You do. I'm noting that." },
+            { tone: 'bold',  text: "I'll come with you and tell Wendeline what Bartholomew means to this city.", reply: "You'd do that? Then Bartholomew stays. Wendeline won't know what hit her. Bring a cappuccino. She has a weakness for foam." },
+          ] },
+          { them: "Bartholomew is staying. Wendeline tried his cappuccino and said 'hmph.' From her, that's a medal. Marlowe has moved into the café for the warmth. He and Bartholomew talk about politics now." },
+        ],
+        keepsake: { title: 'Bartholomew', text: "{name} accidentally enchanted an espresso machine. Its name is Bartholomew, and it gives very good life advice." },
+      },
+      {
+        title: 'The Rival',
+        emoji: '⚡',
+        topics: ['exes', 'work'],
+        beats: [
+          { them: "I need to tell you something before you hear it at court. My old research partner is back. Calloway. We were partners. In the lab, and also, briefly, the other way. It ended badly. Mostly because of an exploding chicken." },
+          { them: "Calloway's been named Royal Alchemist. We'll be presenting at the same science fair before Midsummer. They'll be insufferable. They're always insufferable. They're also very good. That's the worst part." },
+          { choices: [
+            { tone: 'sweet', text: "Thank you for telling me. I'm here, and I'm not going anywhere.", reply: "That means more than you know. Calloway always made me feel like I was too much. You make me feel like I'm just right." },
+            { tone: 'witty', text: "I need to know more about the exploding chicken.", reply: "It was a resurrection experiment on a roast chicken. It worked. It got up and walked around. Then it exploded. Calloway blamed me. It was half their fault." },
+            { tone: 'bold',  text: "Let's win that science fair. Together.", reply: "Together. You and me against Calloway. I like those odds. I like everything with you in it." },
+          ] },
+          { them: "Calloway saw us at the fair. They said, 'still making glowing stars?' Like it was an insult. I froze. I always freeze around them." },
+          { them: "Then they looked at you and said 'oh, you're the one who taught Bartholomew about oats.' Word travels at court. I don't know how they know that. I'm a little scared." },
+          { choices: [
+            { tone: 'sweet', text: "Yes, still making glowing stars. That's what makes you wonderful.", reply: "You said it right in front of them. Calloway didn't know what to say. For the first time, I didn't feel small around them." },
+            { tone: 'witty', text: "And still not exploding chickens. Some of us grew as people.", reply: "Ha! Calloway turned bright red. The whole fair heard. Wendeline snorted into her tea. It was the best moment of my professional life." },
+            { tone: 'bold',  text: "Yes. I am. And {name}'s glowing stars are better than anything you've made.", reply: "You defended my stars. To Calloway. I've waited six years for someone to do that. I'm not frozen anymore." },
+          ] },
+          { them: "We won. Well. We tied. Calloway shook my hand and said 'you're happier.' I said 'I am.' That's the whole story. It's a good ending. 🔮" },
+        ],
+        keepsake: { title: 'The Science Fair', text: "You stood beside {name} at the court science fair and defended the glowing stars." },
+      },
+      {
+        title: 'The Midsummer Spell',
+        emoji: '🎆',
+        topics: [],
+        beats: [
+          { them: "The Queen has asked me to do the fireworks for the Midsummer Ball. Me. On probation. Wendeline says it's 'a vote of confidence.' I say it's a trap. Either way, I'm terrified." },
+          { them: "I need a theme. The Queen said 'something romantic.' I don't do romantic. I do glitter and small controlled explosions. Help me." },
+          { choices: [
+            { tone: 'sweet', text: "Make the stars glow, like the one you made me in the bookstore.", reply: "A sky full of pocket stars. That's... actually beautiful. Marlowe is nodding. Toads don't nod. He's making an exception." },
+            { tone: 'witty', text: "Spell out 'Bartholomew' in the sky. People love Bartholomew.", reply: "I can't put an espresso machine in the sky. Can I? No. Maybe. I'm going to do a small Bartholomew. Just one. In the corner." },
+            { tone: 'bold',  text: "Make it about us. Let the whole court see.", reply: "About us. In the sky. In front of everyone. I've never done anything that brave. I'll do it." },
+          ] },
+          { them: "The fireworks went up. Three hundred glowing stars. Then a small cup of coffee. Then a toad in a crown. Then two names, side by side. The crowd went silent. Then the Queen started clapping." },
+          { them: "Wendeline took me aside and said 'probation is over.' Then she said 'and about time you did something that wasn't an accident.' I think that's the nicest thing she's ever said." },
+          { choices: [
+            { tone: 'sweet', text: "I'm so proud of you. You were brilliant.", reply: "Brilliant. You said it like it's true. I'm keeping that, next to the pocket star. Both of them glow." },
+            { tone: 'witty', text: "So your first deliberate spell was a love letter in the sky. Very subtle.", reply: "I'm not subtle. I've never been subtle. I once turned a fountain into lemonade. This was restrained, for me." },
+            { tone: 'bold',  text: "Come here. Let's make our own fireworks.", reply: "Oh. Yes. That's a very good hypothesis. Let's test it immediately." },
+          ] },
+          { them: "I've spent my whole life doing experiments, waiting for one to go right. You're the first thing that ever did, without me having to change a single thing." },
+        ],
+        keepsake: { title: 'Two Names in the Sky', text: "{name} lit the Midsummer sky with three hundred stars, a toad in a crown, and your names side by side." },
+        ending: {
+          close: "Then here's my new research project: you. Long-term. Ongoing. Unfunded. Marlowe has agreed to supervise. Bartholomew will provide coffee. I'll make you a new star every Thursday, forever. 🔮",
+          apart: "Whatever you choose, keep the pocket star. I made it so it'll never stop glowing. Neither will what you did for me. I'm not on probation anymore. In any sense.",
+        },
+      },
+    ],
+    bonus: [
+      {
+        title: "Marlowe's Request",
+        emoji: '🐸',
+        topics: [],
+        beats: [
+          { them: "Unexpected development. Marlowe has asked to be turned back into a duke. For one night. He says he wants to 'attend our celebration dinner as a person of standing.'" },
+          { them: "I've never reversed the spell before. I'm a little afraid. What if he's still annoyed about the hat? What if he's a terrible guest? What if he's a GOOD guest and I have to be nice to him?" },
+          { choices: [
+            { tone: 'sweet', text: "Try it. He's been loyal to you all these years.", reply: "He has. Sixteen years of croaking at my mistakes. All right. I'll do it. For Marlowe." },
+            { tone: 'witty', text: "Worst case, he's rude and you turn him back into a toad. Problem solved.", reply: "You have the soul of a court mage. That's terrifying and I love it." },
+            { tone: 'bold',  text: "Do it. I want to meet him properly.", reply: "Then you shall. One duke, for one night. Fingers crossed he remembers how to use a fork." },
+          ] },
+          { them: "It worked. He's a duke. Tall, silver-haired, very elegant. His first words were 'that hat is still hideous.' His second were 'thank you for looking after my mage.' To you." },
+          { them: "He told stories all night. How I used to cry over failed potions. How I talked about you for months before I worked up the courage to say hello. I'm going to turn him back into a toad very soon." },
+          { choices: [
+            { tone: 'sweet', text: "I loved hearing about you. He clearly loves you too.", reply: "He does. Under all the croaking. He said 'I stayed a toad because the mage needed company.' I didn't know that. I think I'm going to cry into the soup." },
+            { tone: 'witty', text: "Months? You talked about me for months? Tell me everything.", reply: "Absolutely not. That information is classified. Marlowe will be a toad again by midnight, and toads keep secrets." },
+            { tone: 'bold',  text: "Let him stay a duke. He's earned it.", reply: "He's thinking about it. He says being a toad is 'quieter.' But he's asked if he can visit Bartholomew as a person. They have a lot to talk about." },
+          ] },
+          { them: "At midnight, Marlowe asked to go back. He says he likes being small and warm in the café. He croaked at us on his way out. I think that was a blessing. 🔮" },
+        ],
+        keepsake: { title: 'The Duke for a Night', text: "Marlowe became a duke for one evening, insulted {name}'s hat, and thanked you for looking after {cthem}." },
+      },
+    ],
+  },
+
+  /* ---------------- Dragon Rider ---------------- */
+  { type: 'dragonrider', creature: 'Dragon Rider', emoji: '🐉', age: 31, archetype: 'adventurous',
+    hobbies: ['travel', 'animals', 'gaming'], venue: 'arcade', colors: ['#7a1f0c', '#3d2b1f'], favGift: 'getaway',
+    job: 'Dragon Rider, Royal Skyguard of Aurelle', bio: 'I ride a dragon named Marguerite. She is the size of a barn and has strong opinions about pigeons, jazz and my love life. Swipe right if you can handle both of us.',
+    opener: "Hey. I've just found out your world has a thing called an arcade with games where you fly. I fly for real. Want to see who's better? Loser buys pastries. Marguerite loves pastries. 🐉",
+    chat: {
+      openerReplies: [
+        { tone: 'sweet', text: "I'm in. And I'll buy pastries for Marguerite either way. 🐉" },
+        { tone: 'witty', text: "You fly a real dragon and you still want to play arcade games? Respect." },
+        { tone: 'bold',  text: "You're on. Prepare to lose, sky person." },
+      ],
+      hobbyReplies: [
+        { tone: 'sweet', text: "It's my way of seeing the world in a new light." },
+        { tone: 'witty', text: "Pretty into it. Not 'dragon' into it, but close." },
+        { tone: 'bold',  text: "Very into it. Bet I could teach you a thing or two." },
+      ],
+      question: {
+        text: "Okay, real question. Marguerite wants to know: if you had a dragon for one day, where would you fly first? 🌍",
+        choices: [
+          { tone: 'sweet', text: "Somewhere quiet and green, to watch the sunrise." },
+          { tone: 'witty', text: "To the nearest bakery, so the dragon could eat every pastry." },
+          { tone: 'bold',  text: "Wherever you're going. I'm hitching a ride." },
+        ],
+      },
+      reactions: {
+        love: [
+          "HA! Marguerite heard that and snorted smoke. That means she loves you. 🐉",
+          "That's the best answer I've heard since I learned to fly. I'm grinning into the wind.",
+          "You're dangerous. In the good way. The way a good updraft is dangerous.",
+          "Marguerite just sat on a hay bale. That's dragon for 'marry this one.'",
+          "That made me fall off the saddle. Not literally. Almost literally.",
+          "Okay, that's going on the list of reasons I'd race across a sky for you.",
+        ],
+        ok: [
+          "Ha, not bad. Smooth landing.",
+          "Fair answer. Marguerite nodded. That's good.",
+          "Noted. Filed under 'things I like about you.'",
+          "That's solid. A good, steady glide.",
+          "Ha, yeah. I respect it.",
+          "Mm, decent. Like a pastry with only a little jam.",
+        ],
+        meh: [
+          "Hm. That one went a little wide. Try again.",
+          "Marguerite just yawned. She's a tough audience. Ignore her.",
+          "That's... okay. Not a crash. Not a great landing either.",
+          "Ha. You lost me there. I'll circle back around.",
+          "Mm. A little bit of turbulence on that one.",
+          "Marguerite's giving you a look. I'm going to pretend I didn't see it.",
+        ],
+      },
+    },
+    variants: {
+      male:      { name: 'Dariel', pronouns: 'he/him',
+        look: { top: 'shavedSides', hairColor: '2c1b18', skinColor: '614335', facialHair: 'beardMedium', facialHairProbability: '100', clothing: 'shirtVNeck', clothesColor: '8b2e16' } },
+      female:    { name: 'Ilse', pronouns: 'she/her',
+        look: { top: 'straight01', hairColor: 'ecdcbf', skinColor: 'edb98a', accessories: 'kurt', accessoriesProbability: '100', clothing: 'shirtScoopNeck', clothesColor: '7a3e1d' } },
+      nonbinary: { name: 'Kestrel', pronouns: 'they/them',
+        look: { top: 'dreads01', hairColor: 'b58143', skinColor: 'ae5d29', clothing: 'collarAndSweater', clothesColor: 'a0522d' } },
+    },
+    stories: [
+      {
+        title: 'High Score',
+        emoji: '🕹️',
+        topics: [],
+        beats: [
+          { them: "Okay. I'm at the arcade. It's loud. There's a machine that gives you tickets for hitting a mole. Why is the mole being punished? What did the mole do?" },
+          { them: "I've found the flying game. It has a joystick instead of reins. I'm going to destroy this. I've been flying since I was twelve. Watch me." },
+          { choices: [
+            { tone: 'sweet', text: "Go on! I'll cheer for you, even if you crash.", reply: "I crashed. Into a pixel mountain. Nine times. You cheered every time. That's worth more than a high score." },
+            { tone: 'witty', text: "I'm going to enjoy watching a real dragon rider lose to a video game.", reply: "I did not lose. The game cheated. The wind didn't move right. Okay, I lost. Badly. You beat my score with your eyes closed. Who are you?" },
+            { tone: 'bold',  text: "Let's race. Right now. Loser buys pastries.", reply: "You won. By a lot. I'm buying pastries. I'm also humbled. I didn't know I could be humbled. Marguerite will laugh at me for a week." },
+          ] },
+          { them: "We won a stuffed dragon from the claw machine. It's purple. I'm calling it Marguerite Junior. The real Marguerite will be furious. She hates competition." },
+          { them: "Can I be honest? I don't usually stick around anywhere. I fly, I patrol, I leave. But I kept looking at the exit tonight and thinking 'not yet.'" },
+          { choices: [
+            { tone: 'sweet', text: "Then don't leave yet. Stay a little longer.", reply: "A little longer. I can do that. I'll even play the mole game. I still feel bad for the mole." },
+            { tone: 'witty', text: "You're welcome to stay. Someone has to beat you at air hockey.", reply: "Air hockey. That's the one with the floating disc? Oh, I'm going to be good at that. Prepare yourself." },
+            { tone: 'bold',  text: "Good. I'm not ready to let you go either.", reply: "That's... yeah. That's the first time someone's said that to me. I'm staying. As long as you want." },
+          ] },
+          { them: "Flying home through the Mirror tonight. Marguerite Junior is strapped to the saddle. The real Marguerite sniffed it, then sneezed on it. A good start. 🐉" },
+        ],
+        keepsake: { title: 'Marguerite Junior', text: "{name} lost the flying game nine times and won you a purple stuffed dragon from the claw machine." },
+      },
+      {
+        title: 'Meet Marguerite',
+        emoji: '🐲',
+        topics: ['family'],
+        beats: [
+          { them: "Marguerite wants to meet you. She's demanded it. She's been sulking for a week because I keep 'smelling like the other world.' She thinks I'm cheating on her with an arcade." },
+          { them: "Fair warning: she's huge. She's opinionated. She hates pigeons. She loves jazz. And if she doesn't like you, she'll sit on my boots until I agree to never see you again. She's done it before." },
+          { choices: [
+            { tone: 'sweet', text: "I'll bring her a whole box of pastries. And some jazz.", reply: "Pastries AND jazz? She's already purring. Dragons don't purr. She's purring. You've won before you even arrived." },
+            { tone: 'witty', text: "So she's basically your overprotective mom, but with wings and fire.", reply: "Don't tell her that. She'll be insufferable. ...Okay, yes. She raised me, kind of. I was twelve, she was a hatchling. We grew up together." },
+            { tone: 'bold',  text: "Bring her on. I'm not scared of a dragon.", reply: "Bold. She'll respect that. Or eat your hat. Bring a spare hat just in case." },
+          ] },
+          { them: "Okay. Through the Mirror. Lumenhold's eastern stables. That's her. Yes, she's the size of a barn. Yes, she's staring at you. Don't run. Running is a compliment to her. She'll chase you to be polite." },
+          { them: "She's sniffing your hair. She's sniffing the pastries. She's... she's lying down. She's put her head right next to you. She's never done that. Not even with me, at first." },
+          { choices: [
+            { tone: 'sweet', text: "Hi, Marguerite. You're beautiful. I'll take good care of your rider.", reply: "She heard that. She made a sound like a kettle and a cello at the same time. That's her happiest sound. I've heard it twice in my life." },
+            { tone: 'witty', text: "So does this mean she approves, or am I about to be lunch?", reply: "She approves. Lunch is the pastries. She just ate all of them in one bite. Including the box. She's very efficient." },
+            { tone: 'bold',  text: "Marguerite, let me ride with you two. Just once.", reply: "She lowered her wing. For you. That's a dragon invitation. I've only seen her do it for me. We fly tomorrow at sunrise." },
+          ] },
+          { them: "Marguerite has given you a nickname. It sounds like a snort followed by a small puff of smoke. I'd translate it, but it's a bit embarrassing. It's affectionate. Very affectionate. 🐉" },
+        ],
+        keepsake: { title: "Marguerite's Wing", text: "Marguerite lowered her wing for you. {name} had never seen her do that for anyone else." },
+      },
+      {
+        title: 'The Storm',
+        emoji: '⛈️',
+        topics: ['danger'],
+        beats: [
+          { them: "Sunrise flight! Marguerite's saddled. You're in front, I'm behind you, holding the reins. If anything feels wrong, say the word and we land. No questions. Ready?" },
+          { them: "Look down. That's all of Lumenhold. The palace, the river, the bakery Marguerite robs every Tuesday. Up here everything looks small enough to hold." },
+          { choices: [
+            { tone: 'sweet', text: "It's beautiful. Thank you for sharing this with me.", reply: "I've flown this route a thousand times. It's never looked like this before. I think it's because you're seeing it too." },
+            { tone: 'witty', text: "Marguerite robs a bakery every Tuesday?", reply: "She leaves a gold scale as payment. The baker's rich now. Retired twice. Keeps coming back because he misses her." },
+            { tone: 'bold',  text: "Faster. Let's see what she can do.", reply: "Hold on. Marguerite, go. ...That's a loop-the-loop. You laughed the whole way through. You're a natural." },
+          ] },
+          { them: "Storm coming in from the west. Faster than I thought. I'm turning us around. You're safe, I promise. Marguerite's flown through worse. But I want you on the ground. We'll land at the old watchtower." },
+          { them: "We're down. Marguerite's wrapped her wings around us like a tent. The rain's loud, but we're dry. I'm sorry. I wanted today to be perfect. I should've checked the sky." },
+          { choices: [
+            { tone: 'sweet', text: "You kept me safe. That's what matters. This is still perfect.", reply: "Still perfect? In a dragon tent, in a storm? ...Yeah. It kind of is. You make everything feel like it's going to be okay." },
+            { tone: 'witty', text: "Honestly, a dragon tent in a thunderstorm is the coziest date ever.", reply: "Marguerite's purring. She agrees. She's warm, she's dry, and she's got both her favorite people under one wing." },
+            { tone: 'bold',  text: "Come here. Let's wait it out together.", reply: "Together. Your head on my shoulder. Rain on the wings. I've never been less scared of a storm in my life." },
+          ] },
+          { them: "The storm passed. There's a rainbow over Lumenhold. Marguerite tried to eat it. She does that every time. She hasn't learned. 🐉" },
+        ],
+        keepsake: { title: 'The Dragon Tent', text: "{name} landed you safely in a storm, and Marguerite sheltered you both beneath her wings." },
+      },
+      {
+        title: 'Flight to the Ball',
+        emoji: '🌅',
+        topics: [],
+        beats: [
+          { them: "The Midsummer Ball is tonight. Riders usually fly patrol overhead. But I've asked for the night off. Marguerite has insisted on flying us in. She says it's 'the only dignified entrance.'" },
+          { them: "She's also wearing a ribbon. Around her neck. She chose it herself. It's red. She looks very proud. Please compliment it, she's been practising her pose all day." },
+          { choices: [
+            { tone: 'sweet', text: "Marguerite, you look stunning. The most beautiful dragon at the Ball.", reply: "She's preening. She's actually preening. She's going to land so gracefully tonight. Just to show off for you." },
+            { tone: 'witty', text: "Should I wear a matching ribbon? We could coordinate.", reply: "Marguerite is thrilled with this idea. She's already brought you a ribbon. It's slightly singed. That's how you know it's from her." },
+            { tone: 'bold',  text: "Let's make an entrance they'll never forget.", reply: "Oh, we will. Marguerite's planning a loop over the palace. And a landing right in the courtyard. Hold on tight." },
+          ] },
+          { them: "We landed in the courtyard. The courtiers gasped. Queen Ysolde said 'is that dragon wearing a ribbon?' Marguerite bowed. The whole court clapped. She'll never stop talking about this." },
+          { them: "Now everyone's dancing inside, and Marguerite's asleep under the stars, snoring jazz. Want to stay out here with me instead? I've got something to ask you." },
+          { choices: [
+            { tone: 'sweet', text: "Ask me. I'm listening.", reply: "I've never wanted to stay anywhere. Sky's always been home. But you're starting to feel like home too. I don't know what to do with that, except tell you." },
+            { tone: 'witty', text: "Is it 'do you want to rob a bakery with Marguerite next Tuesday'? Because yes.", reply: "Ha! That's my second question. My first one's harder. I want to know if you'll keep flying with me. Not just tonight. Every night." },
+            { tone: 'bold',  text: "Ask me after you kiss me.", reply: "Done. ...Okay. Now I can't remember the question. Something about forever, I think. Let me try again." },
+          ] },
+          { them: "I've spent my whole life looking at horizons. Never once wanted to stop. And then I met someone at an arcade who beat me at a flying game and made me want to land." },
+        ],
+        keepsake: { title: "Marguerite's Ribbon", text: "Marguerite wore a red ribbon to the Midsummer Ball and flew you and {name} into the palace courtyard." },
+        ending: {
+          close: "Then here's what happens. We fly. We play air hockey. We rob a bakery every Tuesday. Marguerite already considers you her other rider. You can't say no to her. Well. You can. But she'll sit on my boots. 🐉",
+          apart: "Whatever you choose, Marguerite will always lower her wing for you. And if you ever look up and see a dragon in a red ribbon, that's us. Saying hi. Wishing you well.",
+        },
+      },
+    ],
+    bonus: [
+      {
+        title: 'The Hatchling',
+        emoji: '🥚',
+        topics: ['family'],
+        beats: [
+          { them: "Huge news. Marguerite laid an egg. One egg. She's guarding it with her whole body and growling at anyone who comes near. Except you. She's asked for you specifically." },
+          { them: "Dragons ask someone to be the egg's 'second warmth.' It's an honor. It means she trusts you with her baby. I've never been asked. She's asked you. I'm not jealous. I'm a little jealous." },
+          { choices: [
+            { tone: 'sweet', text: "I'd be honored. I'll keep it warm and safe.", reply: "She's moved over. She's making room for you. Right next to the egg. I've never seen her this soft." },
+            { tone: 'witty', text: "So I'm a dragon godparent now. Do I need to buy it a tiny saddle?", reply: "A tiny saddle! Marguerite heard that and snorted so hard the stable door rattled. That's a yes. A firm yes." },
+            { tone: 'bold',  text: "Let's do it together. You and me.", reply: "Together. Marguerite's looking at both of us. She's never let me near the egg before. I think we just became a family." },
+          ] },
+          { them: "It hatched. At sunrise. A tiny green dragon. The size of a cat. It sneezed fire on its first breath and set Marguerite Junior's tail on fire. We put it out. Marguerite Junior survives." },
+          { them: "The hatchling needs a name. Marguerite's asked us to pick it. Together. That's tradition for 'second warmth' and rider." },
+          { choices: [
+            { tone: 'sweet', text: "Let's call it Marigold. Small and bright.", reply: "Marigold. She chirped when you said it. She knows her name already. She's perfect." },
+            { tone: 'witty', text: "Tuesday. In honor of the bakery heists.", reply: "Tuesday! The baker's going to cry. The hatchling chirped twice, so it's official. Tuesday the dragon. Heir to the pastry crimes." },
+            { tone: 'bold',  text: "Ember. She's already a little fire.", reply: "Ember. Perfect. She's sneezing sparks all over the hay. We're going to need a lot of buckets." },
+          ] },
+          { them: "Marguerite is sleeping with her baby under one wing and you under the other. I'm sitting on the end with Marguerite Junior. Best seat in the stable. 🐉" },
+        ],
+        keepsake: { title: 'Second Warmth', text: "Marguerite asked you to warm her egg, and you named the hatchling together with {name}." },
+      },
+    ],
+  },
+];
