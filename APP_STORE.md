@@ -4,7 +4,7 @@ The web game is wrapped as a native app with **Capacitor**. The `ios/` and `andr
 
 ```
 npm run vendor   # (already done) bundles avatars + fonts so the app works offline
-npm run icons    # regenerate icons + splash from resources/icon.svg
+npm run icons    # regenerate icons + splash from resources/icon-source.webp (the S ticket)
 npm run sync     # copy the game into www/ and into both native projects
 ```
 
@@ -82,7 +82,7 @@ Until the keys are in, the app runs normally and the packs show "Coming soon".
 ## 6. Build
 
 Codemagic → Swoonfolk → **Start new build**:
-- `ios-release` builds, signs and sends the app to **TestFlight**. Install TestFlight on your iPhone to try it.
+- `ios-release` builds, signs and sends the app to **TestFlight** for internal testing (no Apple review). In App Store Connect → TestFlight → Internal Testing, add yourself to a group once; then install the TestFlight app on your iPhone. For outside testers, fill in TestFlight → Test Information (feedback email, contact name, phone, email) and set `submit_to_testflight: true` in `codemagic.yaml`.
 - `android-release` builds a signed `.aab` and drafts it to the **Internal testing** track.
 
 To test purchases without paying:

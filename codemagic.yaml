@@ -35,7 +35,9 @@ workflows:
     publishing:
       app_store_connect:
         auth: integration
-        submit_to_testflight: true
+        # false: builds land in TestFlight for internal testers (you) without Apple's beta review.
+        # Set true once TestFlight → Test Information is filled in and you want outside testers.
+        submit_to_testflight: false
 
   android-release:
     name: Android → Play (internal testing)
