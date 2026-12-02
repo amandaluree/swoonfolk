@@ -65,6 +65,14 @@
     pr: PRONOUN_SETS[c.prUse || c.pronouns],
     get img() { return this._img || (this._img = avatarSrc({ seed: c.id, ...AVATAR_BASE, ...(LOOKS[c.id] || {}) })); },
   }]));
+  // the main cast's own early replies and reaction lines (cast-chat-*.js); pack characters carry theirs inline
+  const CAST_CHAT = { ...(typeof CAST_CHAT_A !== 'undefined' ? CAST_CHAT_A : {}), ...(typeof CAST_CHAT_B !== 'undefined' ? CAST_CHAT_B : {}) };
+  Object.entries(CAST_CHAT).forEach(([id, v]) => { if (CHAR[id] && !CHAR[id].chat) CHAR[id].chat = v; });
+  // how they react to a reply: their own lines most of the time, their archetype's shared pool otherwise
+  function reactLine(c, lvl) {
+    const own = c.chat && c.chat.reactions && c.chat.reactions[lvl];
+    return pick(own && own.length && Math.random() < 0.65 ? own : ARCHETYPES[c.archetype].reactions[lvl]);
+  }
   const HOBBY = Object.fromEntries(HOBBIES.map(h => [h.id, h]));
   const POINTS = { love: 2, ok: 1, meh: 0 };
   const ONBOARD = ['welcome', 'name', 'gender', 'pronouns', 'avatar', 'interests', 'hobbies', 'vibe', 'details', 'spice'];
@@ -1410,7 +1418,8 @@
     const pool = q && q.pack && PACK.reactions[lvl].length ? PACK.reactions
       : q && q.tier >= 2 ? SPICY_REACTIONS : ARCHETYPES[c.archetype].reactions;
     const favPool = q && q.fav && choice.fav && (choice.typed ? (Math.random() < 0.5 ? FAV_REPLIES.know : FAV_REPLIES.unknown) : FAV_REPLIES.preset);
-    await theyType(id, 1100, favPool ? favLine(pick(favPool), choice.fav) : choice.free ? pick(TYPED_REPLIES) : pick(pool[lvl]));
+    await theyType(id, 1100, favPool ? favLine(pick(favPool), choice.fav) : choice.free ? pick(TYPED_REPLIES)
+      : pool === ARCHETYPES[c.archetype].reactions ? reactLine(c, lvl) : pick(pool[lvl]));
     const done = () => {
       busy = false;
       settle(id, m);
@@ -2155,7 +2164,7 @@
     view.phase = 'result';
     view.choice = choice;
     view.lvl = lvl;
-    view.reaction = pick(ARCHETYPES[c.archetype].reactions[lvl]);
+    view.reaction = reactLine(c, lvl);
     render();
   }
 
