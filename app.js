@@ -204,6 +204,52 @@
   }
   function earn(n) { state.sparkles += n; save(); }
 
+  /* ----- time gate: per-person energy, then a rest ----- */
+  const now = () => Date.now();
+  function resting(m) { return !!(m && m.restUntil && now() < m.restUntil); }
+  function energyOf(m) { return m.energy == null ? TIME_GATE.energy : m.energy; }
+  function spend(id, kind) {
+    const m = state.matches[id];
+    if (!m) return;
+    m.energy = energyOf(m) - TIME_GATE.costs[kind];
+    if (m.energy <= 0) m.tired = true; // they'll sign off once this activity wraps up
+    save();
+  }
+  function settle(id, m = state.matches[id]) {
+    if (!m || !m.tired) return;
+    m.tired = false;
+    m.energy = TIME_GATE.energy;
+    m.restUntil = now() + TIME_GATE.restMinutes * 60000;
+    m.log.push({ from: 'them', text: pick(TIME_GATE.signoff) });
+    save();
+    if (state.matches[id] === m) { refreshChat(id); if (view.screen === 'home') render(); }
+  }
+  function restLeft(m) {
+    const s = Math.max(0, Math.ceil((m.restUntil - now()) / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  const restClock = m => `<span data-until="${m.restUntil}">${restLeft(m)}</span>`;
+  function restBanner(c, m) {
+    return `<div class="rest">
+      <b>💤 ${c.name} is away</b>
+      <span>Back in ${restClock(m)}. Chat with someone else, or send a 🎁 gift in the meantime.</span>
+      <div class="btn-row"><button class="btn soft" data-act="home">Other matches</button>
+        <button class="btn primary" data-act="skipRest" ${state.sparkles >= TIME_GATE.skipCost ? '' : 'disabled'}>⏩ Skip · ✨${TIME_GATE.skipCost}</button></div>
+    </div>`;
+  }
+  // tick every second: update countdowns, and let the player know when someone's back
+  setInterval(() => {
+    document.querySelectorAll('[data-until]').forEach(el => { el.textContent = restLeft({ restUntil: Number(el.dataset.until) }); });
+    if (!state.profile) return;
+    for (const [id, m] of Object.entries(state.matches)) {
+      if (m.restUntil && now() >= m.restUntil) {
+        m.restUntil = 0; save();
+        toast(CHAR[id], `${CHAR[id].name} is back 💬`, 'Free to chat again.', () => openChat(id));
+        if (['home', 'gamePick'].includes(view.screen) || (view.screen === 'chat' && view.id === id)) render();
+      }
+    }
+  }, 1000);
+
   /* ---------- rendering ---------- */
   function go(next) { view = next; render(); }
   let lastKey = '';
@@ -475,7 +521,7 @@
             : last.from === 'me' ? 'You: ' + last.text : last.from === 'sys' ? last.text : fill(last.text, ctxFor(c));
           return `<button class="row" data-act="openChat" data-arg="${id}">
             ${avatar(c, 52)}
-            <div class="row-main"><div class="row-top"><b>${c.name}</b>${m.rel && m.rel !== 'strangers'
+            <div class="row-main"><div class="row-top"><b>${c.name}</b>${resting(m) ? `<span class="pill p-rest">💤 ${restClock(m)}</span>` : ''}${m.rel && m.rel !== 'strangers'
               ? `<span class="pill p-rel h${Math.min(heat(m), 2)}">${relOf(m).emoji} ${relOf(m).label}</span>`
               : `<span class="pill p-${m.status}">${statusLabel[m.status]}</span>`}</div>
             <div class="preview ${m.unread ? 'bold' : ''}">${esc(preview)}</div></div>
@@ -511,7 +557,8 @@
     const typing = view.typing ? `<div class="msg them typing"><span class="dots"><i></i><i></i><i></i></span></div>` : '';
     const h = heat(m);
     let bottom = '';
-    if (!busy) {
+    if (!busy && resting(m)) bottom = restBanner(c, m);
+    else if (!busy) {
       const choices = chatChoices(m, c);
       if (choices.length) {
         bottom = `<div class="choices">${choices.map((ch, i) =>
@@ -529,7 +576,7 @@
       <header class="chat-head">
         <button class="back" data-act="home" aria-label="Back">‹</button>
         ${avatar(c, 40)}
-        <div class="who"><b>${c.name}</b><span>${hearts(m.affection)} <button class="heat h${Math.min(h, 2)}" data-act="charProfile" data-arg="${c.id}">${relOf(m).emoji} ${relOf(m).label}${h > 0 ? ' · ' + peppers(h) : ''}</button></span></div>
+        <div class="who"><b>${c.name} ${resting(m) ? '<small class="zz">💤 away</small>' : `<small class="energy" title="Energy left this visit">⚡${Math.max(0, energyOf(m))}</small>`}</b><span>${hearts(m.affection)} <button class="heat h${Math.min(h, 2)}" data-act="charProfile" data-arg="${c.id}">${relOf(m).emoji} ${relOf(m).label}${h > 0 ? ' · ' + peppers(h) : ''}</button></span></div>
         <button class="gift-btn" data-act="gifts" ${busy ? 'disabled' : ''} aria-label="Send a gift">🎁</button>
         <button class="info" data-act="charProfile" data-arg="${c.id}" aria-label="View profile">ⓘ</button>
       </header>
@@ -555,8 +602,9 @@
     if (busy) return;
     const id = view.id, c = CHAR[id], m = state.matches[id];
     const choice = chatChoices(m, c)[idx];
-    if (!choice) return;
+    if (!choice || resting(m)) return;
     busy = true;
+    spend(id, 'chat');
     const lvl = toneLevel(c, choice.tone);
     const q = m.step >= 3 && m.pendingQ ? TALK_BY_ID[m.pendingQ] : null;
     m.log.push({ from: 'me', text: fill(choice.text, ctxFor(c)) });
@@ -567,7 +615,7 @@
     refreshChat(id);
     const pool = q && q.tier >= 2 ? SPICY_REACTIONS : ARCHETYPES[c.archetype].reactions;
     await theyType(id, 1100, pick(pool[lvl]));
-    if (q) { busy = false; refreshChat(id); return; }
+    if (q) { busy = false; settle(id, m); refreshChat(id); return; }
     let next;
     if (m.step === 1) next = sharedHobbies(c).length ? CHAT.hobbyShared : CHAT.hobbyOther;
     else if (m.step === 2) next = ARCHETYPES[c.archetype].question.text;
@@ -575,6 +623,7 @@
     await sleep(500);
     await theyType(id, 1300, next);
     busy = false;
+    settle(id, m);
     refreshChat(id);
   }
 
@@ -738,10 +787,11 @@
         ${ids.length ? `
           <h4 class="label">Who are you playing with?</h4>
           <div class="new-row pick-row">${ids.map(id => `
-            <button class="new-match ${id === sel ? 'sel' : ''}" data-act="gameWho" data-arg="${id}">${avatar(CHAR[id], 56)}<span>${CHAR[id].name}</span></button>`).join('')}</div>
+            <button class="new-match ${id === sel ? 'sel' : ''} ${resting(state.matches[id]) ? 'away' : ''}" data-act="gameWho" data-arg="${id}">${avatar(CHAR[id], 56)}<span>${resting(state.matches[id]) ? '💤 ' : ''}${CHAR[id].name}</span></button>`).join('')}</div>
+          ${sel && resting(state.matches[sel]) ? `<p class="hint center">💤 ${CHAR[sel].name} is away for ${restClock(state.matches[sel])}. Pick someone else, or wait.</p>` : ''}
           <h4 class="label">Pick a game</h4>
           <div class="earn-list flush">${GAMES.map(g => `
-            <button class="earn-card" data-act="startGame" data-arg="${g.id}" ${sel ? '' : 'disabled'} style="--a:#ffd3e1;--b:#e3d5ff">
+            <button class="earn-card" data-act="startGame" data-arg="${g.id}" ${sel && !resting(state.matches[sel]) ? '' : 'disabled'} style="--a:#ffd3e1;--b:#e3d5ff">
               <span class="e-emoji">${g.emoji}</span><div><b>${g.name}</b><small>${g.blurb}</small></div>
               <span class="cost">✨ ${GAME_REWARDS.lose.sparkles}–${GAME_REWARDS.win.sparkles}</span></button>`).join('')}
           </div>
@@ -752,7 +802,8 @@
 
   function startGame(gameId) {
     const id = view.id;
-    if (!id || !state.matches[id]) return;
+    if (!id || !state.matches[id] || resting(state.matches[id])) return;
+    spend(id, 'game');
     const g = { screen: 'game', id, game: gameId, back: view.back, over: null, thinking: false, moves: 0,
       line: fill(pick(GAME_LINES.start), ctxFor(CHAR[id])) };
     if (gameId === 'c4') g.board = Array.from({ length: 6 }, () => Array(7).fill(0));
@@ -768,7 +819,9 @@
       const r = GAME_REWARDS[v.over];
       const title = { win: '🏆 You won!', lose: `${c.name} won!`, draw: '🤝 It\'s a draw' }[v.over];
       bottom = `<div class="win"><b>${title}</b><span>+✨ ${r.sparkles} · +${r.affection} 💗</span>
-        <div class="btn-row"><button class="btn soft" data-act="openChat" data-arg="${c.id}">Back to chat</button><button class="btn primary" data-act="startGame" data-arg="${v.game}">Rematch</button></div></div>`;
+        <div class="btn-row"><button class="btn soft" data-act="openChat" data-arg="${c.id}">Back to chat</button>${resting(state.matches[c.id])
+          ? `<button class="btn primary" disabled>💤 ${c.name} needs a break</button>`
+          : `<button class="btn primary" data-act="startGame" data-arg="${v.game}">Rematch</button>`}</div></div>`;
     } else {
       bottom = `<p class="turn">${v.thinking ? `${c.name} is thinking…` : 'Your turn'}</p>
         <button class="btn ghost" data-act="resign">Forfeit</button>`;
@@ -798,6 +851,7 @@
       addAffection(id, r.affection);
     }
     gameSay({ win: 'youWon', lose: 'theyWon', draw: 'draw' }[result]);
+    settle(id, m);
     save();
     render();
   }
@@ -1089,6 +1143,7 @@
     setTimeout(() => {
       m.log.push({ from: 'them', text: end.text });
       save();
+      settle(c.id, m);
       refreshChat(c.id);
       bump(c.id, `${c.name} sent a message`, fill(end.text, ctxFor(c)));
     }, 3500);
@@ -1178,7 +1233,17 @@
     charProfile(id) { go({ screen: 'char', id }); },
     chatChoice(i) { chooseChat(Number(i)); },
     planDate() { go({ screen: 'venues', id: view.id }); },
-    startDate(venue) { go({ screen: 'date', id: view.id, venue, beat: 0, phase: 'choose', score: 0 }); },
+    startDate(venue) {
+      if (resting(state.matches[view.id])) return openChat(view.id);
+      spend(view.id, 'date');
+      go({ screen: 'date', id: view.id, venue, beat: 0, phase: 'choose', score: 0 });
+    },
+    skipRest() {
+      const m = state.matches[view.id];
+      if (!m || state.sparkles < TIME_GATE.skipCost) return;
+      state.sparkles -= TIME_GATE.skipCost;
+      m.restUntil = 0; save(); render();
+    },
     dateChoice(i) { dateChoice(Number(i)); },
     dateNext() { dateNext(); },
     keepChatting() { keepChatting(); },

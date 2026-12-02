@@ -13,7 +13,8 @@ A little choose-your-own-adventure romance simulator that looks and feels like a
 8. **Pick your spice level**, from 🌱 0 to 🌶️×5. Chats use whichever is lower: your spice level or the relationship's maximum. 1 pepper means hand holding, hugs and kisses. Going above 1 requires confirming you're 18+. Every level stays non-graphic, with steamy innuendo that fades to black.
 9. **Make your own avatar**: skin tone, hair, hair color, facial hair, glasses, outfit, eyes and smile.
 10. **Fill out your profile for more matches.** You start with 3 potential matches, and each optional detail (about me, job, anthem, love language, dream first date) adds 1 more.
-11. **Up to 3 profiles**, each its own persona with its own matches. Each new profile is steered toward people your other profiles haven't met. Sparkles and settings are shared.
+11. **Pace yourself.** Each person has ⚡6 energy per visit: chat answers cost 1, games 2, dates 3. When it runs out they sign off and are away for 8 minutes, so you move on to someone else. Gifts still work while they're away, and you can skip the wait for ✨15. Tune it in `TIME_GATE` in `data.js`.
+12. **Up to 3 profiles**, each its own persona with its own matches. Each new profile is steered toward people your other profiles haven't met. Sparkles and settings are shared.
 
 Queer-friendly by design: self-describe your gender, use any pronouns, and date anyone. Nobody is locked by gender, and you can date several people at once.
 

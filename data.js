@@ -628,6 +628,24 @@ const SPICY_REACTIONS = {
   meh:  ['Ha, okay, maybe save that one for in person 😅', 'Whoa there. Slow down, tiger.', 'Smooth. Ish. 😂'],
 };
 
+/* ---------- Time gate ----------
+   Each person has a little energy per visit. Chat answers, games and dates
+   use it up; when it hits zero they sign off and rest for a while, so
+   players move on to someone else instead of racing one match to the end.
+   Gifts and relationship changes are always allowed. */
+const TIME_GATE = {
+  energy: 6,                 // per visit
+  costs: { chat: 1, game: 2, date: 3 },
+  restMinutes: 8,
+  skipCost: 15,              // ✨ to skip the wait
+  signoff: [
+    'Okay, I have to run! Text you in a bit 😘',
+    'Ugh, work is calling. Back soon, I promise!',
+    'Brb, my friend just showed up. Don\'t go anywhere 💕',
+    'I need to recharge my social battery. Talk soon? 🔋',
+  ],
+};
+
 /* ---------- Game dates ----------
    Play a board game against a match. Everyone earns sparkles and affection,
    winners earn the most. (Dates love losing to you a little, too.) */
