@@ -97,7 +97,7 @@ To test purchases without paying:
 **Category:** Games → Simulation (secondary: Games → Role Playing / Adventure)
 **Keywords (iOS, 100 chars max):** `romance,dating sim,lgbtq,queer,otome,visual novel,story,choices,love,interactive,monster`
 
-**Description:**
+**Description:** paste from [store-description.txt](store-description.txt). It has no emoji, because App Store Connect rejects some of them ("invalid characters"). The version below is the same text with emoji, fine for Google Play.
 
 > Swipe, flirt, and fall in love, on your terms.
 >
