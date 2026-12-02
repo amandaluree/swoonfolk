@@ -21,6 +21,7 @@
   const BONUS = { ...(typeof BONUS_A !== 'undefined' ? BONUS_A : {}), ...(typeof BONUS_B !== 'undefined' ? BONUS_B : {}) };
   const BONUS_BY_TYPE = typeof BONUS_PACKS !== 'undefined' ? BONUS_PACKS : {};
   const BONUS_COST = 40;
+  const FIRST_STORY_GIFT = 200; // one-time sparkles for finishing your first main story, toward a dating pack
   const STORY = { ...(typeof STORIES !== 'undefined' ? STORIES : {}) };
   const DARK = typeof DARK_PACK !== 'undefined' && Array.isArray(DARK_PACK.creatures) ? DARK_PACK : null;
   const COURT_LIST = [...(typeof COURT_A !== 'undefined' ? COURT_A : []), ...(typeof COURT_B !== 'undefined' ? COURT_B : [])];
@@ -528,7 +529,17 @@
       m.storyDone = true;
       m.log.push({ from: 'sys', text: `💫 You finished ${c.name}'s story. You can keep chatting and dating as long as you like.` });
       if (bonusNext(id)) m.log.push({ from: 'sys', text: `🌟 Bonus chapters with ${c.name} are now open. Find them under the chat for ✨${BONUS_COST} each.` });
+      const gift = !state.firstStoryGift; // once per device (sparkles are shared by every profile)
+      if (gift) {
+        state.firstStoryGift = true;
+        earn(FIRST_STORY_GIFT);
+        m.log.push({ from: 'sys', text: `🎉 Your first finished story! Here's ✨${FIRST_STORY_GIFT} toward your first dating pack.` });
+      }
       save();
+      if (gift) {
+        NATIVE.haptic('medium');
+        toast(null, `🎉 First story finished · +✨${FIRST_STORY_GIFT}`, 'A gift toward your first dating pack. Tap to see the packs.', () => go({ screen: 'packs', from: 'home' }));
+      }
     }
     busy = false;
     settle(id, m);
