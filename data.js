@@ -232,6 +232,37 @@ const ARCHETYPES = {
   },
 };
 
+/* Questions YOU can ask them (offered after a gift, or any time from the chat).
+   Answers depend on their personality. {venue} = their favorite spot, {hobby} = a hobby you share. */
+const ASK_BACK = [
+  { id: 'day', text: 'Okay, your turn. How\'s your day going?', answers: {
+    sweet: ['Honestly? Better now. I was having a slow one and then you showed up. 🥹', 'Pretty good! I helped a stranger carry groceries and they gave me a lemon. Just one. I treasure it.'],
+    witty: ['Spilled coffee, missed the bus, found a dollar. Net positive. Then you texted. Big net positive.', 'Five out of ten. Six now. Don\'t let it go to your head.'],
+    adventurous: ['I tried a climbing route I\'ve failed six times. Failed it a seventh time. Going back tomorrow!', 'Ran before sunrise, saw a fox, felt like the main character. Strong day.'] } },
+  { id: 'perfect', text: 'What\'s your idea of a perfect date?', answers: {
+    sweet: ['Something cozy at {venue}, then a long walk where neither of us wants to say goodbye.', 'Honestly? Anything where we lose track of time. Bonus points for snacks.'],
+    witty: ['{Venue}, mild competitive banter, and you laughing at at least one of my jokes. Two, ideally.', 'One where nobody checks their phone. Unless it\'s to look up who was right. (It\'ll be me.)'],
+    adventurous: ['Somewhere neither of us has been. Then {venue} after, to recover.', 'A plan we abandon halfway for a better one. Spontaneity is the date.'] } },
+  { id: 'secret', text: 'Tell me something nobody knows about you.', answers: {
+    sweet: ['I still sleep with the stuffed rabbit I had as a kid. His name is Captain. Please be gentle with this information.', 'I write little thank-you notes and never send them. I have a whole box.'],
+    witty: ['I have a 400-day streak on a language app and I still can\'t order a coffee in Spanish.', 'I practice my "surprised" face for birthday parties. In the mirror. Often.'],
+    adventurous: ['I once got lost hiking and was rescued by a very confident goat. Long story. Ask me in person.', 'I\'m secretly terrified of escalators. Cliffs? Fine. Escalators? Absolutely not.'] } },
+  { id: 'smile', text: 'What made you smile today?', answers: {
+    sweet: ['A dog in a raincoat. And, um. You. Mostly you. The dog was close though.', 'My neighbor\'s kid waved at me through the window for a full minute. Pure joy.'],
+    witty: ['A typo in a work email that said "best wishes" as "beast wishes." I\'m using it forever.', 'You did. Ugh. Don\'t make it weird.'],
+    adventurous: ['Got caught in the rain on my bike and just decided to enjoy it. Ten out of ten. Very wet.', 'Booked a trip I can\'t really afford. Smiling now, crying later.'] } },
+  { id: 'into', text: 'What are you really into right now?', answers: {
+    sweet: ['Baking bread. It keeps going flat, but my kitchen smells amazing.', 'Pressing flowers! I\'ll make you one. If that\'s not too much. It might be too much.'],
+    witty: ['Documentaries about extremely niche disasters. The great molasses flood of 1919? Riveting.', 'Being right about things. It\'s a lifestyle.'],
+    adventurous: ['Learning to surf. The ocean is winning. I respect it.', 'Night hikes. You should come. I\'ll bring the good headlamp.'] } },
+  { id: 'noticed', text: 'What made you swipe right on me?', answers: {
+    sweet: ['Your smile, honestly. And your bio felt kind. That\'s rare.', 'You seemed like someone who\'d actually text back. You do! I was right!'],
+    witty: ['Your pictures had zero fish in them. Very refreshing.', 'I liked your vibe. Also you\'re cute. In that order. Okay, maybe the other order.'],
+    adventurous: ['You looked like someone who\'d say yes to a weird plan. Was I right?', 'Gut feeling. My gut is usually right. Except about street tacos.'] } },
+];
+// what they say to get back to whatever they'd asked you before
+const ASK_BACK_RESUME = ['Anyway! You never answered me 😄', 'Okay, okay, back to you:', 'But wait, you dodged my question!'];
+
 /* Shared chat beats (everyone gets these) */
 const CHAT = {
   openerReplies: [
@@ -482,6 +513,7 @@ const SKIP_TOPICS = [
   { id: 'work',     label: 'Work stress',         emoji: '💼' },
   { id: 'health',   label: 'Health',              emoji: '🩺' },
   { id: 'kink',     label: 'Kink',                emoji: '⛓️' },
+  { id: 'danger',   label: 'Danger & crime',      emoji: '🔪' },
 ];
 // which chat questions touch which topics (by question id)
 const TALK_TOPICS = {
@@ -662,6 +694,50 @@ const RELATIONSHIPS = [
     reply: 'Partners. 💍 I really, really like the sound of that.' },
 ];
 
+/* Favorite things you can type in. {fav} is your answer.
+   They react right away, then bring it up again in later chats and texts. */
+const FAVES = {
+  book:  { emoji: '📚', placeholder: 'Type a book…' },
+  game:  { emoji: '🎮', placeholder: 'Type a game…' },
+  movie: { emoji: '🎬', placeholder: 'Type a movie…' },
+  song:  { emoji: '🎵', placeholder: 'Type a song or artist…' },
+  show:  { emoji: '📺', placeholder: 'Type a show…' },
+};
+const FAV_REPLIES = {
+  // to answers you typed: they might know it, or not
+  know: [
+    '{Fav}?! Great pick. I love that one. 💕',
+    'Okay, {fav} is an excellent answer. Taste: confirmed.',
+    'Wait, I LOVE {fav}. We need to talk about this properly. Like, for hours.',
+    '{Fav}! You just went up about ten points in my book. Literally.',
+  ],
+  unknown: [
+    'I\'ve never heard of {fav}. Tell me more! Actually, I\'m looking it up tonight.',
+    '{Fav}? Never heard of it, which means you\'re about to put me on.',
+    'Okay, I don\'t know {fav}, but the way you said it makes me want to. Adding it to my list.',
+    'Embarrassing confession: I\'ve never heard of {fav}. Educate me? 🥺',
+  ],
+  // to the ready-made answers (they always know those)
+  preset: [
+    '{Fav}! Great pick. I approve.',
+    'Ha! {Fav}. Of course you\'d say that. I like it.',
+    '{Fav}, huh? Okay. I\'m learning a lot about you. All good things.',
+  ],
+};
+// they bring your answer up again later, in chat or as a text
+const FAV_CALLBACKS = {
+  book:  ['I started {fav} because of you. I\'m three chapters in and I have opinions. 📚',
+          'Saw {fav} at the bookshop today and thought of you. Is that weird? It felt nice.'],
+  game:  ['I tried {fav} last night. I\'m terrible. Teach me? 🎮',
+          'Rematch at {fav} soon? I\'ve been practicing. (I have not been practicing.)'],
+  movie: ['Watched {fav} because you said so. Okay. I get it now. 🎬',
+          'Movie night idea: {fav}, way too many snacks, you. Thoughts?'],
+  song:  ['{Fav} came on in the café and I smiled like an idiot. Your fault. 🎵',
+          'I\'ve had {fav} stuck in my head for two days. Thanks a lot. (Thank you.)'],
+  show:  ['I\'m three episodes into {fav}. Why didn\'t you warn me?! 📺',
+          'No spoilers, but I just finished a {fav} episode and I need to talk to someone. You. I need you.'],
+};
+
 /* Chat questions by spice tier. Which tier comes up depends on the spice
    setting, the relationship, and how boldly you've been flirting back.
    Everything stays non-graphic and fades to black. */
@@ -691,6 +767,27 @@ const TALK = [
       { tone: 'sweet', text: 'A tiny acoustic set where everyone sang along.' },
       { tone: 'witty', text: 'My cousin\'s school play. Riveting. Two hours.' },
       { tone: 'bold',  text: 'Haven\'t been yet. Want to fix that together?' }] },
+    // "fav" questions: pick an answer or type your own. They remember it and bring it up later.
+    { id: 'favbook', fav: 'book', text: 'Okay, important question: favorite book? 📚', choices: [
+      { tone: 'sweet', text: 'The Little Prince. It gets me every single time.', fav: 'The Little Prince' },
+      { tone: 'witty', text: 'The IKEA catalog. Gripping plot. Great pictures.', fav: 'the IKEA catalog' },
+      { tone: 'bold',  text: 'Pride and Prejudice. I\'m a sucker for a slow burn.', fav: 'Pride and Prejudice' }] },
+    { id: 'favgame', fav: 'game', text: 'What\'s your all-time favorite game? Video, board, card, I don\'t judge. 🎮', choices: [
+      { tone: 'sweet', text: 'Stardew Valley. Farming and feelings.', fav: 'Stardew Valley' },
+      { tone: 'witty', text: 'Mario Kart. I\'ve ended friendships over it.', fav: 'Mario Kart' },
+      { tone: 'bold',  text: 'Monopoly. I play to win. And I always win.', fav: 'Monopoly' }] },
+    { id: 'favmovie', fav: 'movie', text: 'What movie could you watch a hundred times? 🎬', choices: [
+      { tone: 'sweet', text: 'Spirited Away. Pure comfort.', fav: 'Spirited Away' },
+      { tone: 'witty', text: 'Shrek 2. A masterpiece. I will not be taking questions.', fav: 'Shrek 2' },
+      { tone: 'bold',  text: 'Titanic. There was room on that door, and I\'m still mad.', fav: 'Titanic' }] },
+    { id: 'favsong', fav: 'song', text: 'What song are you obsessed with right now? 🎵', choices: [
+      { tone: 'sweet', text: 'Dancing in the Moonlight. It\'s on repeat.', fav: 'Dancing in the Moonlight' },
+      { tone: 'witty', text: 'The Jeopardy theme. I hum it during meetings.', fav: 'the Jeopardy theme' },
+      { tone: 'bold',  text: 'Something slow. Ask me to dance and find out.' }] },
+    { id: 'favshow', fav: 'show', text: 'What show have you rewatched way too many times? 📺', choices: [
+      { tone: 'sweet', text: 'The Great British Bake Off. Gentle people, nice cakes.', fav: 'The Great British Bake Off' },
+      { tone: 'witty', text: 'The Office. I quote it at work. Nobody laughs.', fav: 'The Office' },
+      { tone: 'bold',  text: 'Bridgerton. For the plot. Obviously.', fav: 'Bridgerton' }] },
   ],
   [ // 🌶️ 1 · Sweet: kissing, cuddling, butterflies (everyone)
     { id: 'notice', text: 'What was the first thing you noticed about me?', choices: [

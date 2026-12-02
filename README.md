@@ -7,8 +7,8 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
 ## How it plays
 
 1. **Make a profile**: name, gender (or describe your own), pronouns (including custom), who you're interested in, hobbies, the vibe you're after, and your own avatar.
-2. **Get matches**: people who fit your interests trickle in as phone-style notifications. Shared hobbies rank higher, and every optional profile detail brings one more match.
-3. **Chat**: pick your replies. Every match has a personality (sweet, witty, or adventurous) and reacts differently to 💗 sweet, 😏 witty, and 🔥 bold answers. They text you first sometimes, too, and notice if you leave them on read.
+2. **Get matches**: people who fit your interests and age range (an 18–99 slider in your profile) trickle in as phone-style notifications. Shared hobbies rank higher, and every optional profile detail brings one more match.
+3. **Chat**: pick your replies. Every match has a personality (sweet, witty, or adventurous) and reacts differently to 💗 sweet, 😏 witty, and 🔥 bold answers. They text you first sometimes, too, and notice if you leave them on read. When they ask about your favorite book, game, movie, song or show, you can type your own answer. They react to it ("never heard of it, tell me more!") and bring it up again later. You can ask them things too (❓ Ask … something). After you send a gift it's your turn to ask, and then they pick up where you left off.
 4. **Go on dates**: coffee shop, movies, park, arcade, dinner, or bookstore. Everyone has a favorite spot.
 5. **Follow their story**: each of the 14 characters has a 4-chapter storyline that unlocks as you get closer, with a real ending. Every chapter leaves a keepsake in your **📒 memory scrapbook**.
 6. **Decide what you are** on each match's profile: Strangers, Friends, Situationship, Queerplatonic partners, Dating, Friends with benefits, Ducking 🦆, Polycule, Partnered.
@@ -40,6 +40,7 @@ Free on the web. In the iPhone and Android apps they're one-time in-app purchase
 
 - **🎡 Date Pack** (`date-pack.js`): 8 more dates: mini golf, amusement park, aquarium, cooking class, stargazing, roller rink, pottery class, escape room.
 - **🐺 Monster Pack** (`monster-pack.js`): werewolf, merfolk, vampire, fae, ghost, gargoyle, siren and centaur. Each comes as a guy, a girl, or nonbinary (you pick per profile), with their own 4-chapter story.
+- **🌹 Dark Romance Pack** (`dark-pack.js`, 16+): mafia boss, MC member, outlaw, bodyguard, retired assassin, shadow prince, sworn rival and masked vigilante. Same guy / girl / nonbinary pick. Danger stays offscreen, and chapters tagged 🔪 Danger & crime are skipped if you turn that topic off.
 - **🔥 Heat Pack** (18+, coming soon): the 5th pepper. Longer, more intimate scenes, slow burns and morning-afters. A draft lives in `heat-pack.js` but isn't loaded yet.
 
 ## Pacing

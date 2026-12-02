@@ -13,9 +13,25 @@
   if (DATES) Object.entries(DATES.venues).forEach(([k, v]) => { VENUES[k] = { ...v, pack: true }; });
   const venueOpen = ([, v]) => !v.pack || state.datePack;
   const STORY = { ...(typeof STORIES !== 'undefined' ? STORIES : {}) };
-  /* Monster Pack: each creature type comes in male / female / nonbinary versions
-     that share a personality and story. Each version becomes its own character. */
-  const CREATURE_TYPES = MONSTERS ? MONSTERS.creatures : [];
+  const DARK = typeof DARK_PACK !== 'undefined' && Array.isArray(DARK_PACK.creatures) ? DARK_PACK : null;
+  /* Cast packs (Monster Pack, Dark Romance Pack): each character type comes in
+     male / female / nonbinary versions that share a personality and story.
+     Each version becomes its own character; the player picks one per type. */
+  const CAST_PACKS = [
+    { key: 'monsterPack', name: 'Monster Pack', cls: 'mp', data: MONSTERS, minAge: 0,
+      blurb: n => `${n} creatures to date: ${n_list(MONSTERS, 's')}. Each with their own story.`,
+      pickHint: "Pick who you'd like to meet: ♂ male, ♀ female or ⚲ non-binary. You can swap anyone you haven't messaged yet.",
+      unlocked: '🐺 Monster Pack unlocked', joining: n => `${n} creature${n > 1 ? 's are' : ' is'} checking out your profile…` },
+    { key: 'darkPack', name: 'Dark Romance Pack', cls: 'kp', data: DARK, minAge: 16,
+      blurb: n => `${n} dangerous hearts: ${n_list(DARK)}. Loyal, protective, and trouble in the best way.`,
+      pickHint: "Pick who you'd like to meet: ♂ male, ♀ female or ⚲ non-binary. Skip 🔪 Danger & crime under topics to keep it lighter.",
+      unlocked: '🌹 Dark Romance Pack unlocked', joining: n => `${n} dangerous match${n > 1 ? 'es are' : ' is'} checking out your profile…` },
+  ].filter(p => p.data);
+  function n_list(pack, s = '') { // lower-case, but keep acronyms like "MC"
+    return pack.creatures.map(t => t.creature.split(' ').map(w => w === w.toUpperCase() ? w : w.toLowerCase()).join(' ') + s).join(', ');
+  }
+  const CAST_BY_KEY = Object.fromEntries(CAST_PACKS.map(p => [p.key, p]));
+  const CREATURE_TYPES = CAST_PACKS.flatMap(p => p.data.creatures.map(t => Object.assign(t, { pack: p.key })));
   const CREATURES = [];
   CREATURE_TYPES.forEach(t => Object.entries(t.variants).forEach(([g, v]) => {
     const id = `${t.type}_${g}`, pr = PRONOUN_SETS[v.prUse || v.pronouns] || PRONOUN_SETS['they/them'];
@@ -473,6 +489,7 @@
     const id = pick(cands), m = state.matches[id], partners = partnersOf(id);
     let text;
     if (m.pingStreak) text = pick(PINGS.ignored);
+    else if (m.faves && Math.random() < 0.5 && (text = favCallback(m))) { /* "I started that book you told me about" */ }
     else if (POLY_OK.includes(m.rel) && partners.length && Math.random() < 0.35) text = pick(PINGS.poly).replace(/\{other\}/g, CHAR[pick(partners)].name);
     else text = pick(PINGS.thinking);
     m.log.push({ from: 'them', text });
@@ -754,12 +771,16 @@
   /* Ranked list of everyone who fits your interests. People you've already
      matched with on your other profiles go to the back, so each profile
      mostly meets different people. */
+  // the ages this profile wants to see (18–99)
+  const AGE_MIN = 18, AGE_MAX = 99;
+  const ageRange = p => (p && p.ageRange) || [AGE_MIN, AGE_MAX];
+  const inAgeRange = (p, c) => { const [lo, hi] = ageRange(p); return c.age >= lo && c.age <= hi; };
   function findMatches(p, exclude = []) {
     const elsewhere = new Set();
     state.slots.forEach((s, i) => { if (i !== state.active) Object.keys(s.matches).concat(s.queue).forEach(id => elsewhere.add(id)); });
     const spot = (p.details || {}).dateSpot;
     return CHARACTERS
-      .filter(c => p.interests.includes(c.gender) && !exclude.includes(c.id))
+      .filter(c => p.interests.includes(c.gender) && inAgeRange(p, c) && !exclude.includes(c.id))
       .map(c => ({ id: c.id, s: c.hobbies.filter(h => p.hobbies.includes(h)).length * 2 + (c.archetype === p.vibe ? 1.5 : 0)
         + (spot && c.venue === spot ? 1 : 0) - (elsewhere.has(c.id) ? 20 : 0) + Math.random() }))
       .sort((a, b) => b.s - a.s)
@@ -781,24 +802,34 @@
   function metType(type) { // already matched / queued on this profile
     return [...state.order, ...state.queue].find(id => typeOf(id) === type);
   }
+  const castAgeOk = key => (state.age || 0) >= CAST_BY_KEY[key].minAge;
+  const castOpen = key => !!(state[key] && CAST_BY_KEY[key] && castAgeOk(key));
   function addCreatures() {
-    if (!state.monsterPack || !state.profile) return 0;
+    if (!state.profile || !CAST_PACKS.some(p => castOpen(p.key))) return 0;
     const elsewhere = new Set();
     state.slots.forEach((s, i) => { if (i !== state.active) Object.keys(s.matches).concat(s.queue).forEach(id => elsewhere.add(id)); });
     let n = 0;
     CREATURE_TYPES.forEach((t, i) => {
+      if (!castOpen(t.pack)) return;
       const g = creaturePref(t, i);
-      if (g === 'off' || metType(t.type)) return;
+      if (g === 'off' || metType(t.type) || !inAgeRange(state.profile, t)) return;
       const id = `${t.type}_${g}`;
       if (elsewhere.has(id) || !CHAR[id]) return;
       state.queue.push(id); n++;
     });
     return n;
   }
+  // a match you haven't said a word to yet can still be swapped for another version
+  const untouched = m => m && m.status === 'new' && !m.dates && !m.log.some(x => x.from === 'me');
   function setCreature(arg) {
     const [type, g] = arg.split(':');
     const met = metType(type);
-    if (met && state.matches[met]) return; // you've already matched this one
+    if (met && state.matches[met]) {
+      if (!untouched(state.matches[met])) return; // you're already talking: they stay
+      if (met === `${type}_${g}`) return;
+      delete state.matches[met];
+      state.order = state.order.filter(id => id !== met);
+    }
     state.queue = state.queue.filter(id => typeOf(id) !== type);
     state.profile.creatures[type] = g;
     const n = addCreatures();
@@ -807,10 +838,10 @@
   }
   /* ----- add-on packs: free toggles on the web, one-time purchases in the phone app ----- */
   let packPrices = {}, storeBusy = false;
-  const PACK_NAMES = { datePack: 'Date Pack', monsterPack: 'Monster Pack' };
+  const PACK_NAMES = { datePack: 'Date Pack', ...Object.fromEntries(CAST_PACKS.map(p => [p.key, p.name])) };
   function grantPacks(list, announce) {
     for (const k of list) {
-      if (k === 'monsterPack') unlockMonsters();
+      if (CAST_BY_KEY[k]) unlockCast(k);
       else if (k === 'datePack' && DATES && !state.datePack) { state.datePack = true; save(); }
     }
     if (announce) render();
@@ -839,15 +870,16 @@
       got.length ? got.map(k => PACK_NAMES[k]).join(' + ') + ' unlocked.' : 'No pack purchases were found for this Apple ID / Google account.', () => {});
   }
 
-  function unlockMonsters() {
-    if (!MONSTERS || state.monsterPack) return;
-    state.monsterPack = true;
+  function unlockCast(key) {
+    const p = CAST_BY_KEY[key];
+    if (!p || state[key]) return;
+    state[key] = true;
     const n = addCreatures();
     save(); render();
     if (n) {
-      toast(CHAR[state.queue[state.queue.length - n]], `🐺 Monster Pack unlocked`, `${n} creature${n > 1 ? 's are' : ' is'} checking out your profile…`, () => go({ screen: 'home' }));
+      toast(CHAR[state.queue[state.queue.length - n]], p.unlocked, p.joining(n), () => go({ screen: 'home' }));
       startDrip();
-    }
+    } else if (!castAgeOk(key)) toast(null, p.unlocked, 'Confirm your age on the pack card to start meeting them.', () => {});
   }
 
   /* ----- profile details: more info = more potential matches ----- */
@@ -856,11 +888,50 @@
     return !!v && String(v).trim().length >= (f.min || 1);
   }
   function filledCount(details) { return PROFILE_DETAILS.filter(f => detailFilled(details, f)).length; }
-  function poolSize(p) { return CHARACTERS.filter(c => p.interests.includes(c.gender)).length; }
+  // two-thumb slider: both range inputs share one track
+  function ageCountText(p) {
+    const n = CHARACTERS.filter(c => p.interests.includes(c.gender) && inAgeRange(p, c)).length;
+    return n ? `${n} ${n === 1 ? 'person' : 'people'} in this range` : 'Nobody in this range yet. Try widening it.';
+  }
+  function ageSlider(p) {
+    const [lo, hi] = ageRange(p), pct = v => ((v - AGE_MIN) / (AGE_MAX - AGE_MIN) * 100).toFixed(1);
+    return `<div class="age-range" id="ageRange" style="--lo:${pct(lo)}%;--hi:${pct(hi)}%">
+      <div class="ar-head"><b id="ageLbl">${lo}–${hi === AGE_MAX ? AGE_MAX + '+' : hi}</b><small id="ageCount">${ageCountText(p)}</small></div>
+      <div class="ar-track"><span class="ar-fill"></span>
+        <input type="range" min="${AGE_MIN}" max="${AGE_MAX}" value="${lo}" data-age="lo" aria-label="Youngest age">
+        <input type="range" min="${AGE_MIN}" max="${AGE_MAX}" value="${hi}" data-age="hi" aria-label="Oldest age"></div>
+    </div>`;
+  }
+  function onAgeInput(el, done) {
+    const p = state.profile, box = document.getElementById('ageRange');
+    let [lo, hi] = ageRange(p);
+    const v = Number(el.value);
+    if (el.dataset.age === 'lo') lo = Math.min(v, hi); else hi = Math.max(v, lo);
+    el.value = el.dataset.age === 'lo' ? lo : hi;
+    p.ageRange = [lo, hi];
+    const pct = x => ((x - AGE_MIN) / (AGE_MAX - AGE_MIN) * 100).toFixed(1) + '%';
+    box.style.setProperty('--lo', pct(lo)); box.style.setProperty('--hi', pct(hi));
+    document.getElementById('ageLbl').textContent = `${lo}–${hi === AGE_MAX ? AGE_MAX + '+' : hi}`;
+    document.getElementById('ageCount').textContent = ageCountText(p);
+    if (done) applyAgeRange(); else save();
+  }
+  function poolSize(p) { return CHARACTERS.filter(c => p.interests.includes(c.gender) && inAgeRange(p, c)).length; }
+  // after the age range changes: drop queued people outside it, and bring in anyone newly in range
+  function applyAgeRange() {
+    const p = state.profile;
+    state.queue = state.queue.filter(id => inAgeRange(p, CHAR[id]));
+    const have = [...state.order, ...state.queue].filter(id => !CHAR[id].creature).length;
+    const extra = findMatches(p, [...state.order, ...state.queue]).slice(0, Math.max(0, matchLimit(p) - have));
+    state.queue.push(...extra);
+    addCreatures();
+    save();
+    if (state.queue.length) startDrip();
+  }
   function matchLimit(p) { return Math.min(poolSize(p), BASE_MATCHES + filledCount(p.details)); }
   function meterHtml(details, interests) {
     const n = filledCount(details), pct = Math.round(n / PROFILE_DETAILS.length * 100);
-    const lim = Math.min(CHARACTERS.filter(c => interests.includes(c.gender)).length, BASE_MATCHES + n);
+    const ap = view.screen === 'onboard' ? null : state.profile;
+    const lim = Math.min(CHARACTERS.filter(c => interests.includes(c.gender) && inAgeRange(ap, c)).length, BASE_MATCHES + n);
     return `<div class="meter"><span style="width:${Math.max(pct, 4)}%"></span></div>
       <p class="meter-label">Profile ${pct}% complete · up to <b>${lim}</b> matches</p>`;
   }
@@ -919,7 +990,7 @@
     state.order.unshift(id);
     save();
     toast(c, `💘 New match: ${c.name}`, c.opener, () => openChat(id));
-    if (view.screen === 'home') render();
+    if (view.screen === 'home' || (view.screen === 'me' && c.creature)) render(); // keep the pack pickers current
   }
 
   let toastTimer = null;
@@ -996,6 +1067,7 @@
     const sb = storyBeat(m);
     if (sb) return sb.choices || [];
     if (m.consentAsk) return [CONSENT.yes, CONSENT.no];
+    if (m.askBack) return m.askBack.map(qid => ({ tone: 'ask', text: ASK_BY_ID[qid].text }));
     if (m.step === 0) return CHAT.openerReplies;
     if (m.step === 1) return CHAT.hobbyReplies;
     if (m.step === 2) return ARCHETYPES[c.archetype].question.choices;
@@ -1024,8 +1096,12 @@
     else if (!busy) {
       const choices = chatChoices(m, c);
       if (choices.length) {
-        bottom = `<div class="choices">${choices.map((ch, i) =>
-          `<button class="choice t-${ch.tone}" data-act="chatChoice" data-arg="${i}">${say(c, ch.text)}</button>`).join('')}</div>`;
+        const fq = !m.storyRun && !m.consentAsk && m.step >= 3 && m.pendingQ && TALK_BY_ID[m.pendingQ].fav;
+        bottom = `<div class="choices">${m.askBack && !m.storyRun && !m.consentAsk ? `<p class="ask-label">Ask ${esc(c.name)}…</p>` : ''}${choices.map((ch, i) =>
+          `<button class="choice t-${ch.tone}" data-act="chatChoice" data-arg="${i}">${say(c, ch.text)}</button>`).join('')}</div>` +
+          (fq ? `<div class="fav-type">
+            <input id="favInput" type="text" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="${FAVES[fq].emoji} Or ${FAVES[fq].placeholder.charAt(0).toLowerCase() + FAVES[fq].placeholder.slice(1)}" aria-label="Type your own answer">
+            <button class="btn primary" data-act="sendTyped" aria-label="Send">➤</button></div>` : '');
       } else {
         const again = m.dates > 0, s = storyNext(c.id);
         bottom = `${s && s.open ? `<button class="btn story-btn" data-act="playStory">📖 Chapter ${s.num}: ${s.ch.emoji} ${esc(s.ch.title)} <small>⚡${TIME_GATE.costs.story}</small></button>` : ''}
@@ -1033,6 +1109,7 @@
           <button class="btn soft" data-act="keepChatting">${h >= 2 ? '🌶️' : '💬'} Keep chatting</button>
           <button class="btn primary" data-act="planDate">📍 ${again ? 'Another date' : 'Ask on a date'}</button>
         </div>
+        <button class="btn ghost game-link" data-act="askSomething">❓ Ask ${c.name} something</button>
         <button class="btn ghost game-link" data-act="gamePick">🎲 Challenge ${c.name} to a game</button>`;
       }
     }
@@ -1062,27 +1139,89 @@
     bump(id, `${CHAR[id].name} sent a message`, fill(text, ctxFor(CHAR[id])));
   }
 
-  async function chooseChat(idx) {
+  /* ----- favorite things: type your own answer, and they remember it ----- */
+  const SMALL_WORDS = ['a', 'an', 'the', 'of', 'and', 'in', 'on', 'at', 'to', 'for', 'or', 'by'];
+  function cleanFav(s) {
+    s = String(s || '').replace(/[{}<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (s !== s.toLowerCase()) return s; // they chose their own capitals
+    return s.split(' ').map((w, i) => i && SMALL_WORDS.includes(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  }
+  const favLine = (line, fav) => fill(line, { fav }); // {fav} / {Fav}; other placeholders fill in later
+  function favCallback(m) { // something they haven't brought up yet
+    const kinds = Object.keys(m.faves || {}).filter(k => !(m.favUsed || []).includes(k) && FAV_CALLBACKS[k]);
+    if (!kinds.length) return null;
+    const k = pick(kinds);
+    (m.favUsed = m.favUsed || []).push(k);
+    return favLine(pick(FAV_CALLBACKS[k]), m.faves[k]);
+  }
+  function sendTyped() {
+    const el = document.getElementById('favInput');
+    const text = cleanFav(el && el.value);
+    if (!text) { if (el) el.focus(); return; }
+    chooseChat(-1, text);
+  }
+
+  /* ----- your turn to ask: after a gift, or any time from the chat ----- */
+  const ASK_BY_ID = Object.fromEntries(ASK_BACK.map(q => [q.id, q]));
+  function offerAsk(m, free) {
+    const asked = m.askedBack || [];
+    let pool = ASK_BACK.filter(q => !asked.includes(q.id));
+    if (pool.length < 3) { m.askedBack = []; pool = ASK_BACK.slice(); }
+    m.askBack = pool.sort(() => Math.random() - 0.5).slice(0, 3).map(q => q.id);
+    m.askFree = !!free;
+  }
+  function pendingPrompt(m, c) { // the question they'd asked you before you changed the subject
+    if (m.step === 1) return sharedHobbies(c).length ? CHAT.hobbyShared : CHAT.hobbyOther;
+    if (m.step === 2) return ARCHETYPES[c.archetype].question.text;
+    if (m.step >= 3 && m.pendingQ) return TALK_BY_ID[m.pendingQ].text;
+    return null;
+  }
+  async function askBackAnswer(idx) {
+    const id = view.id, c = CHAR[id], m = state.matches[id];
+    const qid = m.askBack && m.askBack[idx];
+    if (!qid || resting(m)) return;
+    busy = true;
+    if (!m.askFree) spend(id, 'chat');
+    const q = ASK_BY_ID[qid];
+    m.askBack = null; m.askFree = false;
+    (m.askedBack = m.askedBack || []).push(qid);
+    m.log.push({ from: 'me', text: q.text });
+    if (m.status === 'new') m.status = 'chatting';
+    addAffection(id, 1); // people like being asked about themselves
+    save(); refreshChat(id);
+    await theyType(id, 1300, pick(q.answers[c.archetype] || q.answers.sweet));
+    const back = pendingPrompt(m, c);
+    if (back) { await sleep(600); await theyType(id, 1200, `${pick(ASK_BACK_RESUME)} ${back}`); }
+    busy = false;
+    settle(id, m);
+    refreshChat(id);
+  }
+
+  async function chooseChat(idx, typed) {
     if (busy) return;
     const id = view.id, c = CHAR[id], m = state.matches[id];
     if (m.ended) return;
     if (m.storyRun) return storyChoice(idx);
     if (m.consentAsk) return consentAnswer(idx);
-    const choice = chatChoices(m, c)[idx];
+    if (m.askBack) return askBackAnswer(idx);
+    const q = m.step >= 3 && m.pendingQ ? TALK_BY_ID[m.pendingQ] : null;
+    // a typed answer to a favorite-thing question counts as a warm, genuine reply
+    const choice = typed && q && q.fav ? { tone: 'sweet', text: typed, fav: typed, typed: true } : chatChoices(m, c)[idx];
     if (!choice || resting(m)) return;
     busy = true;
     spend(id, 'chat');
-    const lvl = toneLevel(c, choice.tone);
-    const q = m.step >= 3 && m.pendingQ ? TALK_BY_ID[m.pendingQ] : null;
-    m.log.push({ from: 'me', text: fill(choice.text, ctxFor(c)) });
+    const lvl = choice.typed ? 'love' : toneLevel(c, choice.tone);
+    m.log.push({ from: 'me', text: choice.typed ? choice.text : fill(choice.text, ctxFor(c)) });
     if (q) { m.pendingQ = null; warm(m, HEAT_STEPS[choice.tone] || 0); } else m.step += 1;
+    if (q && q.fav && choice.fav) { m.faves = m.faves || {}; m.faves[q.fav] = choice.fav; }
     if (m.status === 'new') m.status = 'chatting';
     addAffection(id, POINTS[lvl]);
     save();
     refreshChat(id);
     const pool = q && q.pack && PACK.reactions[lvl].length ? PACK.reactions
       : q && q.tier >= 2 ? SPICY_REACTIONS : ARCHETYPES[c.archetype].reactions;
-    await theyType(id, 1100, pick(pool[lvl]));
+    const favPool = q && q.fav && choice.fav && (choice.typed ? (Math.random() < 0.5 ? FAV_REPLIES.know : FAV_REPLIES.unknown) : FAV_REPLIES.preset);
+    await theyType(id, 1100, favPool ? favLine(pick(favPool), choice.fav) : pick(pool[lvl]));
     if (q) { busy = false; settle(id, m); refreshChat(id); return; }
     let next;
     if (m.step === 1) next = sharedHobbies(c).length ? CHAT.hobbyShared : CHAT.hobbyOther;
@@ -1106,6 +1245,11 @@
       await theyType(id, 1300, CONSENT.ask[m.consentAsk]);
       busy = false; refreshChat(id);
       return;
+    }
+    // now and then they bring up a favorite thing you told them about
+    if (m.faves && Math.random() < 0.35) {
+      const cb = favCallback(m);
+      if (cb) { await theyType(id, 1200, cb); await sleep(700); }
     }
     m.asked = m.asked || [];
     let t = talkTier(m);
@@ -1154,6 +1298,8 @@
     save();
     go({ screen: 'chat', id });
     await theyType(id, 1300, pick(GIFT_REACTIONS[fav ? 'fav' : 'normal']).replace('{gift}', g.name.toLowerCase()));
+    // the gift opened a door: your turn to ask them something (free)
+    if (!m.ended && !m.storyRun && !m.consentAsk && !resting(m)) { offerAsk(m, true); save(); }
     busy = false;
     refreshChat(id);
   }
@@ -1734,6 +1880,8 @@
           ${meterHtml(p.details || {}, p.interests)}
           <button class="btn soft slim" data-act="editDetails">✏️ ${filledCount(p.details) ? 'Edit details' : 'Add details for more matches'}</button>
           <h4>Interested in</h4><p>${p.interests.map(i => INTERESTS.find(x => x.id === i).label).join(', ')}</p>
+          <h4>Age range</h4>
+          ${ageSlider(p)}
           <h4>Into</h4><div class="chips static">${p.hobbies.map(h => `<span class="chip on">${HOBBY[h].emoji} ${HOBBY[h].label}</span>`).join('')}</div>
           <h4>Looking for</h4><p>${vibe.emoji} ${vibe.label}</p>
           <h4>Spice level</h4>
@@ -1754,20 +1902,24 @@
               <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
               <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
               ${state.datePack ? '<span class="cost">Unlocked</span>' : packButton('datePack')}</div>` : ''}
-            ${MONSTERS ? `<div class="pack mp">
-              <span class="p-emoji" aria-hidden="true">${CREATURE_TYPES.slice(0, 3).map(t => t.emoji).join('')}</span>
-              <div><b>Monster Pack</b><small>${CREATURE_TYPES.length} creatures to date: ${CREATURE_TYPES.map(t => esc(t.creature.toLowerCase()) + 's').join(', ')}. Each with their own story.</small></div>
-              ${state.monsterPack ? '<span class="cost">Unlocked</span>' : packButton('monsterPack')}</div>
-            ${state.monsterPack ? `<div class="creature-picks">
-              <p class="hint" style="margin:0">Pick who you'd like to meet. Each creature comes as a guy, a girl or a nonbinary sweetheart.</p>
-              ${CREATURE_TYPES.map((t, i) => {
-                const cur = creaturePref(t, i), met = metType(t.type), matched = met && state.matches[met];
+            ${CAST_PACKS.map(cp => `<div class="pack ${cp.cls}">
+              <span class="p-emoji" aria-hidden="true">${cp.data.creatures.slice(0, 3).map(t => t.emoji).join('')}</span>
+              <div><b>${esc(cp.name)}${cp.minAge >= 16 ? ' · 16+' : ''}</b><small>${esc(cp.blurb(cp.data.creatures.length))}</small></div>
+              ${state[cp.key] ? '<span class="cost">Unlocked</span>' : packButton(cp.key)}</div>
+            ${state[cp.key] && !castAgeOk(cp.key) ? `<div class="creature-picks">
+              <p class="hint" style="margin:0">${state.age ? `This pack is for ages ${cp.minAge}+.` : `This pack is for ages ${cp.minAge}+. How old are you?`}</p>
+              ${state.age ? '' : `<div class="seg mini">${AGE_OPTIONS.map(o => `<button data-act="castAge" data-arg="${o.age}">${esc(o.label)}</button>`).join('')}</div>`}
+            </div>` : ''}
+            ${castOpen(cp.key) ? `<div class="creature-picks">
+              <p class="hint" style="margin:0">${esc(cp.pickHint)}</p>
+              ${cp.data.creatures.map(t => {
+                const i = CREATURE_TYPES.indexOf(t), cur = creaturePref(t, i), met = metType(t.type), matched = met && state.matches[met] && !untouched(state.matches[met]);
                 return `<div class="cp-row"><span class="cp-name">${t.emoji} ${esc(t.creature)}</span>${matched
                   ? `<small class="cp-met">Matched with ${esc(CHAR[met].name)}</small>`
-                  : `<div class="seg mini" role="group" aria-label="${esc(t.creature)}">${[['male', 'Guy'], ['female', 'Girl'], ['nonbinary', 'NB'], ['off', 'Off']].filter(([g]) => g === 'off' || t.variants[g]).map(([g, l]) =>
-                    `<button class="${cur === g ? 'on' : ''}" data-act="setCreature" data-arg="${t.type}:${g}" aria-pressed="${cur === g}" title="${g === 'off' ? 'Skip' : esc(t.variants[g].name)}">${l}</button>`).join('')}</div>`}</div>`;
+                  : `<div class="seg mini" role="group" aria-label="${esc(t.creature)}">${[['male', '♂', 'Male'], ['female', '♀', 'Female'], ['nonbinary', '⚲', 'Non-binary'], ['off', 'Off', 'Skip']].filter(([g]) => g === 'off' || t.variants[g]).map(([g, l, a]) =>
+                    `<button class="${cur === g ? 'on' : ''} ${g === 'off' ? '' : 'sym'}" data-act="setCreature" data-arg="${t.type}:${g}" aria-pressed="${cur === g}" aria-label="${a}${g === 'off' ? '' : ': ' + esc(t.variants[g].name)}" title="${a}${g === 'off' ? '' : ' · ' + esc(t.variants[g].name)}">${l}</button>`).join('')}</div>`}</div>`;
               }).join('')}
-            </div>` : ''}` : ''}
+            </div>` : ''}`).join('')}
             <div class="pack hp ${state.heatPack && PACK ? '' : 'teaser'}">
               <span class="p-emoji" aria-hidden="true">🔥</span>
               <div><b>Heat Pack · 18+</b><small>The 5th pepper: longer, more intimate scenes, slow burns and morning-afters.</small></div>
@@ -1889,6 +2041,17 @@
     packOff() { state.heatPack = false; if (state.spice > 4) state.spice = 4; save(); render(); },
     claimStreak() { claimStreak(); },
     unlockMonsters() { buyPack('monsterPack'); },
+    sendTyped() { sendTyped(); },
+    askSomething() {
+      const m = state.matches[view.id];
+      if (busy || !m || m.ended || resting(m)) return;
+      offerAsk(m, false); save(); render();
+    },
+    castAge(a) { // age asked from a cast pack card (the Dark Romance Pack needs 16+)
+      state.age = Number(a); state.ageOk = state.age >= 18;
+      const n = addCreatures(); save(); render();
+      if (n) startDrip();
+    },
     buyPack(k) { if (PACK_NAMES[k]) buyPack(k); },
     restorePacks() { restorePacks(); },
     async toggleNotify() {
@@ -1979,7 +2142,9 @@
     NATIVE.haptic();
     ACTIONS[el.dataset.act](el.dataset.arg, el);
   });
+  $screen.addEventListener('change', e => { if (e.target.dataset.age) onAgeInput(e.target, true); });
   $screen.addEventListener('input', e => {
+    if (e.target.dataset.age) return onAgeInput(e.target, false);
     const f = e.target.dataset.field;
     if (!f) return;
     if (f.startsWith('d_')) { // profile details: update the meter live without re-rendering
@@ -1996,6 +2161,7 @@
     if (btn) btn.disabled = !stepValid();
   });
   $screen.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.id === 'favInput') { e.preventDefault(); return sendTyped(); }
     if (e.key === 'Enter' && view.screen === 'onboard' && e.target.tagName === 'INPUT' && e.target.dataset.field && stepValid()) ACTIONS.next();
   });
 

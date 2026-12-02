@@ -38,9 +38,10 @@ The app ID is **`com.swoonfolk.app`**, set in `capacitor.config.json`, the iOS p
    - In Codemagic, go to Team settings → Integrations → Developer Portal.
    - Add the key and name it **`Swoonfolk ASC key`**, the name `codemagic.yaml` expects.
 4. Codemagic → Code signing identities → iOS: **generate** a distribution certificate and an App Store profile for `com.swoonfolk.app`. Codemagic can do both with the API key.
-5. **In-app purchases** (your app → Monetization → In-App Purchases), two **Non-Consumable** products:
+5. **In-app purchases** (your app → Monetization → In-App Purchases), three **Non-Consumable** products:
    - `swoonfolk.datepack`: "Date Pack", for example $2.99
    - `swoonfolk.monsterpack`: "Monster Pack", for example $3.99
+   - `swoonfolk.darkpack`: "Dark Romance Pack", for example $3.99
    - Each needs a display name, a description, a review screenshot of the pack card, and a price.
 
 ## 4. Google setup (Play Console)
@@ -53,15 +54,16 @@ The app ID is **`com.swoonfolk.app`**, set in `capacitor.config.json`, the iOS p
    - Create it in Google Cloud and grant it access in Play Console → Users & permissions.
    - Put its JSON into a Codemagic environment variable group named **`google_play`** as `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS`, and mark it secure.
 4. **The very first `.aab` must be uploaded by hand.** Run the `android-release` workflow, download the `.aab` from the build's artifacts, and upload it to Testing → Internal testing. Codemagic can upload every build after that.
-5. **In-app products** (Monetize → Products → In-app products): `swoonfolk.datepack` and `swoonfolk.monsterpack`, using the same names and prices as Apple. You can only create these after the first upload.
+5. **In-app products** (Monetize → Products → In-app products): `swoonfolk.datepack`, `swoonfolk.monsterpack` and `swoonfolk.darkpack`, using the same names and prices as Apple. You can only create these after the first upload.
 
 ## 5. RevenueCat
 
 1. Create a project named "Swoonfolk". Add an **App Store** app with the bundle ID, plus the App Store Connect in-app purchase key that RevenueCat asks for. Add a **Play Store** app with the package name and service-account JSON.
-2. **Products**: import `swoonfolk.datepack` and `swoonfolk.monsterpack` from both stores.
+2. **Products**: import `swoonfolk.datepack`, `swoonfolk.monsterpack` and `swoonfolk.darkpack` from both stores.
 3. **Entitlements**:
    - `date_pack`: attach both `swoonfolk.datepack` products.
    - `monster_pack`: attach both `swoonfolk.monsterpack` products.
+   - `dark_pack`: attach both `swoonfolk.darkpack` products.
 4. **API keys**: copy the *public* Apple key (`appl_…`) and the *public* Google key (`goog_…`) into `RC_KEYS` at the top of `native.js`.
    - These public keys are meant to ship inside apps, so committing them is fine. Never paste a *secret* key (`sk_…`) anywhere in the app.
 
@@ -104,6 +106,7 @@ To test purchases without paying:
 > ADD-ON PACKS
 > 🎡 Date Pack: 8 new dates, from mini golf to an observatory to an escape room.
 > 🐺 Monster Pack: date werewolves, vampires, merfolk, sirens, centaurs and more. Pick each one as a guy, a girl or nonbinary.
+> 🌹 Dark Romance Pack: a mafia boss, an MC member, an outlaw, a shadow prince and more. Loyal, protective, and trouble in the best way.
 >
 > Everyone in Swoonfolk is fictional. No real people, no accounts, no ads, no tracking. Your save stays on your phone.
 
@@ -124,7 +127,8 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 - **Sexual content or nudity (graphic): none.**
 - **Profanity or crude humour: mild / infrequent.** The "rude" break-up, the Ducking 🦆 joke.
 - **Alcohol, tobacco or drug use or references: infrequent / mild**, if any date mentions drinks.
-- **Violence, horror, gambling, contests: none.** The monsters are romantic, not scary.
+- **Violence: infrequent / mild, implied only.** The Dark Romance Pack has crime and danger themes (a mafia family, a retired assassin, an outlaw), always offscreen and non-graphic. It's 16+ in the game and can be skipped with the 🔪 Danger & crime topic.
+- **Horror, gambling, contests: none.** The monsters are romantic, not scary.
 - **User-generated content / chat with real people: no.** All characters are fictional and scripted.
 - **Google Play target audience: 18 and over only.**
 
