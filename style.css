@@ -516,3 +516,11 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .cp-met { color: var(--muted); font-weight: 700; }
 .seg.mini { flex: none; }
 .seg.mini button { padding: 5px 8px; font-size: 12px; flex: none; }
+/* spice: dimmed peppers = allowed but not reached yet; Heat Pack teaser */
+.dim-pep { opacity: .3; filter: grayscale(1); }
+.pep.soon { opacity: .45; filter: none; border-style: dashed; }
+.pep.soon i { background: linear-gradient(135deg, #ffd3a5, #fd6585); color: #3a1020; }
+.pack.teaser { opacity: .85; }
+.cost.soon { background: rgba(255, 255, 255, .7); color: #7a2a4a; white-space: nowrap; }
+.btn-row.wrap { flex-wrap: wrap; }
+.btn-row.wrap .btn { flex: 1 1 auto; }

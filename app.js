@@ -70,6 +70,8 @@
     if (!s.slots[s.active]) s.active = 0;
     if (!s.streak) s.streak = { last: null, count: 0 };
     if (!s.textSize) s.textSize = 'm';
+    if (s.age == null && s.ageOk) s.age = 18; // older saves only had an 18+ yes/no
+    if (s.spice > 4) s.spice = 4;              // level 5 (Heat Pack) isn't out yet
     s.slots.forEach(sl => { if (sl.profile && !sl.profile.skipTopics) sl.profile.skipTopics = []; });
     for (const k of ['profile', 'matches', 'order', 'queue']) {
       Object.defineProperty(s, k, {
@@ -194,46 +196,60 @@
   const REL = Object.fromEntries(RELATIONSHIPS.map(r => [r.id, r]));
   const relOf = m => REL[m.rel] || REL.strangers;
   /* spice: the player's 0–5 pepper setting; above 1 only counts once they've confirmed 18+ */
-  /* 5 peppers needs the 18+ Heat Pack */
-  function spice() { return !state.ageOk ? Math.min(state.spice, 1) : state.heatPack && PACK ? state.spice : Math.min(state.spice, 4); }
+  /* the highest level the player's age allows (age is asked once); level 5 is the Heat Pack */
+  function ageMax() {
+    const a = state.age || 0;
+    return SPICE_LEVELS.reduce((mx, l, i) => (!l.pack || (state.heatPack && PACK)) && a >= l.age ? i : mx, 0);
+  }
+  function spice() { return Math.min(state.spice, ageMax()); }
   function relAvailable(r, m) {
-    if (r.adult && spice() < 2) return false;
+    if (r.adult && spice() < 3) return false;
     // a polycule needs at least one other person you're already together with
     if (r.poly) return Object.values(state.matches).some(x => x !== m && isActive(x) && POLY_OK.includes(x.rel));
     return true;
   }
   function relUnlocked(m, r) { return m.affection >= r.min && m.dates >= r.dates; }
-  function heat(m) { return Math.min(relOf(m).heat, spice()); }
+  function heat(m) { return Math.min(relOf(m).heat, spice()); } // the ceiling for this match
+  /* warmth: how far the conversation has actually gone. It rises when you flirt back
+     boldly and cools with sweet answers, one level at a time, and never passes
+     what they've checked in about by more than one step (that triggers a check-in). */
+  const warmthOf = m => m.warmth != null ? m.warmth : Math.min(heat(m), Math.max(1, m.consented || 0));
+  function warm(m, d) { m.warmth = Math.max(0, Math.min(heat(m), (m.consented || 0) + 1, warmthOf(m) + d)); }
+  function curHeat(m) { return Math.min(heat(m), Math.floor(warmthOf(m)), m.consented || 0); }
   const peppers = n => n > 0 ? '🌶️'.repeat(n) : '🌱';
   function spicePicker() {
     const s = spice();
+    const v = view.ageAsk != null ? SPICE_LEVELS[view.ageAsk] : view.ageNote != null ? SPICE_LEVELS[view.ageNote] : null;
     const ask = view.ageAsk != null ? `
       <div class="age-card">
-        <b>🔞 More than 1 pepper is for adults</b>
-        <p>Spice level ${view.ageAsk} includes suggestive, adult flirting. Please confirm you're 18 or older.</p>
-        <div class="btn-row"><button class="btn soft" data-act="ageNo">I'm under 18</button><button class="btn primary" data-act="ageYes">I'm 18 or older</button></div>
-      </div>` : view.packAsk ? `
-      <div class="age-card pack-card">
-        <b>🔥 Heat Pack · 18+</b>
-        <p>5 peppers comes with the Heat Pack: ${PACK ? PACK.talk.length : 0} new late-night conversations and steamier date endings that linger longer before the fade to black. It only shows up with people you're "Ducking" 🦆 or Partnered to, and they always check in first.</p>
-        <p class="hint">Adults only. On the app stores this will be a paid add-on. On the web it's free for now.</p>
-        <div class="btn-row"><button class="btn soft" data-act="packNo">Not now</button><button class="btn primary" data-act="packYes">Unlock Heat Pack</button></div>
-      </div>` : '';
-    const levels = PACK ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4];
+        <b>How old are you?</b>
+        <p>${v.label} is for ${v.age}+. We'll only ask once, and it decides which levels you can pick.</p>
+        <div class="btn-row wrap">${AGE_OPTIONS.map(o => `<button class="btn soft" data-act="setAge" data-arg="${o.age}">${o.label}</button>`).join('')}</div>
+      </div>` : view.ageNote != null ? `
+      <div class="age-card"><b>🔒 ${v.label} is for ${v.age}+</b><p>You can go up to ${SPICE_LEVELS[ageMax()].label} (${ageMax()} ${ageMax() === 1 ? 'pepper' : 'peppers'}).</p></div>` : '';
     return `
-      <div class="peppers">${levels.map(i => `
-        <button class="pep ${i === s ? 'cur' : ''} ${i > 0 && i <= s ? 'on' : ''}" data-act="setSpice" data-arg="${i}" aria-label="Spice level ${i}: ${SPICE_LEVELS[i].label}" aria-pressed="${i === s}">
-          ${i === 0 ? '🌱' : '🌶️'}${SPICE_LEVELS[i].pack && !state.heatPack ? '<i>🔥</i>' : SPICE_LEVELS[i].adult && !state.ageOk ? '<i>18+</i>' : ''}</button>`).join('')}</div>
+      <div class="peppers">${SPICE_LEVELS.map((l, i) => {
+        const locked = l.pack && !(state.heatPack && PACK);
+        const badge = locked ? '<i>soon</i>' : l.age && (state.age || 0) < l.age ? `<i>${l.age}+</i>` : '';
+        return `<button class="pep ${i === s ? 'cur' : ''} ${i > 0 && i <= s ? 'on' : ''} ${locked ? 'soon' : ''}" data-act="setSpice" data-arg="${i}"
+          aria-label="Spice level ${i}: ${l.label}${locked ? ', coming soon' : ''}" aria-pressed="${i === s}" ${locked ? 'title="Heat Pack: coming soon"' : ''}>
+          ${i === 0 ? '🌱' : locked ? '🔥' : '🌶️'}${badge}</button>`;
+      }).join('')}</div>
       <p class="pep-label"><b>${s} ${s === 1 ? 'pepper' : 'peppers'} · ${SPICE_LEVELS[s].label}</b><br>${SPICE_LEVELS[s].desc}</p>
       ${ask}`;
   }
   function setSpice(n) {
-    if (n >= 2 && !state.ageOk) { view.ageAsk = n; view.packAsk = false; render(); return; }
-    if (n === 5 && !state.heatPack) { if (!PACK) return; view.packAsk = true; view.ageAsk = null; render(); return; }
+    const lvl = SPICE_LEVELS[n];
+    view.ageAsk = null; view.ageNote = null;
+    if (lvl.pack && !(state.heatPack && PACK)) { // Heat Pack: coming soon
+      toast({ colors: ['#ffd3a5', '#fd6585'], emoji: '🔥', img: '' }, '🔥 Heat Pack: coming soon', 'A future add-on with longer, more intimate scenes. Stay tuned!', () => {});
+      return;
+    }
+    if (lvl.age && state.age == null) { view.ageAsk = n; render(); return; }
+    if ((state.age || 0) < lvl.age) { view.ageNote = n; render(); return; }
     state.spice = n;
-    view.ageAsk = null; view.packAsk = false;
-    // adult-only relationships fall back to Dating if spice drops below 2
-    if (spice() < 2) Object.values(state.matches).forEach(m => { if (REL[m.rel] && REL[m.rel].adult) m.rel = 'dating'; });
+    // adult-only relationships fall back to Dating if spice drops below 3
+    if (spice() < 3) Object.values(state.matches).forEach(m => { if (REL[m.rel] && REL[m.rel].adult) m.rel = 'dating'; });
     save(); render();
   }
   function unlockedCount(m) { return RELATIONSHIPS.filter(r => relAvailable(r, m) && relUnlocked(m, r)).map(r => r.id); }
@@ -313,8 +329,9 @@
   const skips = () => (state.profile && state.profile.skipTopics) || [];
   const okTopics = topics => !(topics || []).some(t => skips().includes(t));
   const consented = m => m.consented || 0;
-  function talkTier(m) { return Math.min(heat(m), consented(m)); }
-  function needsConsent(m) { return heat(m) > consented(m) && !m.declined; }
+  function talkTier(m) { return curHeat(m); }
+  // they check in once your flirting has warmed things past what you've agreed to
+  function needsConsent(m) { return Math.min(heat(m), Math.floor(warmthOf(m))) > consented(m) && !m.declined; }
   function tierPool(t) {
     const base = t === 5 && state.heatPack && PACK && PACK.talk.length ? PACK.talk : TALK[t];
     return base.filter(q => okTopics(q.topics));
@@ -412,7 +429,8 @@
     busy = true;
     const yes = idx === 0;
     m.log.push({ from: 'me', text: (yes ? CONSENT.yes : CONSENT.no).text });
-    if (yes) m.consented = m.consentAsk; else m.declined = true; // asks again after your next date
+    if (yes) m.consented = m.consentAsk;
+    else { m.declined = true; m.warmth = consented(m); } // cools down; asks again after your next date
     m.consentAsk = null;
     save(); refreshChat(id);
     await theyType(id, 1000, pick(yes ? CONSENT.yesReply : CONSENT.noReply));
@@ -979,7 +997,7 @@
       <header class="chat-head">
         <button class="back" data-act="home" aria-label="Back">‹</button>
         ${avatar(c, 40)}
-        <div class="who"><b>${c.name} ${resting(m) ? '<small class="zz">💤 away</small>' : `<small class="energy" title="Energy left this visit">⚡${Math.max(0, energyOf(m))}</small>`}</b><span>${hearts(m.affection)} <button class="heat h${Math.min(h, 2)}" data-act="charProfile" data-arg="${c.id}">${relOf(m).emoji} ${relOf(m).label}${h > 0 ? ' · ' + peppers(h) : ''}</button></span></div>
+        <div class="who"><b>${c.name} ${resting(m) ? '<small class="zz">💤 away</small>' : `<small class="energy" title="Energy left this visit">⚡${Math.max(0, energyOf(m))}</small>`}</b><span>${hearts(m.affection)} <button class="heat h${Math.min(h, 2)}" data-act="charProfile" data-arg="${c.id}">${relOf(m).emoji} ${relOf(m).label}${h > 0 ? ` · <span aria-label="Heat ${curHeat(m)} of ${h}">${'🌶️'.repeat(curHeat(m))}<span class="dim-pep">${'🌶️'.repeat(h - curHeat(m))}</span></span>` : ''}</button></span></div>
         <button class="gift-btn" data-act="gifts" ${busy ? 'disabled' : ''} aria-label="Send a gift">🎁</button>
         <button class="info" data-act="charProfile" data-arg="${c.id}" aria-label="View profile">ⓘ</button>
       </header>
@@ -1014,7 +1032,7 @@
     const lvl = toneLevel(c, choice.tone);
     const q = m.step >= 3 && m.pendingQ ? TALK_BY_ID[m.pendingQ] : null;
     m.log.push({ from: 'me', text: fill(choice.text, ctxFor(c)) });
-    if (q) m.pendingQ = null; else m.step += 1;
+    if (q) { m.pendingQ = null; warm(m, HEAT_STEPS[choice.tone] || 0); } else m.step += 1;
     if (m.status === 'new') m.status = 'chatting';
     addAffection(id, POINTS[lvl]);
     save();
@@ -1040,7 +1058,7 @@
     if (m.ended || resting(m)) return;
     busy = true;
     if (needsConsent(m)) { // check in before things get spicier
-      m.consentAsk = heat(m);
+      m.consentAsk = consented(m) + 1; // one step at a time
       save(); refreshChat(id);
       await theyType(id, 1300, CONSENT.ask[m.consentAsk]);
       busy = false; refreshChat(id);
@@ -1614,6 +1632,7 @@
     m.dates += 1;
     m.status = end.status;
     m.declined = false; // they may check in about spice again after a date
+    if (key === 'great') warm(m, HEAT_STEPS.greatDate);
     remember(c.id, v.emoji, `Date at the ${v.name.toLowerCase()}`, end.title);
     const reward = SPARKLE_REWARDS[{ great: 'dateGreat', good: 'dateGood', friends: 'dateFriends' }[key]];
     state.sparkles += reward;
@@ -1633,8 +1652,12 @@
 
   function renderEnding() {
     const c = CHAR[view.id], end = ENDINGS[view.key], v = VENUES[view.venue], m = state.matches[c.id];
-    const packScene = PACK && state.heatPack && heat(m) >= 5 && consented(m) >= 5 && PACK.endings[view.key];
-    const scene = packScene || (spice() === 0 && end.sceneMild ? end.sceneMild : end.scene);
+    // the ending matches how far things have gone with this person (kissing is always fine at 1+)
+    const lvl = Math.min(heat(m), Math.max(Math.min(heat(m), 1), curHeat(m)));
+    const packScene = PACK && state.heatPack && lvl >= 5 && PACK.endings[view.key];
+    const scene = packScene || (end.scenes
+      ? (lvl >= 4 && skips().includes('kink') ? end.kinkFree : end.scenes[Math.min(lvl, end.scenes.length - 1)])
+      : end.scene);
     return `
       <div class="ending" style="--a:${v.colors[0]};--b:${v.colors[1]}">
         <div class="end-emoji">${end.emoji}</div>
@@ -1672,7 +1695,7 @@
           <h4>Looking for</h4><p>${vibe.emoji} ${vibe.label}</p>
           <h4>Spice level</h4>
           ${spicePicker()}
-          ${state.heatPack ? `<p class="hint">🔥 Heat Pack unlocked. <button class="link" data-act="packOff">Turn it off</button></p>` : ''}
+          ${state.heatPack && PACK ? `<p class="hint">🔥 Heat Pack unlocked. <button class="link" data-act="packOff">Turn it off</button></p>` : ''}
           <h4>Topics I'd rather skip</h4>
           <p class="hint" style="margin:0 0 8px">Your matches won't bring these up, and story chapters about them are skipped.</p>
           <div class="chips">${SKIP_TOPICS.map(t => {
@@ -1680,7 +1703,7 @@
             return `<button class="chip ${on ? 'on skip' : ''}" data-act="toggleSkip" data-arg="${t.id}" aria-pressed="${on}">${on ? '🚫' : t.emoji} ${t.label}</button>`;
           }).join('')}</div>
         </div>
-        ${PACK || MONSTERS || DATES ? `<div class="card">
+        ${true ? `<div class="card">
           <h4>Add-on packs</h4>
           <p class="hint" style="margin:0 0 10px">Free on the web for now. These will be paid add-ons in the app stores.</p>
           <div class="packs">
@@ -1702,10 +1725,10 @@
                     `<button class="${cur === g ? 'on' : ''}" data-act="setCreature" data-arg="${t.type}:${g}" aria-pressed="${cur === g}" title="${g === 'off' ? 'Skip' : esc(t.variants[g].name)}">${l}</button>`).join('')}</div>`}</div>`;
               }).join('')}
             </div>` : ''}` : ''}
-            ${PACK ? `<div class="pack hp">
+            <div class="pack hp ${state.heatPack && PACK ? '' : 'teaser'}">
               <span class="p-emoji" aria-hidden="true">🔥</span>
-              <div><b>Heat Pack · 18+</b><small>5 peppers: late-night conversations and steamier date endings. Still fades to black.</small></div>
-              ${state.heatPack ? '<span class="cost">Unlocked</span>' : '<button class="btn primary slim" data-act="setSpice" data-arg="5">Unlock</button>'}</div>` : ''}
+              <div><b>Heat Pack · 18+</b><small>The 5th pepper: longer, more intimate scenes, slow burns and morning-afters.</small></div>
+              ${state.heatPack && PACK ? '<span class="cost">Unlocked</span>' : '<span class="cost soon">Coming soon</span>'}</div>
           </div>
         </div>` : ''}
         <div class="card">
@@ -1812,8 +1835,7 @@
       save(); render();
     },
     setSpice(n) { setSpice(Number(n)); },
-    ageYes() { const n = view.ageAsk; state.ageOk = true; view.ageAsk = null; setSpice(n); },
-    ageNo() { view.ageAsk = null; render(); },
+    setAge(a) { const n = view.ageAsk; state.age = Number(a); state.ageOk = state.age >= 18; save(); setSpice(n); },
     packYes() { if (!state.ageOk || !PACK) return; state.heatPack = true; view.packAsk = false; setSpice(5); },
     packNo() { view.packAsk = false; render(); },
     packOff() { state.heatPack = false; if (state.spice > 4) state.spice = 4; save(); render(); },

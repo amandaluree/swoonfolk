@@ -18,10 +18,21 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
 
 ## Spice, consent and boundaries
 
-- **You pick the spice level**, from 🌱 0 to 🌶️×5. Chats use whichever is lower: your level or the relationship's maximum. 1 pepper is hand holding, hugs and kisses. Above 1 requires confirming you're 18+. Every level stays non-graphic and fades to black.
-- **5 peppers needs the Heat Pack**, an 18+ add-on loaded from `heat-pack.js`: late-night conversations and steamier date endings (see below).
+- **You pick the spice ceiling:**
+
+  | Level | Age | What it covers |
+  | --- | --- | --- |
+  | 🌱 0 Wholesome | everyone | Friendship, compliments, hand holding |
+  | 🌶️ 1 Sweet | everyone | Kissing, cuddling, butterflies |
+  | 🌶️🌶️ 2 Flirty | 16+ | Teasing, innuendo, lingering kisses |
+  | 🌶️🌶️🌶️ 3 Steamy | 18+ | Making out, wandering hands |
+  | 🌶️🌶️🌶️🌶️ 4 Bold | 18+ | Playful kink talk: handcuffs, blindfolds, safe words |
+  | 🔥 5 Heat Pack | 18+ | Coming soon as an add-on |
+
+  Your age is asked once, the first time you pick a level that needs it. Everything stays non-graphic and fades to black.
+- **Your answers drive the heat.** Each match starts low. Bold answers turn it up one level at a time, sweet answers cool it, and the relationship type sets its own cap. The chat header shows how far you've gone (bright peppers) and how far you could go (faded). Date endings match the heat you've reached.
 - **They ask first.** Before things get spicier with someone, they check in. Say no and they respect it, and won't ask again until after your next date.
-- **Topics I'd rather skip**: pick topics (bodies, drinking, family, exes, work stress, health) in your profile. Matches won't bring them up, and story chapters about them are skipped.
+- **Topics I'd rather skip**: pick topics (bodies, drinking, family, exes, work stress, health, kink) in your profile. Matches won't bring them up, and story chapters about them are skipped.
 
 ## Add-on packs
 
@@ -29,7 +40,7 @@ Free on the web for now; planned as paid add-ons in the app stores. Unlock them 
 
 - **🎡 Date Pack** (`date-pack.js`): 8 more dates: mini golf, amusement park, aquarium, cooking class, stargazing, roller rink, pottery class, escape room.
 - **🐺 Monster Pack** (`monster-pack.js`): werewolf, merfolk, vampire, fae, ghost, gargoyle, siren and centaur. Each comes as a guy, a girl, or nonbinary (you pick per profile), with their own 4-chapter story.
-- **🔥 Heat Pack** (`heat-pack.js`, 18+): unlocks 5 peppers.
+- **🔥 Heat Pack** (18+, coming soon): the 5th pepper. Longer, more intimate scenes, slow burns and morning-afters. A draft lives in `heat-pack.js` but isn't loaded yet.
 
 ## Pacing
 
@@ -56,7 +67,7 @@ No build step and no dependencies. Serve the folder with any static server, or u
 
 ### About the Heat Pack
 
-`heat-pack.js` holds the 5-pepper content: extra chat questions, reactions, and a longer, steamier end-of-date scene. It stays non-graphic and fades to black at the key moment, so it fits App Store and Google Play rules for a 17+ / Mature app, and it's planned as a paid add-on there. The rules for adding more are at the top of the file. Apple and Google reject explicit sexual content, so keep anything you add on the same side of that line. If the file isn't loaded, the game hides the 5th pepper automatically.
+`heat-pack.js` is a draft of the future Heat Pack (level 5). It isn't loaded by `index.html` yet. When it ships, add its `<script>` tag back. Keep it non-graphic with a fade to black, since Apple and Google reject explicit sexual content. Rules are at the top of the file.
 
 ## Adding a character
 

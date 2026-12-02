@@ -451,17 +451,26 @@ const GIFT_REACTIONS = {
 };
 
 /* ---------- Spice level ----------
-   The player picks 0–5 peppers. Anything above 1 requires confirming 18+.
-   Everything stays non-graphic and fades to black. Level 5 needs the Heat
-   Pack (heat-pack.js), an 18+ add-on with steamier, longer scenes. */
+   The player's spice setting is a ceiling. Each match's actual heat starts
+   low and rises as the player flirts back boldly (see HEAT_STEPS).
+   age = minimum age for the level (asked once). Everything stays non-graphic
+   and fades to black. Level 5 is the Heat Pack: a future add-on. */
 const SPICE_LEVELS = [
-  { label: 'No spice',  desc: 'Wholesome chats. Dates end in hugs.' },
-  { label: 'Mild',      desc: 'Hand holding, hugs and kisses.' },
-  { label: 'Flirty',    desc: 'Suggestive flirting and teasing.', adult: true },
-  { label: 'Steamy',    desc: 'Making out, wandering thoughts.', adult: true },
-  { label: 'Sizzling',  desc: 'Bold, heated, very suggestive. Fades to black.', adult: true },
-  { label: 'On fire',   desc: 'Heat Pack: the steamiest scenes, right up to the fade to black.', adult: true, pack: true },
+  { label: 'Wholesome', age: 0,  desc: 'Friendship, compliments, hand holding. Dates end in hugs.' },
+  { label: 'Sweet',     age: 0,  desc: 'Kissing, cuddling and butterflies.' },
+  { label: 'Flirty',    age: 16, desc: 'Teasing and innuendo. Lingering kisses.' },
+  { label: 'Steamy',    age: 18, desc: 'Making out and wandering hands. Fades to black.' },
+  { label: 'Bold',      age: 18, desc: 'Playful kink talk: handcuffs, blindfolds, who\'s in charge. Fades to black.' },
+  { label: 'Heat Pack', age: 18, desc: 'Coming soon: longer, more intimate scenes and morning-afters.', pack: true },
 ];
+const AGE_OPTIONS = [
+  { age: 13, label: 'Under 16' },
+  { age: 16, label: '16 or 17' },
+  { age: 18, label: '18 or older' },
+];
+/* How each kind of answer to a chat question moves that match's heat.
+   Bold flirting turns it up; sweet answers cool it a little. */
+const HEAT_STEPS = { bold: 1, witty: 0.5, sweet: -0.25, greatDate: 0.5 };
 
 /* Things the player can ask not to talk about. Chat questions and story
    chapters tagged with these are skipped. */
@@ -472,11 +481,13 @@ const SKIP_TOPICS = [
   { id: 'exes',     label: 'Exes',                emoji: '💔' },
   { id: 'work',     label: 'Work stress',         emoji: '💼' },
   { id: 'health',   label: 'Health',              emoji: '🩺' },
+  { id: 'kink',     label: 'Kink',                emoji: '⛓️' },
 ];
 // which chat questions touch which topics (by question id)
 const TALK_TOPICS = {
   attractive: ['body'], wearing: ['body'], touch: ['body'], lights: ['body'], turnon: ['body'],
   bestkiss: ['exes'], food: ['family'],
+  handcuffs: ['kink'], charge: ['kink'], blindfold: ['kink'], safeword: ['kink'], rope: ['kink'], dare: ['kink'],
 };
 
 /* Consent: before things get spicier with someone, they check in first. */
@@ -484,9 +495,9 @@ const CONSENT = {
   ask: [
     null,
     'Can I ask you something a little flirty? 😳 Totally okay to say no.',
-    'Can things get a bit spicier between us? No pressure at all.',
+    'You\'re fun to tease. Can I keep flirting with you like this? No pressure at all.',
     'I\'ve been wanting to turn up the heat a little… is that okay with you? 🔥',
-    'Okay, honest check-in: are you comfortable with things getting really heated? You can always say no.',
+    'Okay, honest check-in: can I get a bit… adventurous with you? 😏 You can always say no, and you can always change your mind.',
     'Before I say what I\'m thinking… you\'re sure you want to go there? 🔥 Either answer is perfect.',
   ],
   yes:     { tone: 'consent-yes', text: 'Yes, I\'d like that 💗' },
@@ -651,8 +662,11 @@ const RELATIONSHIPS = [
     reply: 'Partners. 💍 I really, really like the sound of that.' },
 ];
 
+/* Chat questions by spice tier. Which tier comes up depends on the spice
+   setting, the relationship, and how boldly you've been flirting back.
+   Everything stays non-graphic and fades to black. */
 const TALK = [
-  [ // Sweet
+  [ // 🌱 0 · Wholesome (everyone)
     { id: 'food', text: 'What\'s your ultimate comfort food?', choices: [
       { tone: 'sweet', text: 'My grandma\'s soup. Nothing beats it.' },
       { tone: 'witty', text: 'Cereal at midnight. I\'m a sophisticated adult.' },
@@ -660,7 +674,7 @@ const TALK = [
     { id: 'owl', text: 'Morning person or night owl?', choices: [
       { tone: 'sweet', text: 'Morning! Sunrise and coffee are my thing.' },
       { tone: 'witty', text: 'Night owl. Mornings are a scam.' },
-      { tone: 'bold',  text: 'Depends who I\'m staying up with. 😏' }] },
+      { tone: 'bold',  text: 'Depends who I\'m staying up with.' }] },
     { id: 'talent', text: 'What\'s something you\'re secretly really good at?', choices: [
       { tone: 'sweet', text: 'Remembering the little details about people.' },
       { tone: 'witty', text: 'Parallel parking. First try. Every time.' },
@@ -678,7 +692,7 @@ const TALK = [
       { tone: 'witty', text: 'My cousin\'s school play. Riveting. Two hours.' },
       { tone: 'bold',  text: 'Haven\'t been yet. Want to fix that together?' }] },
   ],
-  [ // Flirty
+  [ // 🌶️ 1 · Sweet: kissing, cuddling, butterflies (everyone)
     { id: 'notice', text: 'What was the first thing you noticed about me?', choices: [
       { tone: 'sweet', text: 'Your smile. It\'s genuinely lovely.' },
       { tone: 'witty', text: 'Your profile pics. Very curated. Very museum.' },
@@ -704,7 +718,7 @@ const TALK = [
       { tone: 'witty', text: 'Butterflies, moths, a whole ecosystem.' },
       { tone: 'bold',  text: 'Butterflies? Try fireworks.' }] },
   ],
-  [ // 🌶️🌶️ Flirty & suggestive (18+)
+  [ // 🌶️🌶️ 2 · Flirty: teasing and innuendo (16+)
     { id: 'kiss', text: 'Okay, honest question... have you thought about kissing me? 😳', choices: [
       { tone: 'sweet', text: 'Maybe once. Or twenty times.' },
       { tone: 'witty', text: 'Define "thought about." Define "kissing."' },
@@ -712,33 +726,37 @@ const TALK = [
     { id: 'attractive', text: 'What\'s the most attractive thing someone can do?', choices: [
       { tone: 'sweet', text: 'Look at me like I\'m the only one in the room.' },
       { tone: 'witty', text: 'Sing every word of a song, badly, with total confidence.' },
-      { tone: 'bold',  text: 'Take charge. Lean in close. Whisper something.' }] },
-    { id: 'rightnow', text: 'If I were with you right now, what would we be doing?', choices: [
-      { tone: 'sweet', text: 'Wrapped up in one blanket, way too close.' },
-      { tone: 'witty', text: 'Arguing over which movie to watch for an hour. Then making out.' },
-      { tone: 'bold',  text: 'Something that would make you blush to read here. 😏' }] },
+      { tone: 'bold',  text: 'Lean in close. Whisper something. Walk away.' }] },
     { id: 'goodnight', text: 'What were you thinking about when we said goodnight last time?', choices: [
       { tone: 'sweet', text: 'How much I didn\'t want you to leave.' },
       { tone: 'witty', text: 'Whether I should\'ve gone for the kiss. Still thinking about it.' },
       { tone: 'bold',  text: 'That next time I\'m not letting you leave so easily.' }] },
-    { id: 'morning', text: 'Describe your perfect lazy morning... with me in it.', choices: [
-      { tone: 'sweet', text: 'Sunlight, your head on my chest, nowhere to be.' },
-      { tone: 'witty', text: 'You make pancakes, I steal the blanket. Balance.' },
-      { tone: 'bold',  text: 'We don\'t get out of bed until noon. I\'ll let you guess why.' }] },
-    { id: 'turnon', text: 'Truth or dare? Actually, I pick truth for you. What\'s your biggest turn-on?', choices: [
-      { tone: 'sweet', text: 'Kindness. And forehead kisses. I\'m weak for those.' },
-      { tone: 'witty', text: 'Someone who laughs at my terrible jokes. So... you.' },
-      { tone: 'bold',  text: 'Confidence. Also you, right now, asking me that.' }] },
-  ],
-  [ // 🌶️🌶️🌶️ Steamy (18+)
     { id: 'bestkiss', text: 'Tell me about the best kiss you\'ve ever had. Then tell me how you\'d beat it with me.', choices: [
       { tone: 'sweet', text: 'Slow, in the rain. With you I\'d make it last a lot longer.' },
       { tone: 'witty', text: 'It was a 7 out of 10. You look like an easy 10.' },
       { tone: 'bold',  text: 'Why tell you? Come over and I\'ll show you.' }] },
     { id: 'whereKiss', text: 'Where\'s the most unexpected place you\'d want to kiss me?', choices: [
-      { tone: 'sweet', text: 'The top of your shoulder. Softly.' },
+      { tone: 'sweet', text: 'Under an umbrella in the middle of a storm.' },
       { tone: 'witty', text: 'The back row of a movie theater. Classic for a reason.' },
       { tone: 'bold',  text: 'Between the bookshelves. The shop cat can look away.' }] },
+    { id: 'blush', text: 'Bet I could make you blush in five words or less. Want to test it?', choices: [
+      { tone: 'sweet', text: 'You already do. Every time.' },
+      { tone: 'witty', text: 'Go on. I have a very serious face ready.' },
+      { tone: 'bold',  text: 'Bet I can do it in three.' }] },
+  ],
+  [ // 🌶️🌶️🌶️ 3 · Steamy: making out, wandering hands (18+)
+    { id: 'rightnow', text: 'If I were with you right now, what would we be doing?', choices: [
+      { tone: 'sweet', text: 'Wrapped up in one blanket, way too close.' },
+      { tone: 'witty', text: 'Arguing over which movie to watch for an hour. Then making out.' },
+      { tone: 'bold',  text: 'Something that would make you blush to read here. 😏' }] },
+    { id: 'morning', text: 'Describe your perfect lazy morning... with me in it.', choices: [
+      { tone: 'sweet', text: 'Sunlight, your head on my chest, nowhere to be.' },
+      { tone: 'witty', text: 'You make pancakes, I steal the blanket. Balance.' },
+      { tone: 'bold',  text: 'We don\'t get out of bed until noon. I\'ll let you guess why.' }] },
+    { id: 'turnon', text: 'Truth or dare? I pick truth for you. What\'s your biggest turn-on?', choices: [
+      { tone: 'sweet', text: 'Kindness. And forehead kisses. I\'m weak for those.' },
+      { tone: 'witty', text: 'Someone who laughs at my terrible jokes. So... you.' },
+      { tone: 'bold',  text: 'Confidence. Also you, right now, asking me that.' }] },
     { id: 'wearing', text: 'What are you wearing right now? 😏 Asking for... reasons.', choices: [
       { tone: 'sweet', text: 'Your hoodie. I\'m never giving it back.' },
       { tone: 'witty', text: 'Pajama pants with tiny dinosaurs. Irresistible, I know.' },
@@ -747,42 +765,50 @@ const TALK = [
       { tone: 'sweet', text: 'To fall asleep on the phone with you.' },
       { tone: 'witty', text: 'For you to admit I\'m the better kisser.' },
       { tone: 'bold',  text: 'To kiss you against a wall until we lose track of time.' }] },
-  ],
-  [ // 🌶️🌶️🌶️🌶️ Sizzling (18+)
-    { id: 'wholeNight', text: 'If we had the whole night and nowhere to be... how would it start?', choices: [
-      { tone: 'sweet', text: 'Candles, slow music, and a lot of kissing.' },
-      { tone: 'witty', text: 'Me trying to be smooth and knocking over a lamp.' },
-      { tone: 'bold',  text: 'With us not making it past the front door.' }] },
-    { id: 'touch', text: 'Tell me where you like to be touched. I\'m taking notes 📝', choices: [
-      { tone: 'sweet', text: 'My neck. Gently. That\'s my weak spot.' },
-      { tone: 'witty', text: 'The itchy spot on my back I can\'t reach. Romance!' },
-      { tone: 'bold',  text: 'Come find out. I\'ll tell you when you\'re getting warm.' }] },
     { id: 'lights', text: 'Lights on or lights off?', choices: [
       { tone: 'sweet', text: 'Off, but with candles. I\'m a romantic.' },
       { tone: 'witty', text: 'Whatever hides the laundry pile.' },
       { tone: 'bold',  text: 'On. I want to see you.' }] },
-    { id: 'fantasy', text: 'What\'s your biggest fantasy with me? Keep it PG-13 in here. ...Ish.', choices: [
-      { tone: 'sweet', text: 'A weekend away, room service, and never leaving the bed.' },
-      { tone: 'witty', text: 'You, me, a hot tub, and zero other people\'s kids.' },
-      { tone: 'bold',  text: 'You get the uncensored version in person.' }] },
+    { id: 'touch', text: 'Where do you like to be touched? Hands, neck, back... I\'m taking notes 📝', choices: [
+      { tone: 'sweet', text: 'My neck. Gently. That\'s my weak spot.' },
+      { tone: 'witty', text: 'The itchy spot on my back I can\'t reach. Romance!' },
+      { tone: 'bold',  text: 'Come find out. I\'ll tell you when you\'re getting warm.' }] },
   ],
-  [ // 🌶️🌶️🌶️🌶️🌶️ On fire (18+, still fades to black)
-    { id: 'showUp', text: 'I can\'t stop thinking about you tonight. What would you do if I showed up right now?', choices: [
-      { tone: 'sweet', text: 'Pull you inside and not let go.' },
-      { tone: 'witty', text: 'Pretend I wasn\'t waiting by the door. Then kiss you anyway.' },
-      { tone: 'bold',  text: 'Lock the door behind you. Phones off.' }] },
-    { id: 'threeWords', text: 'Describe our perfect night together in three words.', choices: [
-      { tone: 'sweet', text: 'Slow. Warm. Us.' },
-      { tone: 'witty', text: 'Snacks. Sweat. Snacks.' },
-      { tone: 'bold',  text: 'All. Night. Long.' }] },
-    { id: 'inBed', text: 'Be honest... have you been thinking about me in bed?', choices: [
-      { tone: 'sweet', text: 'Every night before I fall asleep.' },
-      { tone: 'witty', text: 'Only during the boring parts of my podcast.' },
-      { tone: 'bold',  text: 'Thinking? I\'ve been planning.' }] },
+  [ // 🌶️🌶️🌶️🌶️ 4 · Bold: kinky innuendo, playful and consensual (18+)
+    { id: 'handcuffs', text: 'So I saw fuzzy handcuffs at a party store today and thought of you. Thoughts? 😏', choices: [
+      { tone: 'sweet', text: 'Only if they\'re pink. And only if you hold the key.' },
+      { tone: 'witty', text: 'Fuzzy? So you\'re a romantic. Noted.' },
+      { tone: 'bold',  text: 'Buy them. We\'ll decide who wears them later.' }] },
+    { id: 'charge', text: 'Be honest: do you like to be in charge, or do you like someone else taking the lead?', choices: [
+      { tone: 'sweet', text: 'I like when we take turns. Feels fair. And fun.' },
+      { tone: 'witty', text: 'I lead everything else in my life. Someone else can drive for once.' },
+      { tone: 'bold',  text: 'I\'m in charge. Unless you can convince me otherwise.' }] },
+    { id: 'blindfold', text: 'Hypothetically. A silk blindfold. You, trusting me completely. Yes or no?', choices: [
+      { tone: 'sweet', text: 'Yes, if you tell me everything you\'re doing first.' },
+      { tone: 'witty', text: 'Yes, but I will absolutely walk into a wall.' },
+      { tone: 'bold',  text: 'Yes. And next time, it\'s your turn.' }] },
+    { id: 'safeword', text: 'Okay, important question before anything else: what\'s our safe word? 💛', choices: [
+      { tone: 'sweet', text: '"Pineapple." And I love that you asked first.' },
+      { tone: 'witty', text: '"Spreadsheet." Nothing kills the mood faster.' },
+      { tone: 'bold',  text: '"Red." Simple. Now tell me why you\'re asking. 😏' }] },
+    { id: 'rope', text: 'Saw a video about fancy rope knots and now I have... ideas. Too much?', choices: [
+      { tone: 'sweet', text: 'Not too much. Just go slow and check in with me.' },
+      { tone: 'witty', text: 'I can\'t even tie my shoes properly. You\'ll need to teach me.' },
+      { tone: 'bold',  text: 'Practice on me.' }] },
+    { id: 'dare', text: 'Dare: tell me one thing you\'ve always wanted to try but never said out loud.', choices: [
+      { tone: 'sweet', text: 'Being completely spoiled for a whole night. Slow and sweet.' },
+      { tone: 'witty', text: 'Role play. I\'d be a pirate. You\'d be... also a pirate.' },
+      { tone: 'bold',  text: 'You, me, and nobody telling us to stop.' }] },
+    { id: 'wholeNight', text: 'If we had the whole night and nowhere to be... how would it start?', choices: [
+      { tone: 'sweet', text: 'Candles, slow music, and a lot of kissing.' },
+      { tone: 'witty', text: 'Me trying to be smooth and knocking over a lamp.' },
+      { tone: 'bold',  text: 'With us not making it past the front door.' }] },
     { id: 'nextTime', text: 'Tell me one thing you want to do to me next time. Just one.', choices: [
       { tone: 'sweet', text: 'Kiss you everywhere you\'ll let me.' },
       { tone: 'witty', text: 'Steal all the covers. After.' },
       { tone: 'bold',  text: 'Something that makes you forget your own name. *fade to black* 😈' }] },
+  ],
+  [ // 🔥 5 · Heat Pack (coming soon)
   ],
 ];
 
@@ -841,8 +867,15 @@ const SPARKLE_REWARDS = { scramble: 8, dateGreat: 15, dateGood: 10, dateFriends:
 const ENDINGS = {
   great: {
     emoji: '💞', title: 'Sparks flew!',
-    scene: 'As the night winds down, {name} walks you home. There\'s a pause at the door, a shy smile, and then a soft kiss goodnight.',
-    sceneMild: 'As the night winds down, {name} walks you home. At the door you share a long, warm hug that neither of you wants to end.',
+    // one scene per heat level (0–4); 'kinkFree' replaces level 4 if the player skips kink
+    scenes: [
+      'As the night winds down, {name} walks you home. At the door you share a long, warm hug that neither of you wants to end.',
+      'As the night winds down, {name} walks you home. There\'s a pause at the door, a shy smile, and then a soft kiss goodnight.',
+      'At your door, {name} kisses you goodnight, then doesn\'t quite let go. "I\'d come in," {name} murmurs against your lips, "but I want you thinking about me all week." And you do.',
+      'You barely make it to your door before {name} is kissing you, slow and then not slow at all. Hands in your hair, your back against the wall, keys forgotten. The door closes behind you both. The rest of the night is yours.',
+      'At the door, {name} leans in and whispers, "Remember our safe word?" You do. You both grin. Inside, a pair of fuzzy handcuffs sits on the nightstand, and the lights go out. The rest is just for the two of you. 😈',
+    ],
+    kinkFree: 'At the door, {name} leans in and whispers, "Tonight, you\'re in charge." You pull {cthem} inside by the collar, the door clicks shut, and the lights go out. The rest is just for the two of you. 🔥',
     text: 'Get home safe? Oh wait, you are home. I already miss you, which is ridiculous. 💕',
     gossip: 'Later, {name}\'s best friend asks how the date went. "{Pname}? {Theyre} wonderful. I think I\'m in trouble."',
     status: 'dating', badge: 'Sparks 💞 (make it official on their profile)',
