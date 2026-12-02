@@ -1223,11 +1223,51 @@
   }
 
   /* ----- matches trickle in as notifications ----- */
+  /* at most MAX_OPEN undecided matches at once; the rest wait until you keep or pass on someone.
+     A date or a relationship counts as keeping them. */
+  const MAX_OPEN = 10;
+  const kept = m => !!(m.kept || m.fav || m.dates > 0 || (m.rel && m.rel !== 'strangers'));
+  function toggleFav(id) {
+    const m = state.matches[id];
+    if (!m || m.ended) return;
+    m.fav = !m.fav;
+    if (m.fav) m.kept = true; // a favorite is always a keeper
+    save(); NATIVE.haptic('light');
+    toast(CHAR[id], m.fav ? `⭐ ${CHAR[id].name} is a favorite` : `${CHAR[id].name} removed from favorites`, m.fav ? 'Favorites sit at the top of your home screen.' : `${CHAR[id].name} is still in your matches.`, () => {});
+    render(); startDrip();
+  }
+  /* ✨ Meet 5 more people: a sparkle spend that brings new matches in right away, past the waiting line and the cap */
+  const MORE_MATCHES = { count: 5, cost: 50 };
+  function moreCandidates() {
+    const p = state.profile, seen = [...state.order, ...state.queue, ...(p.passed || [])];
+    const elsewhere = new Set(state.slots.flatMap((s, i) => i === state.active ? [] : [...Object.keys(s.matches), ...s.queue]));
+    return [...state.queue, ...findMatches(p, seen).filter(id => !elsewhere.has(id))].slice(0, MORE_MATCHES.count);
+  }
+  function meetMore() {
+    const ids = moreCandidates();
+    if (!ids.length || state.sparkles < MORE_MATCHES.cost) return;
+    state.sparkles -= MORE_MATCHES.cost;
+    state.queue = state.queue.filter(id => !ids.includes(id));
+    NATIVE.haptic('medium');
+    ids.forEach((id, i) => setTimeout(() => addMatch(id), 400 + i * 900));
+    save(); render();
+  }
+  const undecided = () => state.order.filter(id => { const m = state.matches[id]; return m && !m.ended && !kept(m); });
+  const matchesFull = () => undecided().length >= MAX_OPEN;
+  function keepMatch(id) {
+    const m = state.matches[id];
+    if (!m || kept(m)) return;
+    m.kept = true; save();
+    NATIVE.haptic('light');
+    toast(CHAR[id], `💖 Keeping ${CHAR[id].name}`, state.queue.length && undecided().length < MAX_OPEN ? 'That opens a spot. Someone new may come along.' : `${CHAR[id].name} stays in your matches.`, () => {});
+    render();
+    startDrip();
+  }
   function stopDrip() { clearTimeout(dripTimer); dripTimer = null; }
   function startDrip() {
-    if (dripTimer || !state.queue.length) return;
+    if (dripTimer || !state.queue.length || matchesFull()) return;
     const tick = () => {
-      if (!state.queue.length) { dripTimer = null; if (view.screen === 'home') render(); return; }
+      if (!state.queue.length || matchesFull()) { dripTimer = null; if (view.screen === 'home') render(); return; }
       addMatch(state.queue.shift());
       dripTimer = setTimeout(tick, 6000 + Math.random() * 4000);
     };
@@ -1264,12 +1304,15 @@
   /* ----- home ----- */
   function renderHome() {
     const p = state.profile;
+    if (!dripTimer && state.queue.length && !matchesFull()) setTimeout(startDrip, 0); // a date or keep may have opened a spot
     const ids = state.order.filter(id => isActive(state.matches[id]));
     const past = state.order.filter(id => !isActive(state.matches[id]));
     const fresh = ids.filter(id => state.matches[id].status === 'new');
     const waiting = state.queue.length;
     const statusLabel = { new: 'New match', chatting: 'Chatting', dated: 'Went on a date', dating: 'Sparks 💞', friends: 'Friendly vibes' };
     const st = streakInfo();
+    const favs = ids.filter(id => state.matches[id].fav);
+    const more = moreCandidates().length;
     const row = id => {
       const c = CHAR[id], m = state.matches[id];
       const last = m.log[m.log.length - 1];
@@ -1281,7 +1324,7 @@
       const story = storyNext(id);
       return `<button class="row ${m.ended ? 'ended' : ''}" data-act="openChat" data-arg="${id}" aria-label="${c.name}${m.unread ? `, ${m.unread} unread` : ''}">
         ${avatar(c, 52)}
-        <div class="row-main"><div class="row-top"><b>${c.name}</b>${resting(m) ? `<span class="pill p-rest">💤 ${restClock(m)}</span>` : ''}${pill}${story && story.open && !m.ended ? '<span class="pill p-story" title="New story chapter">📖</span>' : ''}</div>
+        <div class="row-main"><div class="row-top"><b>${m.fav ? '<span aria-label="Favorite">⭐</span> ' : ''}${c.name}</b>${resting(m) ? `<span class="pill p-rest">💤 ${restClock(m)}</span>` : ''}${pill}${story && story.open && !m.ended ? '<span class="pill p-story" title="New story chapter">📖</span>' : ''}</div>
         <div class="preview ${m.unread ? 'bold' : ''}">${esc(preview)}</div></div>
         ${m.unread ? `<span class="badge">${m.unread}</span>` : ''}
       </button>`;
@@ -1296,7 +1339,10 @@
         ${st.claimed
           ? `<div class="streak done">🔥 <span><b>${st.count}-day streak</b> Come back tomorrow for ✨${streakReward(st.next)}</span></div>`
           : `<button class="streak" data-act="claimStreak">🔥 <span><b>Day ${st.next} streak${st.next > 1 ? '!' : ''}</b> Tap to claim your daily ✨${streakReward(st.next)}</span><span class="cost">Claim</span></button>`}
-        ${fresh.length ? `<h3>New matches</h3><div class="new-row">${fresh.map(id => {
+        ${favs.length ? `<h3>⭐ Favorites</h3><div class="new-row favs">${favs.map(id => {
+          const c = CHAR[id], m = state.matches[id];
+          return `<button class="new-match starred" data-act="openChat" data-arg="${id}" aria-label="${c.name}${m.unread ? `, ${m.unread} unread` : ''}">${avatar(c, 64)}<span>${c.name}${m.unread ? ' 💬' : ''}</span></button>`;
+        }).join('')}</div>` : fresh.length ? `<h3>New matches</h3><p class="hint home-hint">Tap ☆ in a chat to pin your favorites up here.</p><div class="new-row">${fresh.map(id => {
           const c = CHAR[id];
           return `<button class="new-match" data-act="openChat" data-arg="${id}">${avatar(c, 64)}<span>${c.name}</span></button>`;
         }).join('')}</div>` : ''}
@@ -1306,7 +1352,9 @@
           <button class="nudge" data-act="editDetails">✨ <span><b>Want more matches?</b> Every profile detail you add brings 1 more person your way.</span> ›</button>` : ''}
         ${packsOwned() < packList().length ? `
           <button class="packs-link" data-act="packs">🛍️ <span><b>See more dating packs</b>Monsters, dark romance, a fantasy court and more</span> ›</button>` : ''}
-        ${waiting ? `<div class="waiting"><span class="dots"><i></i><i></i><i></i></span> ${waiting} more ${waiting === 1 ? 'person is' : 'people are'} checking out your profile…</div>` : ''}
+        ${waiting && matchesFull() ? `<div class="waiting full">💖 ${waiting} more ${waiting === 1 ? 'person wants' : 'people want'} to match. You have ${MAX_OPEN} undecided matches, so <b>Keep</b> or <b>Pass</b> on someone (top of their chat) to make room.</div>`
+          : waiting ? `<div class="waiting"><span class="dots"><i></i><i></i><i></i></span> ${waiting} more ${waiting === 1 ? 'person is' : 'people are'} checking out your profile…</div>` : ''}
+        ${more ? `<button class="meet-more" data-act="meetMore" ${state.sparkles < MORE_MATCHES.cost ? 'disabled' : ''}>🔮 <span><b>Meet ${more} more ${more === 1 ? 'person' : 'people'} now</b>${state.sparkles < MORE_MATCHES.cost ? `Earn ${MORE_MATCHES.cost - state.sparkles} more sparkles to skip the wait` : 'Skip the wait and the 10-match limit'}</span><span class="cost">✨ ${MORE_MATCHES.cost}</span></button>` : ''}
         ${!ids.length && !waiting ? `<div class="empty">No matches yet. Try widening who you're interested in from your profile.</div>` : ''}
         ${past.length ? `<details class="past"><summary>Past connections (${past.length})</summary><div class="list">${past.map(row).join('')}</div></details>` : ''}
       </div>`;
@@ -1384,7 +1432,7 @@
           (plain ? `<div class="fav-type">
             <input id="favInput" type="text" maxlength="${fq ? 40 : 120}" autocomplete="off" enterkeyhint="send" placeholder="${fq ? `${FAVES[fq].emoji} Or ${FAVES[fq].placeholder.charAt(0).toLowerCase() + FAVES[fq].placeholder.slice(1)}` : '✏️ Or type your own reply…'}" aria-label="Type your own answer">
             <button class="btn primary" data-act="sendTyped" aria-label="Send">➤</button></div>` : '') +
-          (m.step === 0 && !m.dates && !m.storyRun ? `<button class="btn ghost game-link" data-act="passScreen" data-arg="${c.id}">🙅 Not interested in ${c.name}</button>` : '');
+          '';
       } else {
         const again = m.dates > 0, s = storyNext(c.id);
         bottom = `${hintTools(c, m)}${bonusButton(c, m)}${s && s.open ? `<button class="btn story-btn" data-act="playStory">📖 Chapter ${s.num}: ${s.ch.emoji} ${esc(s.ch.title)} <small>⚡${TIME_GATE.costs.story}</small></button>` : ''}
@@ -1401,9 +1449,13 @@
         <button class="back" data-act="home" aria-label="Back">‹</button>
         ${avatar(c, 40)}
         <div class="who"><b>${c.name} ${resting(m) ? '<small class="zz">💤 away</small>' : `<small class="energy" title="Energy left this visit">⚡${Math.max(0, energyOf(m))}</small>`}</b><span>${hearts(m.affection)} <button class="heat h${Math.min(h, 2)}" data-act="charProfile" data-arg="${c.id}">${relOf(m).emoji} ${relOf(m).label}${h > 0 ? ` · <span aria-label="Heat ${curHeat(m)} of ${h}">${'🌶️'.repeat(curHeat(m))}<span class="dim-pep">${'🌶️'.repeat(h - curHeat(m))}</span></span>` : ''}</button></span></div>
+        ${m.ended ? '' : `<button class="fav-btn ${m.fav ? 'on' : ''}" data-act="toggleFav" data-arg="${c.id}" aria-pressed="${!!m.fav}" aria-label="${m.fav ? 'Remove from favorites' : 'Add to favorites'}" title="${m.fav ? 'Favorite' : 'Add to favorites'}">${m.fav ? '⭐' : '☆'}</button>`}
         <button class="gift-btn" data-act="gifts" ${busy ? 'disabled' : ''} aria-label="Send a gift">🎁</button>
         <button class="info" data-act="charProfile" data-arg="${c.id}" aria-label="View profile">ⓘ</button>
       </header>
+      ${!m.ended && !kept(m) ? `<div class="decide-bar"><span>Keep ${esc(c.name)}?</span>
+        <button class="btn primary slim" data-act="keepMatch" data-arg="${c.id}">💖 Keep</button>
+        ${m.storyRun ? '' : `<button class="btn ghost slim" data-act="passScreen" data-arg="${c.id}">🙅 Pass</button>`}</div>` : ''}
       <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Messages with ${c.name}"><div class="sys">You matched with ${c.name} 💘</div>${msgs}${typing}</div>
       <div class="composer">${bottom}</div>`;
   }
@@ -2067,7 +2119,8 @@
           <p class="hint">Affection: ${m.affection} 💗 · Dates: ${m.dates}. Chat, send gifts and go on dates to unlock more.${RELATIONSHIPS.some(r => r.poly && !relAvailable(r, m)) ? ' 💞 Polycule unlocks once you\'re dating someone else too.' : ''}</p>
         </div>
         ${m.dates ? `<button class="btn ghost danger-link" data-act="breakupScreen">💔 End things with ${c.name}</button>`
-          : `<button class="btn ghost danger-link" data-act="passScreen">🙅 I'm not interested in ${c.name}</button>`}`}
+          : `${kept(m) ? '' : `<button class="btn primary" data-act="keepMatch" data-arg="${c.id}" style="margin:14px 0 0">💖 Keep ${c.name}</button>`}
+            <button class="btn ghost danger-link" data-act="passScreen">🙅 I'm not interested in ${c.name}</button>`}`}
       </div>`;
   }
 
@@ -2135,8 +2188,8 @@
     state.queue.push(...extra);
     save();
     go({ screen: 'home' });
-    toast(null, `You passed on ${c.name}`, extra.length ? 'Someone new might be along soon. 💫' : 'No worries. Your matches list is updated.', () => {});
-    if (extra.length) startDrip();
+    toast(null, `You passed on ${c.name}`, state.queue.length ? 'Someone new might be along soon. 💫' : 'No worries. Your matches list is updated.', () => {});
+    startDrip();
   }
 
   function renderBreakup() {
@@ -2512,6 +2565,9 @@
     },
     packs() { packConfirm = null; go({ screen: 'packs', from: view.screen === 'me' ? 'me' : 'home' }); },
     sparklePack(k) { sparklePack(k); },
+    keepMatch(id) { keepMatch(id); },
+    toggleFav(id) { toggleFav(id); },
+    meetMore() { meetMore(); },
     packOpen(k) { view.open = view.open === k ? null : k; render(); },
     unlockDates() { if (DATES) buyPack('datePack'); },
     playStory() { playStory(); },

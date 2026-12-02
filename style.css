@@ -145,6 +145,20 @@ h1, h2, h3, h4 { margin: 0; }
 .progress { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--purple)); transition: width .3s; }
 .ob-body { flex: 1; }
+/* keep-or-pass bar at the top of an undecided chat */
+.decide-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--card); border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 800; }
+.decide-bar > span { flex: 1; min-width: 0; }
+.decide-bar .btn.slim { padding: 6px 12px; font-size: 13px; width: auto; }
+.waiting.full { display: block; line-height: 1.4; }
+.fav-btn { font-size: 22px; padding: 4px 4px; color: var(--muted); }
+.fav-btn.on { color: inherit; }
+.new-match.starred .av { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px #f5b400; animation: none; }
+.home-hint { margin: -4px 20px 6px; font-size: 12px; }
+.meet-more { display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); margin: 8px 16px; padding: 12px 14px; border: 2px dashed var(--line); border-radius: 16px;
+  background: var(--card); color: var(--ink); text-align: left; font: inherit; font-size: 22px; cursor: pointer; }
+.meet-more > span:not(.cost) { flex: 1; font-size: 12px; color: var(--muted); }
+.meet-more b { display: block; font-size: 14px; color: var(--ink); }
+.meet-more:disabled { opacity: .7; cursor: default; }
 .onboard > .btn.big { margin-top: 24px; } /* breathing room under the last options (e.g. Dream first date) */
 .ob-body h2 { font-size: 28px; font-weight: 900; }
 .field { width: 100%; font: inherit; font-size: 20px; padding: 14px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); outline: none; }
@@ -177,7 +191,8 @@ h1, h2, h3, h4 { margin: 0; }
 .me-btn { border-radius: 50%; flex: none; }
 .home-body { padding: 6px 0 24px; }
 .home-body h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 14px 20px 10px; }
-.new-row { display: flex; gap: 16px; overflow-x: auto; padding: 4px 20px 8px; }
+.new-row { display: flex; gap: 16px; overflow-x: auto; padding: 4px 20px 8px; flex-shrink: 0; }
+.home-body > * { flex-shrink: 0; } /* a long match list must never squash the rows above it */
 .new-match { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; }
 .new-match .av { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--pink); animation: pop .5s cubic-bezier(.2, 1.4, .4, 1); }
 @keyframes pop { from { transform: scale(.3); opacity: 0; } }
