@@ -119,6 +119,7 @@
 
   if (isNative) {
     document.documentElement.classList.add('native', 'native-' + platform);
+    if (window.SWOON_TEST_STORE) document.documentElement.classList.add('test-store'); // shows a TEST STORE badge
     if (P.StatusBar) {
       P.StatusBar.setOverlaysWebView({ overlay: true }).catch(() => {});
       // light icons on dark theme, dark icons on light theme

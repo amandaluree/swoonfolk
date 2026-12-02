@@ -1,5 +1,7 @@
 # local tooling, not part of the app
 .claude/
+# RevenueCat Test Store key: local test builds only (npm run sync:test), never committed or shipped
+.rc-test-key
 *.zip
 node_modules/
 # built copy of the web game for the native apps (npm run build)

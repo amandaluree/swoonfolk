@@ -411,6 +411,9 @@ textarea.field { resize: none; font-family: inherit; line-height: 1.4; }
 .new-match.sel .av { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--pink); }
 .new-match:not(.sel) .av { animation: none; box-shadow: 0 0 0 3px var(--card); }
 .earn-list.flush { padding: 0; }
+/* local test builds with the RevenueCat Test Store key (npm run sync:test) */
+.test-store body::after { content: 'TEST STORE'; position: fixed; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 9999; pointer-events: none;
+  background: #b45309; color: #fff; font: 800 11px/1 sans-serif; letter-spacing: .08em; padding: 5px 10px; border-radius: 999px; }
 /* sparkle shop */
 .shop-title { margin: 8px 16px 0; font-size: 18px; }
 .shop-card { --a: #ffe29f; --b: #ffa99f; }
