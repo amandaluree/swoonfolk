@@ -49,7 +49,7 @@ Each person has ⚡6 energy per visit: chat answers cost 1, games and story chap
 
 ## Accessibility
 
-Text size (small to extra large), a reduce-animations switch (and the device's reduced-motion setting is respected), screen-reader labels on game boards and controls, and a live message log. Light, dark, or auto appearance. All in your profile.
+All text meets WCAG 2.1 AA contrast (4.5:1, or 3:1 for large text) in light and dark mode. Use the `--accent-a/b` colors behind white text and `--pink-ink` for pink text. Text size (small to extra large), a reduce-animations switch (and the device's reduced-motion setting is respected), screen-reader labels on game boards and controls, and a live message log. Light, dark, or auto appearance. All in your profile.
 
 Up to 3 profiles, each its own persona with its own matches. Progress is saved in the browser (localStorage).
 

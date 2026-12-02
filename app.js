@@ -1654,7 +1654,7 @@
     return `
       <div class="cprof" style="--a:${c.colors[0]};--b:${c.colors[1]}">
         <button class="back light" data-act="openChat" data-arg="${c.id}" aria-label="Back">‹</button>
-        <div class="cprof-hero">${avatar(c, 110)}<h2>${c.name}, ${c.age}</h2><p>${c.pronouns}${c.creature ? ` · ${c.emoji} ${esc(c.creature)}` : ''} · ${esc(c.job)}</p></div>
+        <div class="cprof-hero">${avatar(c, 110)}<div class="hero-tag"><h2>${c.name}, ${c.age}</h2><p>${c.pronouns}${c.creature ? ` · ${c.emoji} ${esc(c.creature)}` : ''} · ${esc(c.job)}</p></div></div>
         <div class="card">
           <p class="bio">“${esc(c.bio)}”</p>
           <h4>Into</h4>
