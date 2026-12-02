@@ -115,6 +115,9 @@ To test purchases without paying:
 > 🎡 Date Pack: 8 new dates, from mini golf to an observatory to an escape room.
 > 🐺 Monster Pack: date werewolves, vampires, merfolk, sirens, centaurs and more. Pick each one as a guy, a girl or nonbinary.
 > 🌹 Dark Romance Pack: a mafia boss, an MC member, an outlaw, a shadow prince and more. Loyal, protective, and trouble in the best way.
+> 🕹️ Games Pack: Rock Paper Scissors, a "How well do you know me?" quiz and Sea Battle with your matches, plus two sparkle puzzles.
+>
+> ✨ Bonus chapters and special dates (a masquerade, a sunrise balloon ride, a snowed-in cabin…) unlock with sparkles you earn by playing.
 >
 > Everyone in Swoonfolk is fictional. No real people, no accounts, no ads, no tracking. Your save stays on your phone.
 
@@ -158,7 +161,12 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 >
 > To play, tap through the short profile setup. Matches appear within a few seconds. Content intensity is set by the player under Me → Spice level, and steamier levels require confirming you're 18+. Intimate scenes fade to black.
 >
-> In-app purchases: the Date Pack and Monster Pack are on the Me tab under "Add-on packs". "Restore purchases" is under the pack list. Local notifications are optional. They tell the player when a character is back from a break.
+> In-app purchases:
+> - Date Pack, Monster Pack and Dark Romance Pack (non-consumable): Me tab → "Add-on packs". "Restore purchases" is under the pack list. The Dark Romance Pack also asks for the player's age (16+).
+> - Games Pack (non-consumable): open any chat → "🎲 Challenge … to a game"; the pack card is at the bottom of that screen.
+> - Sparkles (consumable, in-game currency only): tap the ✨ counter at the top → "Sparkle shop" at the bottom of the Earn screen. The Starter Bundle is offered once. Sparkles buy gifts, hints, bonus chapters and special dates; everything can also be earned for free by playing.
+>
+> Local notifications are optional. They tell the player when a character is back from a break.
 
 ## Known caveats
 
