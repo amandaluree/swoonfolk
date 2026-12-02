@@ -36,7 +36,7 @@ The app ID is **`com.swoonfolk.app`**, set in `capacitor.config.json`, the iOS p
    - Copy its **Apple ID** (a number, under App Information) into `APP_STORE_APPLE_ID` in `codemagic.yaml`.
 3. **Users and Access → Integrations → App Store Connect API → +**: create a key with the **App Manager** role and download the `.p8` file.
    - In Codemagic, go to Team settings → Integrations → Developer Portal.
-   - Add the key and name it **`Swoonfolk ASC key`**, the name `codemagic.yaml` expects.
+   - Add the key and name it **`Codemagic`**, the name `codemagic.yaml` expects.
 4. Codemagic → Code signing identities → iOS: **generate** a distribution certificate and an App Store profile for `com.swoonfolk.app`. Codemagic can do both with the API key.
 5. **In-app purchases** (your app → Monetization → In-App Purchases), four **Non-Consumable** products:
    - `swoonfolk.datepack`: "Date Pack", for example $2.99
