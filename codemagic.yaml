@@ -15,7 +15,7 @@ workflows:
         distribution_type: app_store
         bundle_identifier: com.swoonfolk.app
       vars:
-        APP_STORE_APPLE_ID: 0000000000        # replace with the app's Apple ID (App Store Connect → App Information)
+        APP_STORE_APPLE_ID: 6842181069        # the app's Apple ID (App Store Connect → App Information)
     scripts:
       - name: Install
         script: npm ci
