@@ -1,8 +1,11 @@
-/* Meet Cute — a little romance simulator. No build step, no dependencies. */
+/* Swoonfolk — a little romance simulator. No build step, no dependencies. */
 (() => {
   'use strict';
 
-  const SAVE_KEY = 'meetcute.v2';
+  const SAVE_KEY = 'swoonfolk.v1';
+  const OLD_KEYS = ['meetcute.v2', 'meetcute.v1']; // saves from before the rename
+  const STORY = typeof STORIES !== 'undefined' ? STORIES : {};
+  const PACK = typeof HEAT_PACK !== 'undefined' ? HEAT_PACK : null;
   const $screen = document.getElementById('screen');
   const $toast = document.getElementById('toast');
   const CHAR = Object.fromEntries(CHARACTERS.map(c => [c.id, {
@@ -15,7 +18,8 @@
   const ONBOARD = ['welcome', 'name', 'gender', 'pronouns', 'avatar', 'interests', 'hobbies', 'vibe', 'details', 'spice'];
   const GIFT = Object.fromEntries(GIFTS.map(g => [g.id, g]));
   const TALK_BY_ID = {};
-  TALK.forEach((tier, i) => tier.forEach(q => { q.tier = i; TALK_BY_ID[q.id] = q; }));
+  TALK.forEach((tier, i) => tier.forEach(q => { q.tier = i; q.topics = TALK_TOPICS[q.id] || []; TALK_BY_ID[q.id] = q; }));
+  if (PACK) PACK.talk.forEach(q => { q.tier = 5; q.pack = true; q.topics = q.topics || []; TALK_BY_ID[q.id] = q; });
 
   /* ---------- state ----------
      The save holds device-wide settings (sparkles, spice, age check, theme)
@@ -29,7 +33,10 @@
   let dripTimer = null;
 
   function freshSlot() { return { profile: null, matches: {}, order: [], queue: [] }; }
-  function freshState() { return { slots: [freshSlot()], active: 0, sparkles: SPARKLE_REWARDS.start, spice: 1, ageOk: false, theme: 'auto' }; }
+  function freshState() {
+    return { slots: [freshSlot()], active: 0, sparkles: SPARKLE_REWARDS.start, spice: 1, ageOk: false, theme: 'auto',
+      heatPack: false, textSize: 'm', reduceMotion: false, streak: { last: null, count: 0 }, lastActive: Date.now() };
+  }
   function hydrate(s) {
     if (!s.slots) { // migrate the old single-profile save
       const old = s;
@@ -38,6 +45,9 @@
       ['sparkles', 'spice', 'ageOk', 'theme'].forEach(k => { if (old[k] != null) s[k] = old[k]; });
     }
     if (!s.slots[s.active]) s.active = 0;
+    if (!s.streak) s.streak = { last: null, count: 0 };
+    if (!s.textSize) s.textSize = 'm';
+    s.slots.forEach(sl => { if (sl.profile && !sl.profile.skipTopics) sl.profile.skipTopics = []; });
     for (const k of ['profile', 'matches', 'order', 'queue']) {
       Object.defineProperty(s, k, {
         get() { return this.slots[this.active][k]; },
@@ -52,7 +62,8 @@
   }
   function load() {
     try {
-      const s = localStorage.getItem(SAVE_KEY) || localStorage.getItem('meetcute.v1');
+      let s = localStorage.getItem(SAVE_KEY);
+      for (const k of OLD_KEYS) if (!s) s = localStorage.getItem(k);
       return s ? JSON.parse(s) : null;
     } catch (e) { return null; }
   }
@@ -76,7 +87,7 @@
   function ctxFor(c) {
     const p = state.profile;
     return {
-      name: c.name, pname: p.name, hobby: hobbyFor(c),
+      name: c.name, pname: p.name, hobby: hobbyFor(c), venue: VENUES[c.venue].name.toLowerCase(),
       they: p.pr.they, them: p.pr.them, their: p.pr.their, theyre: p.pr.theyre,
       cthey: c.pr.they, cthem: c.pr.them, ctheir: c.pr.their, ctheyre: c.pr.theyre,
     };
@@ -94,7 +105,7 @@
   }
   function hearts(aff) {
     const n = Math.max(0, Math.min(5, Math.round(aff / 5)));
-    return '<span class="hearts" title="Affection">' + '♥'.repeat(n) + '<span class="dim">' + '♥'.repeat(5 - n) + '</span></span>';
+    return `<span class="hearts" title="Affection" role="img" aria-label="Affection ${n} of 5 hearts">` + '♥'.repeat(n) + '<span class="dim">' + '♥'.repeat(5 - n) + '</span></span>';
   }
   /* ----- player avatar ----- */
   const OPT = Object.fromEntries(AVATAR_OPTIONS.map(o => [o.key, o]));
@@ -159,8 +170,14 @@
   const REL = Object.fromEntries(RELATIONSHIPS.map(r => [r.id, r]));
   const relOf = m => REL[m.rel] || REL.strangers;
   /* spice: the player's 0–5 pepper setting; above 1 only counts once they've confirmed 18+ */
-  function spice() { return state.ageOk ? state.spice : Math.min(state.spice, 1); }
-  function relAvailable(r) { return !r.adult || spice() >= 2; }
+  /* 5 peppers needs the 18+ Heat Pack */
+  function spice() { return !state.ageOk ? Math.min(state.spice, 1) : state.heatPack && PACK ? state.spice : Math.min(state.spice, 4); }
+  function relAvailable(r, m) {
+    if (r.adult && spice() < 2) return false;
+    // a polycule needs at least one other person you're already together with
+    if (r.poly) return Object.values(state.matches).some(x => x !== m && isActive(x) && POLY_OK.includes(x.rel));
+    return true;
+  }
   function relUnlocked(m, r) { return m.affection >= r.min && m.dates >= r.dates; }
   function heat(m) { return Math.min(relOf(m).heat, spice()); }
   const peppers = n => n > 0 ? '🌶️'.repeat(n) : '🌱';
@@ -171,33 +188,43 @@
         <b>🔞 More than 1 pepper is for adults</b>
         <p>Spice level ${view.ageAsk} includes suggestive, adult flirting. Please confirm you're 18 or older.</p>
         <div class="btn-row"><button class="btn soft" data-act="ageNo">I'm under 18</button><button class="btn primary" data-act="ageYes">I'm 18 or older</button></div>
+      </div>` : view.packAsk ? `
+      <div class="age-card pack-card">
+        <b>🔥 Heat Pack · 18+</b>
+        <p>5 peppers comes with the Heat Pack: explicit scenes for adults that don't fade to black. It only shows up with people you're "Ducking" 🦆 or Partnered to, and they always check in first.</p>
+        <p class="hint">On the app stores this will be a paid add-on. On the web it's free for now.</p>
+        <div class="btn-row"><button class="btn soft" data-act="packNo">Not now</button><button class="btn primary" data-act="packYes">Unlock Heat Pack</button></div>
       </div>` : '';
+    const levels = PACK ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4];
     return `
-      <div class="peppers">${[0, 1, 2, 3, 4, 5].map(i => `
-        <button class="pep ${i === s ? 'cur' : ''} ${i > 0 && i <= s ? 'on' : ''}" data-act="setSpice" data-arg="${i}" aria-label="Spice level ${i}">
-          ${i === 0 ? '🌱' : '🌶️'}${SPICE_LEVELS[i].adult && !state.ageOk ? '<i>18+</i>' : ''}</button>`).join('')}</div>
+      <div class="peppers">${levels.map(i => `
+        <button class="pep ${i === s ? 'cur' : ''} ${i > 0 && i <= s ? 'on' : ''}" data-act="setSpice" data-arg="${i}" aria-label="Spice level ${i}: ${SPICE_LEVELS[i].label}" aria-pressed="${i === s}">
+          ${i === 0 ? '🌱' : '🌶️'}${SPICE_LEVELS[i].pack && !state.heatPack ? '<i>🔥</i>' : SPICE_LEVELS[i].adult && !state.ageOk ? '<i>18+</i>' : ''}</button>`).join('')}</div>
       <p class="pep-label"><b>${s} ${s === 1 ? 'pepper' : 'peppers'} · ${SPICE_LEVELS[s].label}</b><br>${SPICE_LEVELS[s].desc}</p>
       ${ask}`;
   }
   function setSpice(n) {
-    if (n >= 2 && !state.ageOk) { view.ageAsk = n; render(); return; }
+    if (n >= 2 && !state.ageOk) { view.ageAsk = n; view.packAsk = false; render(); return; }
+    if (n === 5 && !state.heatPack) { if (!PACK) return; view.packAsk = true; view.ageAsk = null; render(); return; }
     state.spice = n;
-    view.ageAsk = null;
+    view.ageAsk = null; view.packAsk = false;
     // adult-only relationships fall back to Dating if spice drops below 2
     if (spice() < 2) Object.values(state.matches).forEach(m => { if (REL[m.rel] && REL[m.rel].adult) m.rel = 'dating'; });
     save(); render();
   }
-  function unlockedCount(m) { return RELATIONSHIPS.filter(r => relAvailable(r) && relUnlocked(m, r)).length; }
+  function unlockedCount(m) { return RELATIONSHIPS.filter(r => relAvailable(r, m) && relUnlocked(m, r)).map(r => r.id); }
   function addAffection(id, n) {
-    const m = state.matches[id], c = CHAR[id];
+    const m = state.matches[id];
     const before = unlockedCount(m);
     m.affection += n;
     notifyUnlocks(id, before);
+    checkStory(id);
   }
   function notifyUnlocks(id, before) {
     const m = state.matches[id], c = CHAR[id];
-    if (unlockedCount(m) <= before) return;
-    const newest = RELATIONSHIPS.filter(r => relAvailable(r) && relUnlocked(m, r)).pop();
+    const fresh = unlockedCount(m).filter(r => !before.includes(r));
+    if (!fresh.length) return;
+    const newest = REL[fresh[fresh.length - 1]];
     const text = `🔓 You can now be "${newest.label}" with ${c.name}`;
     m.log.push({ from: 'sys', text });
     toast(c, text, 'Visit their profile to change what you two are.', () => go({ screen: 'char', id }));
@@ -250,6 +277,282 @@
     }
   }, 1000);
 
+  /* ----- memory scrapbook ----- */
+  function remember(id, emoji, title, text) {
+    const m = state.matches[id];
+    if (!m) return;
+    (m.memories = m.memories || []).push({ emoji, title, text, at: now() });
+  }
+  const fmtDate = t => new Date(t).toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+  /* ----- boundaries & consent ----- */
+  const skips = () => (state.profile && state.profile.skipTopics) || [];
+  const okTopics = topics => !(topics || []).some(t => skips().includes(t));
+  const consented = m => m.consented || 0;
+  function talkTier(m) { return Math.min(heat(m), consented(m)); }
+  function needsConsent(m) { return heat(m) > consented(m) && !m.declined; }
+  function tierPool(t) {
+    const base = t === 5 && state.heatPack && PACK && PACK.talk.length ? PACK.talk : TALK[t];
+    return base.filter(q => okTopics(q.topics));
+  }
+
+  /* ----- storylines ----- */
+  const isActive = m => m && !m.ended;
+  function storyNext(id) {
+    const m = state.matches[id], chs = STORY[id] || [];
+    if (!m || m.ended || m.storyDone) return null;
+    const done = m.chapters || [];
+    const left = chs.map((ch, i) => i).filter(i => !done.includes(i) && okTopics(chs[i].topics));
+    if (!left.length) return null;
+    const idx = left[0];
+    const g = STORY_GATES[Math.min(done.length, STORY_GATES.length - 1)];
+    return { idx, ch: chs[idx], num: done.length + 1, gate: g, last: left.length === 1,
+      open: m.affection >= g.affection && m.dates >= g.dates };
+  }
+  function checkStory(id) {
+    const s = storyNext(id), m = state.matches[id];
+    if (!s || !s.open) return;
+    m.storyNoted = m.storyNoted || [];
+    if (m.storyNoted.includes(s.idx)) return;
+    m.storyNoted.push(s.idx);
+    m.log.push({ from: 'sys', text: `📖 New chapter with ${CHAR[id].name}: ${s.ch.emoji} ${s.ch.title}` });
+    save();
+    setTimeout(() => toast(CHAR[id], `📖 New chapter: ${s.ch.title}`, `Something's going on with ${CHAR[id].name}.`, () => openChat(id)), 1800);
+  }
+  const storyBeat = m => m.storyRun && STORY[m.id] ? STORY[m.id][m.storyRun.idx].beats[m.storyRun.beat] : null;
+  async function playStory() {
+    if (busy) return;
+    const id = view.id, m = state.matches[id], s = storyNext(id);
+    if (!s || !s.open || resting(m)) return;
+    busy = true;
+    spend(id, 'story');
+    m.storyRun = { idx: s.idx, beat: 0, score: 0, num: s.num };
+    m.log.push({ from: 'sys', text: `📖 Chapter ${s.num}: ${s.ch.emoji} ${s.ch.title}` });
+    save(); refreshChat(id);
+    await storyAdvance(id, m);
+  }
+  async function storyAdvance(id, m) {
+    busy = true;
+    const run = m.storyRun, ch = STORY[id][run.idx];
+    while (run.beat < ch.beats.length && ch.beats[run.beat].them) {
+      const text = ch.beats[run.beat].them;
+      await sleep(350);
+      await theyType(id, 800 + Math.min(1600, text.length * 15), text);
+      run.beat++; save();
+    }
+    if (run.beat < ch.beats.length) { busy = false; refreshChat(id); return; } // waiting on the player
+    await finishChapter(id, m);
+  }
+  async function storyChoice(idx) {
+    const id = view.id, m = state.matches[id], c = CHAR[id], beat = storyBeat(m);
+    const ch = beat && beat.choices && beat.choices[idx];
+    if (!ch || busy) return;
+    busy = true;
+    const lvl = toneLevel(c, ch.tone);
+    m.storyRun.score += POINTS[lvl];
+    m.log.push({ from: 'me', text: fill(ch.text, ctxFor(c)) });
+    m.storyRun.beat++; save(); refreshChat(id);
+    await theyType(id, 1200, ch.reply);
+    await storyAdvance(id, m);
+  }
+  async function finishChapter(id, m) {
+    const c = CHAR[id], chs = STORY[id], run = m.storyRun, ch = chs[run.idx];
+    const last = storyNext(id).last;
+    m.chapters = [...(m.chapters || []), run.idx];
+    m.storyRun = null;
+    earn(STORY_REWARD.sparkles);
+    remember(id, ch.emoji, ch.keepsake.title, ch.keepsake.text);
+    m.log.push({ from: 'sys', text: `📒 Chapter ${run.num} complete. Saved to your memories: “${ch.keepsake.title}” · +✨${STORY_REWARD.sparkles}` });
+    save(); refreshChat(id);
+    addAffection(id, STORY_REWARD.affection + run.score);
+    if (last) {
+      const ending = (chs.find(x => x.ending) || {}).ending;
+      if (ending) {
+        const close = m.affection >= 30 || run.score >= 3;
+        await sleep(900);
+        await theyType(id, 1800, close ? ending.close : ending.apart);
+        remember(id, '💫', close ? `${c.name}'s story: together` : `${c.name}'s story: the end`, fill(close ? ending.close : ending.apart, ctxFor(c)));
+      }
+      m.storyDone = true;
+      m.log.push({ from: 'sys', text: `💫 You finished ${c.name}'s story. You can keep chatting and dating as long as you like.` });
+      save();
+    }
+    busy = false;
+    settle(id, m);
+    refreshChat(id);
+  }
+
+  /* ----- consent check-ins ----- */
+  async function consentAnswer(idx) {
+    const id = view.id, m = state.matches[id];
+    busy = true;
+    const yes = idx === 0;
+    m.log.push({ from: 'me', text: (yes ? CONSENT.yes : CONSENT.no).text });
+    if (yes) m.consented = m.consentAsk; else m.declined = true; // asks again after your next date
+    m.consentAsk = null;
+    save(); refreshChat(id);
+    await theyType(id, 1000, pick(yes ? CONSENT.yesReply : CONSENT.noReply));
+    busy = false;
+    if (yes) return keepChatting();
+    refreshChat(id);
+  }
+
+  /* ----- they text you first ----- */
+  const partnersOf = id => state.order.filter(x => x !== id && isActive(state.matches[x]) && POLY_OK.includes(state.matches[x].rel));
+  function pingTick() {
+    if (!state.profile || busy) return;
+    const t = now();
+    if (t - (state.lastPingAt || 0) < PINGS.globalMinutes * 60000) return;
+    for (const id of state.order) { // ghosted people send a few sad follow-ups, then stop
+      const m = state.matches[id];
+      if (m.ended === 'ghost' && (m.ghostN || 0) < BREAKUPS.ghost.followups.length && t - (m.lastPing || 0) > 60000) {
+        m.log.push({ from: 'them', text: BREAKUPS.ghost.followups[m.ghostN || 0] });
+        m.ghostN = (m.ghostN || 0) + 1; m.lastPing = t; m.unread = (m.unread || 0) + 1;
+        state.lastPingAt = t; save();
+        if (view.screen === 'home') render();
+        return;
+      }
+    }
+    const cands = state.order.filter(id => {
+      const m = state.matches[id];
+      return isActive(m) && m.step >= 3 && !resting(m) && !m.storyRun && (m.pingStreak || 0) < 3
+        && !(view.screen === 'chat' && view.id === id)
+        && t - Math.max(m.lastPing || 0, m.lastSeen || 0) > PINGS.perMatchMinutes * 60000;
+    });
+    if (!cands.length || Math.random() < 0.5) return;
+    const id = pick(cands), m = state.matches[id], partners = partnersOf(id);
+    let text;
+    if (m.pingStreak) text = pick(PINGS.ignored);
+    else if (POLY_OK.includes(m.rel) && partners.length && Math.random() < 0.35) text = pick(PINGS.poly).replace(/\{other\}/g, CHAR[pick(partners)].name);
+    else text = pick(PINGS.thinking);
+    m.log.push({ from: 'them', text });
+    m.pingStreak = (m.pingStreak || 0) + 1;
+    m.lastPing = t; state.lastPingAt = t;
+    save();
+    bump(id, `${CHAR[id].name} texted you`, fill(text, ctxFor(CHAR[id])));
+  }
+  setInterval(pingTick, 15000);
+  function catchUp() { // after a long break, a couple of people say hi
+    if (!state.profile || now() - (state.lastActive || now()) < 30 * 60000) return;
+    state.order.filter(id => isActive(state.matches[id]) && state.matches[id].step >= 3).slice(0, 2).forEach(id => {
+      const m = state.matches[id];
+      m.log.push({ from: 'them', text: pick(PINGS.welcomeBack) });
+      m.unread = (m.unread || 0) + 1; m.pingStreak = 1; m.lastPing = now();
+    });
+  }
+
+  /* ----- daily streak ----- */
+  const dayKey = d => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const streakReward = n => Math.min(STREAK.base + STREAK.perDay * n, STREAK.max);
+  function streakInfo() {
+    const today = dayKey(new Date()), yest = dayKey(new Date(now() - 864e5)), s = state.streak;
+    if (s.last === today) return { claimed: true, count: s.count, next: s.count + 1 };
+    return { claimed: false, count: s.last === yest ? s.count : 0, next: s.last === yest ? s.count + 1 : 1 };
+  }
+  function claimStreak() {
+    const i = streakInfo();
+    if (i.claimed) return;
+    state.streak = { last: dayKey(new Date()), count: i.next };
+    earn(streakReward(i.next));
+    render();
+  }
+
+  /* ----- break-ups ----- */
+  async function doBreakup(kind) {
+    if (busy) return;
+    const id = view.id, c = CHAR[id], m = state.matches[id], b = BREAKUPS[kind];
+    if (!m || m.ended) return;
+    busy = true;
+    m.storyRun = null; m.pendingQ = null; m.consentAsk = null;
+    if (kind === 'ghost') {
+      m.ended = 'ghost'; m.ghostN = 0; m.lastPing = now(); m.rel = 'strangers';
+      m.log.push({ from: 'sys', text: `👻 You stopped answering ${c.name}.` });
+      remember(id, '👻', 'Ghosted', `You stopped answering ${c.name}.`);
+      save(); busy = false;
+      return go({ screen: 'home' });
+    }
+    go({ screen: 'chat', id });
+    m.log.push({ from: 'me', text: fill(pick(b.say), ctxFor(c)) });
+    save(); refreshChat(id);
+    await theyType(id, 1600, pick(b.reply));
+    m.ended = kind; m.rel = 'strangers';
+    m.log.push({ from: 'sys', text: `💔 You and ${c.name} have ended things.` });
+    remember(id, '💔', 'The end', kind === 'gentle' ? 'You ended things kindly.' : 'You ended things. It got ugly.');
+    save(); busy = false;
+    refreshChat(id);
+  }
+
+  /* ----- group hangouts (polycule) ----- */
+  function hangCtx(a, b) { return { ...ctxFor(a), other: b.name, othey: b.pr.they, othem: b.pr.them, otheir: b.pr.their }; }
+  const hsay = (a, b, str) => esc(fill(str, hangCtx(a, b)));
+  function canHang(id, other) {
+    const a = state.matches[id], b = state.matches[other];
+    return isActive(a) && isActive(b) && POLY_OK.includes(a.rel) && POLY_OK.includes(b.rel) && (a.rel === 'polycule' || b.rel === 'polycule');
+  }
+  const hangPartners = id => state.order.filter(x => x !== id && canHang(id, x));
+  function renderHangout() {
+    const v = view, a = CHAR[v.id];
+    if (v.phase === 'pick') {
+      const others = hangPartners(v.id);
+      const ready = v.other && v.scene && !resting(state.matches[v.id]) && !resting(state.matches[v.other]);
+      return `
+        <header class="chat-head"><button class="back" data-act="charProfile" data-arg="${a.id}" aria-label="Back">‹</button>
+          <div class="who"><b>👥 Group hangout</b><small>With ${a.name} and…</small></div></header>
+        <div class="pad">
+          <h4 class="label">Who else is coming?</h4>
+          <div class="new-row pick-row">${others.map(id => `
+            <button class="new-match ${id === v.other ? 'sel' : ''} ${resting(state.matches[id]) ? 'away' : ''}" data-act="hangWho" data-arg="${id}" aria-pressed="${id === v.other}">${avatar(CHAR[id], 56)}<span>${resting(state.matches[id]) ? '💤 ' : ''}${CHAR[id].name}</span></button>`).join('')}</div>
+          <h4 class="label">What are you doing?</h4>
+          <div class="earn-list flush">${HANGOUTS.map(h => `
+            <button class="earn-card ${h.id === v.scene ? 'sel' : ''}" data-act="hangScene" data-arg="${h.id}" aria-pressed="${h.id === v.scene}" style="--a:${h.colors[0]};--b:${h.colors[1]}">
+              <span class="e-emoji">${h.emoji}</span><div><b>${h.name}</b><small>${h.beats.length} moments</small></div></button>`).join('')}</div>
+          ${resting(state.matches[v.id]) ? `<p class="hint center">💤 ${a.name} is away right now.</p>` : ''}
+          <button class="btn primary big" data-act="hangStart" ${ready ? '' : 'disabled'}>Let's go 💞</button>
+        </div>`;
+    }
+    const b = CHAR[v.other], h = HANGOUTS.find(x => x.id === v.scene), beat = h.beats[v.beat];
+    const dots = h.beats.map((_, i) => `<i class="${i < v.beat ? 'done' : i === v.beat ? 'cur' : ''}"></i>`).join('');
+    let lower;
+    if (v.phase === 'done') {
+      lower = `<p class="narr">What a day. ${esc(a.name)} and ${esc(b.name)} both look really happy.</p>
+        <div class="status-line">${avatar(a, 32)} <span>${a.name}: +${v.sa} 💗</span></div>
+        <div class="status-line">${avatar(b, 32)} <span>${b.name}: +${v.sb} 💗</span></div>
+        <div class="status-line"><span class="reward">📒 Saved to both of your scrapbooks</span></div>
+        <button class="btn primary big" data-act="home">Back home</button>`;
+    } else if (v.phase === 'choose') {
+      lower = `<p class="narr">${hsay(a, b, beat.text)}</p><div class="choices">${beat.choices.map((ch, i) =>
+        `<button class="choice t-${ch.tone}" data-act="hangChoice" data-arg="${i}">${hsay(a, b, ch.text)}</button>`).join('')}</div>`;
+    } else {
+      lower = `<div class="you-said">You: “${hsay(a, b, v.choice.text)}”</div><p class="narr">${hsay(a, b, v.choice.result)}</p>
+        <button class="btn primary big" data-act="hangNext">${v.beat < h.beats.length - 1 ? 'Continue' : 'Wrap up the day'}</button>`;
+    }
+    return `
+      <div class="date" style="--a:${h.colors[0]};--b:${h.colors[1]}">
+        <div class="date-hero"><div class="trio">${avatar(a, 52)}${playerAvatar(52)}${avatar(b, 52)}</div><b>${h.emoji} ${h.name}</b><div class="beats">${dots}</div></div>
+        <div class="date-card">${lower}</div>
+      </div>`;
+  }
+  function hangChoice(i) {
+    const v = view, h = HANGOUTS.find(x => x.id === v.scene), ch = h.beats[v.beat].choices[i];
+    v.sa += POINTS[toneLevel(CHAR[v.id], ch.tone)] + 1;
+    v.sb += POINTS[toneLevel(CHAR[v.other], ch.tone)] + 1;
+    v.choice = ch; v.phase = 'result'; render();
+  }
+  function hangNext() {
+    const v = view, h = HANGOUTS.find(x => x.id === v.scene);
+    if (v.beat < h.beats.length - 1) { v.beat++; v.phase = 'choose'; return render(); }
+    v.phase = 'done';
+    const a = CHAR[v.id], b = CHAR[v.other];
+    [[v.id, b, v.sa], [v.other, a, v.sb]].forEach(([id, with_, n]) => {
+      const m = state.matches[id];
+      m.log.push({ from: 'sys', text: `${h.emoji} ${h.name} with you and ${with_.name}` });
+      remember(id, h.emoji, h.name, `You, ${CHAR[id].name} and ${with_.name}.`);
+      addAffection(id, n);
+      settle(id, m);
+    });
+    save(); render();
+  }
+
   /* ---------- rendering ---------- */
   function go(next) { view = next; render(); }
   let lastKey = '';
@@ -261,6 +564,7 @@
     $screen.className = 'screen screen-' + view.screen;
     $screen.innerHTML = r();
     $screen.scrollTop = keepScroll;
+    state.lastActive = now();
     const msgs = document.getElementById('msgs');
     if (msgs) msgs.scrollTop = msgs.scrollHeight;
     const focus = $screen.querySelector('[autofocus]');
@@ -290,6 +594,9 @@
     details: renderDetailsEdit,
     gamePick: renderGamePick,
     game: renderGame,
+    memories: renderMemories,
+    breakup: renderBreakup,
+    hangout: renderHangout,
   };
 
   /* ----- onboarding ----- */
@@ -320,8 +627,8 @@
     if (step === 'welcome') {
       return `
         <div class="welcome">
-          <div class="logo">💘</div>
-          <h1>Meet Cute</h1>
+          <div class="logo">💞</div>
+          <h1>Swoonfolk</h1>
           <p class="tag">Swipe less. Swoon more.</p>
           <p class="sub">A choose-your-own-adventure dating sim. Make a profile, match, flirt, and pick where your dates happen.</p>
           <button class="btn primary big" data-act="next">Create my profile</button>
@@ -386,7 +693,7 @@
     state.slots[state.active] = freshSlot();
     const genderLabel = d.gender === 'custom' ? d.genderText.trim() : GENDERS.find(g => g.id === d.gender).label;
     state.profile = { look: d.look, name: d.name.trim(), gender: d.gender, genderLabel, pronouns: pronounLabel, pr,
-      interests: d.interests, hobbies: d.hobbies, vibe: d.vibe, details: { ...d.details } };
+      interests: d.interests, hobbies: d.hobbies, vibe: d.vibe, details: { ...d.details }, skipTopics: [] };
     state.queue = findMatches(state.profile).slice(0, matchLimit(state.profile));
     save();
     go({ screen: 'searching' });
@@ -473,6 +780,7 @@
   function addMatch(id) {
     const c = CHAR[id];
     state.matches[id] = { id, status: 'new', affection: 0, step: 0, unread: 1, dates: 0, log: [{ from: 'them', text: c.opener }] };
+    remember(id, '💘', 'It\'s a match', `You and ${c.name} matched.`);
     state.order.unshift(id);
     save();
     toast(c, `💘 New match: ${c.name}`, c.opener, () => openChat(id));
@@ -498,40 +806,49 @@
   /* ----- home ----- */
   function renderHome() {
     const p = state.profile;
-    const ids = state.order;
+    const ids = state.order.filter(id => isActive(state.matches[id]));
+    const past = state.order.filter(id => !isActive(state.matches[id]));
     const fresh = ids.filter(id => state.matches[id].status === 'new');
     const waiting = state.queue.length;
     const statusLabel = { new: 'New match', chatting: 'Chatting', dated: 'Went on a date', dating: 'Sparks 💞', friends: 'Friendly vibes' };
+    const st = streakInfo();
+    const row = id => {
+      const c = CHAR[id], m = state.matches[id];
+      const last = m.log[m.log.length - 1];
+      const preview = last.gift ? `You sent a gift ${GIFT[last.gift].emoji}`
+        : last.from === 'me' ? 'You: ' + last.text : last.from === 'sys' ? last.text : fill(last.text, ctxFor(c));
+      const pill = m.ended ? `<span class="pill p-ended">${BREAKUPS[m.ended].emoji} ${BREAKUPS[m.ended].status}</span>`
+        : m.rel && m.rel !== 'strangers' ? `<span class="pill p-rel h${Math.min(heat(m), 2)}">${relOf(m).emoji} ${relOf(m).label}</span>`
+        : `<span class="pill p-${m.status}">${statusLabel[m.status]}</span>`;
+      const story = storyNext(id);
+      return `<button class="row ${m.ended ? 'ended' : ''}" data-act="openChat" data-arg="${id}" aria-label="${c.name}${m.unread ? `, ${m.unread} unread` : ''}">
+        ${avatar(c, 52)}
+        <div class="row-main"><div class="row-top"><b>${c.name}</b>${resting(m) ? `<span class="pill p-rest">💤 ${restClock(m)}</span>` : ''}${pill}${story && story.open && !m.ended ? '<span class="pill p-story" title="New story chapter">📖</span>' : ''}</div>
+        <div class="preview ${m.unread ? 'bold' : ''}">${esc(preview)}</div></div>
+        ${m.unread ? `<span class="badge">${m.unread}</span>` : ''}
+      </button>`;
+    };
     return `
       <header class="top">
-        <div class="brand">💘 Meet Cute</div>
+        <div class="brand">💞 Swoonfolk</div>
         ${wallet()}
         <button class="me-btn" data-act="me" aria-label="My profile">${playerAvatar(40)}</button>
       </header>
       <div class="home-body">
+        ${st.claimed
+          ? `<div class="streak done">🔥 <span><b>${st.count}-day streak</b> Come back tomorrow for ✨${streakReward(st.next)}</span></div>`
+          : `<button class="streak" data-act="claimStreak">🔥 <span><b>Day ${st.next} streak${st.next > 1 ? '!' : ''}</b> Tap to claim your daily ✨${streakReward(st.next)}</span><span class="cost">Claim</span></button>`}
         ${fresh.length ? `<h3>New matches</h3><div class="new-row">${fresh.map(id => {
           const c = CHAR[id];
           return `<button class="new-match" data-act="openChat" data-arg="${id}">${avatar(c, 64)}<span>${c.name}</span></button>`;
         }).join('')}</div>` : ''}
         <h3>Messages</h3>
-        ${ids.length ? `<div class="list">${ids.map(id => {
-          const c = CHAR[id], m = state.matches[id];
-          const last = m.log[m.log.length - 1];
-          const preview = last.gift ? `You sent a gift ${GIFT[last.gift].emoji}`
-            : last.from === 'me' ? 'You: ' + last.text : last.from === 'sys' ? last.text : fill(last.text, ctxFor(c));
-          return `<button class="row" data-act="openChat" data-arg="${id}">
-            ${avatar(c, 52)}
-            <div class="row-main"><div class="row-top"><b>${c.name}</b>${resting(m) ? `<span class="pill p-rest">💤 ${restClock(m)}</span>` : ''}${m.rel && m.rel !== 'strangers'
-              ? `<span class="pill p-rel h${Math.min(heat(m), 2)}">${relOf(m).emoji} ${relOf(m).label}</span>`
-              : `<span class="pill p-${m.status}">${statusLabel[m.status]}</span>`}</div>
-            <div class="preview ${m.unread ? 'bold' : ''}">${esc(preview)}</div></div>
-            ${m.unread ? `<span class="badge">${m.unread}</span>` : ''}
-          </button>`;
-        }).join('')}</div>` : ''}
+        ${ids.length ? `<div class="list">${ids.map(row).join('')}</div>` : ''}
         ${filledCount(p.details) < PROFILE_DETAILS.length && matchLimit(p) < poolSize(p) ? `
           <button class="nudge" data-act="editDetails">✨ <span><b>Want more matches?</b> Every profile detail you add brings 1 more person your way.</span> ›</button>` : ''}
         ${waiting ? `<div class="waiting"><span class="dots"><i></i><i></i><i></i></span> ${waiting} more ${waiting === 1 ? 'person is' : 'people are'} checking out your profile…</div>` : ''}
         ${!ids.length && !waiting ? `<div class="empty">No matches yet. Try widening who you're interested in from your profile.</div>` : ''}
+        ${past.length ? `<details class="past"><summary>Past connections (${past.length})</summary><div class="list">${past.map(row).join('')}</div></details>` : ''}
       </div>`;
   }
 
@@ -539,6 +856,10 @@
   function openChat(id) { go({ screen: 'chat', id }); }
 
   function chatChoices(m, c) {
+    if (m.ended) return [];
+    const sb = storyBeat(m);
+    if (sb) return sb.choices || [];
+    if (m.consentAsk) return [CONSENT.yes, CONSENT.no];
     if (m.step === 0) return CHAT.openerReplies;
     if (m.step === 1) return CHAT.hobbyReplies;
     if (m.step === 2) return ARCHETYPES[c.archetype].question.choices;
@@ -548,7 +869,8 @@
 
   function renderChat() {
     const c = CHAR[view.id], m = state.matches[view.id];
-    if (m.unread) { m.unread = 0; save(); }
+    if (m.unread || m.pingStreak) { m.unread = 0; m.pingStreak = 0; save(); }
+    m.lastSeen = now();
     const msgs = m.log.map(x => x.gift
       ? `<div class="msg me gift"><span class="g-emoji">${GIFT[x.gift].emoji}</span>You sent ${c.name} a ${esc(GIFT[x.gift].name.toLowerCase())}</div>`
       : x.from === 'sys'
@@ -557,15 +879,21 @@
     const typing = view.typing ? `<div class="msg them typing"><span class="dots"><i></i><i></i><i></i></span></div>` : '';
     const h = heat(m);
     let bottom = '';
-    if (!busy && resting(m)) bottom = restBanner(c, m);
+    if (m.ended) {
+      bottom = `<div class="rest ended"><b>${BREAKUPS[m.ended].emoji} ${BREAKUPS[m.ended].status}</b>
+        <span>${m.ended === 'ghost' ? `You stopped answering ${c.name}.` : `You and ${c.name} have ended things.`}</span></div>`;
+    } else if (!busy && m.storyRun && !storyBeat(m).choices) {
+      bottom = `<button class="btn primary big" data-act="resumeStory">📖 Continue the chapter</button>`;
+    } else if (!busy && resting(m) && !m.storyRun) bottom = restBanner(c, m);
     else if (!busy) {
       const choices = chatChoices(m, c);
       if (choices.length) {
         bottom = `<div class="choices">${choices.map((ch, i) =>
           `<button class="choice t-${ch.tone}" data-act="chatChoice" data-arg="${i}">${say(c, ch.text)}</button>`).join('')}</div>`;
       } else {
-        const again = m.dates > 0;
-        bottom = `<div class="btn-row">
+        const again = m.dates > 0, s = storyNext(c.id);
+        bottom = `${s && s.open ? `<button class="btn story-btn" data-act="playStory">📖 Chapter ${s.num}: ${s.ch.emoji} ${esc(s.ch.title)} <small>⚡${TIME_GATE.costs.story}</small></button>` : ''}
+        <div class="btn-row">
           <button class="btn soft" data-act="keepChatting">${h >= 2 ? '🌶️' : '💬'} Keep chatting</button>
           <button class="btn primary" data-act="planDate">📍 ${again ? 'Another date' : 'Ask on a date'}</button>
         </div>
@@ -580,7 +908,7 @@
         <button class="gift-btn" data-act="gifts" ${busy ? 'disabled' : ''} aria-label="Send a gift">🎁</button>
         <button class="info" data-act="charProfile" data-arg="${c.id}" aria-label="View profile">ⓘ</button>
       </header>
-      <div class="msgs" id="msgs"><div class="sys">You matched with ${c.name} 💘</div>${msgs}${typing}</div>
+      <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Messages with ${c.name}"><div class="sys">You matched with ${c.name} 💘</div>${msgs}${typing}</div>
       <div class="composer">${bottom}</div>`;
   }
 
@@ -601,6 +929,9 @@
   async function chooseChat(idx) {
     if (busy) return;
     const id = view.id, c = CHAR[id], m = state.matches[id];
+    if (m.ended) return;
+    if (m.storyRun) return storyChoice(idx);
+    if (m.consentAsk) return consentAnswer(idx);
     const choice = chatChoices(m, c)[idx];
     if (!choice || resting(m)) return;
     busy = true;
@@ -613,7 +944,8 @@
     addAffection(id, POINTS[lvl]);
     save();
     refreshChat(id);
-    const pool = q && q.tier >= 2 ? SPICY_REACTIONS : ARCHETYPES[c.archetype].reactions;
+    const pool = q && q.pack && PACK.reactions[lvl].length ? PACK.reactions
+      : q && q.tier >= 2 ? SPICY_REACTIONS : ARCHETYPES[c.archetype].reactions;
     await theyType(id, 1100, pick(pool[lvl]));
     if (q) { busy = false; settle(id, m); refreshChat(id); return; }
     let next;
@@ -630,9 +962,19 @@
   async function keepChatting() {
     if (busy) return;
     const id = view.id, m = state.matches[id];
+    if (m.ended || resting(m)) return;
     busy = true;
+    if (needsConsent(m)) { // check in before things get spicier
+      m.consentAsk = heat(m);
+      save(); refreshChat(id);
+      await theyType(id, 1300, CONSENT.ask[m.consentAsk]);
+      busy = false; refreshChat(id);
+      return;
+    }
     m.asked = m.asked || [];
-    const tier = TALK[heat(m)];
+    let t = talkTier(m);
+    while (t > 0 && !tierPool(t).length) t--; // everything here is on your skip list
+    const tier = tierPool(t);
     let pool = tier.filter(q => !m.asked.includes(q.id));
     if (!pool.length) { m.asked = m.asked.filter(a => !tier.some(q => q.id === a)); pool = tier; }
     const q = pick(pool);
@@ -671,6 +1013,7 @@
     m.log.push({ from: 'me', gift: gid });
     if (m.status === 'new') m.status = 'chatting';
     const fav = FAV_GIFTS[id] === gid;
+    if (fav && !m.favFound) { m.favFound = true; remember(id, g.emoji, 'The perfect gift', `${c.name} loved the ${g.name.toLowerCase()} you sent.`); }
     addAffection(id, g.boost * (fav ? 2 : 1));
     save();
     go({ screen: 'chat', id });
@@ -710,7 +1053,7 @@
       <header class="chat-head"><button class="back" data-act="earn" aria-label="Back">‹</button>
         <div class="who"><b>Memory Match</b><small>Moves: ${v.moves}</small></div>${wallet()}</header>
       <div class="mem-grid">${v.cards.map((cd, i) =>
-        `<button class="mem ${cd.up || cd.done ? 'up' : ''} ${cd.done ? 'done' : ''}" data-act="flip" data-arg="${i}" aria-label="Card"><span>${cd.up || cd.done ? cd.e : ''}</span></button>`).join('')}</div>
+        `<button class="mem ${cd.up || cd.done ? 'up' : ''} ${cd.done ? 'done' : ''}" data-act="flip" data-arg="${i}" aria-label="${cd.up || cd.done ? 'Card ' + cd.e + (cd.done ? ', matched' : '') : 'Face-down card'}"><span>${cd.up || cd.done ? cd.e : ''}</span></button>`).join('')}</div>
       ${done ? `<div class="win"><b>All matched in ${v.moves} moves!</b><span>+✨ ${v.reward}</span>
         <div class="btn-row"><button class="btn soft" data-act="earnBack">Done</button><button class="btn primary" data-act="playMemory">Play again</button></div></div>` : ''}`;
   }
@@ -786,7 +1129,7 @@
       <div class="pad">
         ${ids.length ? `
           <h4 class="label">Who are you playing with?</h4>
-          <div class="new-row pick-row">${ids.map(id => `
+          <div class="new-row pick-row">${ids.filter(id => isActive(state.matches[id])).map(id => `
             <button class="new-match ${id === sel ? 'sel' : ''} ${resting(state.matches[id]) ? 'away' : ''}" data-act="gameWho" data-arg="${id}">${avatar(CHAR[id], 56)}<span>${resting(state.matches[id]) ? '💤 ' : ''}${CHAR[id].name}</span></button>`).join('')}</div>
           ${sel && resting(state.matches[sel]) ? `<p class="hint center">💤 ${CHAR[sel].name} is away for ${restClock(state.matches[sel])}. Pick someone else, or wait.</p>` : ''}
           <h4 class="label">Pick a game</h4>
@@ -847,7 +1190,9 @@
     state.sparkles += r.sparkles;
     if (m) {
       const game = GAMES.find(x => x.id === v.game);
-      m.log.push({ from: 'sys', text: `${game.emoji} You played ${game.name}: ${{ win: 'you won!', lose: `${c.name} won!`, draw: 'a draw!' }[result]}` });
+      const how = { win: 'you won!', lose: `${c.name} won!`, draw: 'a draw!' }[result];
+      m.log.push({ from: 'sys', text: `${game.emoji} You played ${game.name}: ${how}` });
+      remember(id, game.emoji, `${game.name} night`, cap(how));
       addAffection(id, r.affection);
     }
     gameSay({ win: 'youWon', lose: 'theyWon', draw: 'draw' }[result]);
@@ -886,7 +1231,7 @@
     const playable = !v.over && !v.thinking;
     return `<div class="c4">${[0, 1, 2, 3, 4, 5, 6].map(col => `
       <button class="c4-col" data-act="c4" data-arg="${col}" ${playable && !v.board[0][col] ? '' : 'disabled'} aria-label="Column ${col + 1}">
-        ${v.board.map((row, r) => `<span class="disc d${row[col]} ${v.last && v.last[0] === r && v.last[1] === col ? 'new' : ''}"></span>`).join('')}</button>`).join('')}</div>`;
+        ${v.board.map((row, r) => `<span aria-hidden="true" class="disc d${row[col]} ${v.last && v.last[0] === r && v.last[1] === col ? 'new' : ''}"></span>`).join('')}</button>`).join('')}</div>`;
   }
   function c4Play(col) {
     const v = view;
@@ -970,7 +1315,8 @@
       const isSel = v.sel && v.sel[0] === r && v.sel[1] === col;
       const isDest = dests.some(m => m.tr === r && m.tc === col);
       const cls = ['sq', dark ? 'dark' : 'light', isSel ? 'sel' : '', isDest ? 'dest' : '', movable.has(r + ',' + col) ? 'can' : ''].join(' ');
-      html += dark ? `<button class="${cls}" data-act="ck" data-arg="${r},${col}" aria-label="Square ${r},${col}">${pc ? `<span class="pc p${pc.p}">${pc.k ? '👑' : ''}</span>` : ''}</button>`
+      const what = pc ? `${pc.p === 1 ? 'your' : 'their'} ${pc.k ? 'king' : 'piece'}` : isDest ? 'you can move here' : 'empty';
+      html += dark ? `<button class="${cls}" data-act="ck" data-arg="${r},${col}" aria-label="Row ${r + 1}, column ${col + 1}: ${what}${isSel ? ', selected' : ''}">${pc ? `<span class="pc p${pc.p}">${pc.k ? '👑' : ''}</span>` : ''}</button>`
         : `<span class="${cls}"></span>`;
     }
     return html + '</div>';
@@ -1037,9 +1383,16 @@
           <h4>Favorite gift</h4>
           <p>${m.dates > 0 ? `${GIFT[FAV_GIFTS[c.id]].emoji} ${GIFT[FAV_GIFTS[c.id]].name}` : '🔒 Go on a date to find out'}</p>
         </div>
+        <div class="card">
+          <h4>Your story together</h4>
+          ${storyCard(c, m)}
+          <button class="btn soft slim" data-act="memories" data-arg="${c.id}">📒 Memories (${(m.memories || []).length})</button>
+          ${!m.ended && hangPartners(c.id).length ? `<button class="btn soft slim" data-act="hangout">👥 Group hangout with your polycule</button>` : ''}
+        </div>
+        ${m.ended ? `<div class="card"><p class="hint" style="margin:0">${BREAKUPS[m.ended].emoji} ${BREAKUPS[m.ended].status}. This connection has ended.</p></div>` : `
         <div class="card rel-card">
           <h4>What are you two?</h4>
-          <div class="rel-list">${RELATIONSHIPS.filter(relAvailable).map(r => {
+          <div class="rel-list">${RELATIONSHIPS.filter(r => relAvailable(r, m)).map(r => {
             const open = relUnlocked(m, r), cur = relOf(m).id === r.id;
             const need = [];
             if (m.affection < r.min) need.push(`${r.min - m.affection} more 💗`);
@@ -1048,18 +1401,65 @@
               <span class="rel-emoji">${open ? r.emoji : '🔒'}</span><span class="rel-name">${r.label}</span>
               <small>${cur ? 'Current · ' : ''}${open ? peppers(Math.min(r.heat, spice())) : 'Needs ' + need.join(' + ')}</small></button>`;
           }).join('')}</div>
-          <p class="hint">Affection: ${m.affection} 💗 · Dates: ${m.dates}. Chat, send gifts and go on dates to unlock more.</p>
+          <p class="hint">Affection: ${m.affection} 💗 · Dates: ${m.dates}. Chat, send gifts and go on dates to unlock more.${RELATIONSHIPS.some(r => r.poly && !relAvailable(r, m)) ? ' 💞 Polycule unlocks once you\'re dating someone else too.' : ''}</p>
         </div>
+        <button class="btn ghost danger-link" data-act="breakupScreen">💔 End things with ${c.name}</button>`}
+      </div>`;
+  }
+
+  function storyCard(c, m) {
+    const chs = STORY[c.id] || [];
+    if (!chs.length) return '<p class="hint">Their story is still being written.</p>';
+    const done = m.chapters || [], s = storyNext(c.id);
+    const list = chs.map((ch, i) => {
+      const isDone = done.includes(i), skipped = !isDone && !okTopics(ch.topics), cur = s && s.idx === i;
+      const state_ = isDone ? '✓' : skipped ? 'skipped' : cur && s.open ? 'ready' : '🔒';
+      return `<li class="${isDone ? 'done' : ''} ${cur && s.open ? 'ready' : ''}"><span>${isDone || (cur && s.open) ? ch.emoji : '·'}</span> ${isDone || (cur && s.open) ? esc(ch.title) : `Chapter ${i + 1}`} <small>${state_}</small></li>`;
+    }).join('');
+    let need = '';
+    if (s && !s.open) {
+      const bits = [];
+      if (m.affection < s.gate.affection) bits.push(`${s.gate.affection - m.affection} more 💗`);
+      if (m.dates < s.gate.dates) bits.push(`${s.gate.dates - m.dates} more date${s.gate.dates - m.dates > 1 ? 's' : ''}`);
+      need = `<p class="hint">Next chapter: ${bits.join(' + ')}</p>`;
+    }
+    return `<ol class="chapters">${list}</ol>${m.storyDone ? '<p class="hint">💫 Story complete</p>' : need}`;
+  }
+
+  function renderMemories() {
+    const c = CHAR[view.id], m = state.matches[view.id], mems = (m.memories || []).slice().reverse();
+    return `
+      <header class="chat-head"><button class="back" data-act="charProfile" data-arg="${c.id}" aria-label="Back">‹</button>
+        ${avatar(c, 36)}<div class="who"><b>Memories</b><small>You &amp; ${c.name}</small></div></header>
+      <div class="scrapbook">${mems.length ? mems.map((x, i) => `
+        <div class="keepsake" style="--r:${(i % 3 - 1) * 1.2}deg">
+          <span class="k-emoji" aria-hidden="true">${x.emoji}</span>
+          <div><b>${say(c, x.title)}</b><p>${say(c, x.text)}</p><small>${fmtDate(x.at)}</small></div>
+        </div>`).join('') : '<div class="empty">No memories yet. Go make some!</div>'}</div>`;
+  }
+
+  function renderBreakup() {
+    const c = CHAR[view.id];
+    return `
+      <header class="chat-head"><button class="back" data-act="charProfile" data-arg="${c.id}" aria-label="Back">‹</button>
+        ${avatar(c, 36)}<div class="who"><b>End things</b><small>with ${c.name}</small></div></header>
+      <div class="pad">
+        <p class="sub">How do you want to do this? There's no undo. ${c.name} will move to Past connections.</p>
+        <div class="earn-list flush">${Object.entries(BREAKUPS).map(([k, b]) => `
+          <button class="earn-card bk-${k}" data-act="breakup" data-arg="${k}">
+            <span class="e-emoji">${b.emoji}</span><div><b>${b.label}</b><small>${b.blurb}</small></div></button>`).join('')}</div>
+        <button class="btn soft big" data-act="charProfile" data-arg="${c.id}">Never mind</button>
       </div>`;
   }
 
   async function setRel(rid) {
     if (busy) return;
     const id = view.id, m = state.matches[id], r = REL[rid];
-    if (!r || !relUnlocked(m, r) || !relAvailable(r)) return;
+    if (!r || m.ended || !relUnlocked(m, r) || !relAvailable(r, m)) return;
     busy = true;
     m.rel = rid;
     m.log.push({ from: 'sys', text: `${r.emoji} You and ${CHAR[id].name} are now: ${r.label}` });
+    remember(id, r.emoji, `Became ${r.label}`, `You and ${CHAR[id].name} made it official-ish.`);
     save();
     go({ screen: 'chat', id });
     await theyType(id, 1200, r.reply);
@@ -1134,11 +1534,14 @@
     m.affection += score;
     m.dates += 1;
     m.status = end.status;
+    m.declined = false; // they may check in about spice again after a date
+    remember(c.id, v.emoji, `Date at the ${v.name.toLowerCase()}`, end.title);
     const reward = SPARKLE_REWARDS[{ great: 'dateGreat', good: 'dateGood', friends: 'dateFriends' }[key]];
     state.sparkles += reward;
     save();
     go({ screen: 'ending', id: c.id, key, venue: view.venue, reward });
     notifyUnlocks(c.id, before);
+    checkStory(c.id);
     save();
     setTimeout(() => {
       m.log.push({ from: 'them', text: end.text });
@@ -1150,13 +1553,15 @@
   }
 
   function renderEnding() {
-    const c = CHAR[view.id], end = ENDINGS[view.key], v = VENUES[view.venue];
+    const c = CHAR[view.id], end = ENDINGS[view.key], v = VENUES[view.venue], m = state.matches[c.id];
+    const packScene = PACK && state.heatPack && heat(m) >= 5 && consented(m) >= 5 && PACK.endings[view.key];
+    const scene = packScene || (spice() === 0 && end.sceneMild ? end.sceneMild : end.scene);
     return `
       <div class="ending" style="--a:${v.colors[0]};--b:${v.colors[1]}">
         <div class="end-emoji">${end.emoji}</div>
         <h2>${end.title}</h2>
         <div class="card">
-          <p class="narr">${say(c, spice() === 0 && end.sceneMild ? end.sceneMild : end.scene)}</p>
+          <p class="narr">${say(c, scene)}</p>
           <p class="gossip">${say(c, end.gossip)}</p>
           <div class="status-line">${avatar(c, 32)} <span>You &amp; ${c.name}: <b>${end.badge}</b></span></div>
           <div class="status-line"><span class="reward">+✨ ${view.reward} sparkles earned</span></div>
@@ -1188,9 +1593,24 @@
           <h4>Looking for</h4><p>${vibe.emoji} ${vibe.label}</p>
           <h4>Spice level</h4>
           ${spicePicker()}
+          ${state.heatPack ? `<p class="hint">🔥 Heat Pack unlocked. <button class="link" data-act="packOff">Turn it off</button></p>` : ''}
+          <h4>Topics I'd rather skip</h4>
+          <p class="hint" style="margin:0 0 8px">Your matches won't bring these up, and story chapters about them are skipped.</p>
+          <div class="chips">${SKIP_TOPICS.map(t => {
+            const on = (p.skipTopics || []).includes(t.id);
+            return `<button class="chip ${on ? 'on skip' : ''}" data-act="toggleSkip" data-arg="${t.id}" aria-pressed="${on}">${on ? '🚫' : t.emoji} ${t.label}</button>`;
+          }).join('')}</div>
+        </div>
+        <div class="card">
           <h4>Appearance</h4>
           <div class="seg">${[['auto', '🌗 Auto'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([k, l]) =>
-            `<button class="${(state.theme || 'auto') === k ? 'on' : ''}" data-act="setTheme" data-arg="${k}">${l}</button>`).join('')}</div>
+            `<button class="${(state.theme || 'auto') === k ? 'on' : ''}" data-act="setTheme" data-arg="${k}" aria-pressed="${(state.theme || 'auto') === k}">${l}</button>`).join('')}</div>
+          <h4>Text size</h4>
+          <div class="seg">${[['s', 'Small'], ['m', 'Medium'], ['l', 'Large'], ['xl', 'Extra large']].map(([k, l]) =>
+            `<button class="${state.textSize === k ? 'on' : ''}" data-act="setSize" data-arg="${k}" aria-pressed="${state.textSize === k}" style="font-size:${{ s: 12, m: 14, l: 16, xl: 18 }[k]}px">${l}</button>`).join('')}</div>
+          <h4>Motion</h4>
+          <button class="toggle ${state.reduceMotion ? 'on' : ''}" data-act="toggleMotion" role="switch" aria-checked="${!!state.reduceMotion}">
+            <span class="knob"></span> Reduce animations</button>
         </div>
         <div class="card">
           <h4>Your profiles (${state.slots.filter(s => s.profile).length}/${MAX_PROFILES})</h4>
@@ -1276,9 +1696,38 @@
     editLook() { go({ screen: 'avatar', look: { ...(state.profile.look || randomLook()) } }); },
     saveLook() { state.profile.look = view.look; save(); go({ screen: 'me' }); },
     setTheme(t) { state.theme = t; applyTheme(); save(); render(); },
+    setSize(s) { state.textSize = s; applyTheme(); save(); render(); },
+    toggleMotion() { state.reduceMotion = !state.reduceMotion; applyTheme(); save(); render(); },
+    toggleSkip(t) {
+      const p = state.profile, s = p.skipTopics = p.skipTopics || [];
+      const i = s.indexOf(t);
+      if (i >= 0) s.splice(i, 1); else s.push(t);
+      save(); render();
+    },
     setSpice(n) { setSpice(Number(n)); },
     ageYes() { const n = view.ageAsk; state.ageOk = true; view.ageAsk = null; setSpice(n); },
     ageNo() { view.ageAsk = null; render(); },
+    packYes() { if (!state.ageOk || !PACK) return; state.heatPack = true; view.packAsk = false; setSpice(5); },
+    packNo() { view.packAsk = false; render(); },
+    packOff() { state.heatPack = false; if (state.spice > 4) state.spice = 4; save(); render(); },
+    claimStreak() { claimStreak(); },
+    playStory() { playStory(); },
+    resumeStory() { const m = state.matches[view.id]; if (!busy && m.storyRun) storyAdvance(view.id, m); },
+    memories(id) { go({ screen: 'memories', id }); },
+    breakupScreen() { go({ screen: 'breakup', id: view.id }); },
+    breakup(kind) { doBreakup(kind); },
+    hangout() { go({ screen: 'hangout', id: view.id, phase: 'pick', other: null, scene: null }); },
+    hangWho(id) { view.other = id; render(); },
+    hangScene(s) { view.scene = s; render(); },
+    hangStart() {
+      const v = view;
+      if (!v.other || !v.scene || !canHang(v.id, v.other) || resting(state.matches[v.id]) || resting(state.matches[v.other])) return;
+      spend(v.id, 'hangout'); spend(v.other, 'hangout');
+      Object.assign(v, { phase: 'choose', beat: 0, sa: 0, sb: 0 });
+      render();
+    },
+    hangChoice(i) { hangChoice(Number(i)); },
+    hangNext() { hangNext(); },
     gamePick() {
       const fromChat = view.screen === 'chat';
       go({ screen: 'gamePick', id: fromChat ? view.id : null, back: fromChat ? { screen: 'chat', id: view.id } : { screen: 'earn', back: view.back } });
@@ -1367,11 +1816,15 @@
   /* ---------- theme: auto follows the device setting ---------- */
   function applyTheme() {
     const t = state.theme || 'auto';
-    if (t === 'auto') delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = t;
+    const html = document.documentElement;
+    if (t === 'auto') delete html.dataset.theme;
+    else html.dataset.theme = t;
+    html.dataset.size = state.textSize || 'm';
+    html.classList.toggle('reduce-motion', !!state.reduceMotion);
   }
   applyTheme();
 
+  catchUp();
   render();
   if (state.profile) startDrip();
 })();

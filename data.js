@@ -1,5 +1,5 @@
 /* =========================================================
-   Meet Cute — story data
+   Swoonfolk — story data
    Everything you'd want to edit (people, dialogue, dates)
    lives in this file. Placeholders in curly braces get
    filled in automatically:
@@ -452,14 +452,176 @@ const GIFT_REACTIONS = {
 
 /* ---------- Spice level ----------
    The player picks 0–5 peppers. Anything above 1 requires confirming 18+.
-   Even at 5, content stays non-graphic: steamy innuendo that fades to black. */
+   Levels 0–4 stay non-graphic and fade to black. Level 5 needs the Heat Pack
+   (heat-pack.js), an 18+ add-on whose scenes don't fade to black. */
 const SPICE_LEVELS = [
   { label: 'No spice',  desc: 'Wholesome chats. Dates end in hugs.' },
   { label: 'Mild',      desc: 'Hand holding, hugs and kisses.' },
   { label: 'Flirty',    desc: 'Suggestive flirting and teasing.', adult: true },
   { label: 'Steamy',    desc: 'Making out, wandering thoughts.', adult: true },
-  { label: 'Sizzling',  desc: 'Bold, heated, very suggestive.', adult: true },
-  { label: 'On fire',   desc: 'Maximum heat. Still fades to black.', adult: true },
+  { label: 'Sizzling',  desc: 'Bold, heated, very suggestive. Fades to black.', adult: true },
+  { label: 'On fire',   desc: 'Heat Pack only. No fade to black.', adult: true, pack: true },
+];
+
+/* Things the player can ask not to talk about. Chat questions and story
+   chapters tagged with these are skipped. */
+const SKIP_TOPICS = [
+  { id: 'body',     label: 'Bodies & appearance', emoji: '🪞' },
+  { id: 'drinking', label: 'Drinking',            emoji: '🍷' },
+  { id: 'family',   label: 'Family',              emoji: '🏠' },
+  { id: 'exes',     label: 'Exes',                emoji: '💔' },
+  { id: 'work',     label: 'Work stress',         emoji: '💼' },
+  { id: 'health',   label: 'Health',              emoji: '🩺' },
+];
+// which chat questions touch which topics (by question id)
+const TALK_TOPICS = {
+  attractive: ['body'], wearing: ['body'], touch: ['body'], lights: ['body'], turnon: ['body'],
+  bestkiss: ['exes'], food: ['family'],
+};
+
+/* Consent: before things get spicier with someone, they check in first. */
+const CONSENT = {
+  ask: [
+    null,
+    'Can I ask you something a little flirty? 😳 Totally okay to say no.',
+    'Can things get a bit spicier between us? No pressure at all.',
+    'I\'ve been wanting to turn up the heat a little… is that okay with you? 🔥',
+    'Okay, honest check-in: are you comfortable with things getting really heated? You can always say no.',
+    'Before I say what I\'m thinking… you\'re sure you want to go there? 🔥 Either answer is perfect.',
+  ],
+  yes:     { tone: 'consent-yes', text: 'Yes, I\'d like that 💗' },
+  no:      { tone: 'consent-no',  text: 'I\'d rather keep it where it is for now' },
+  yesReply: ['😊 Okay. Here goes…', 'Good. Because I\'ve been dying to ask…', 'Thank you for telling me. Okay…'],
+  noReply:  ['Of course. Thanks for telling me 💛', 'Totally. I like where we are, too.', 'No worries at all. I\'m just glad you\'re here. 😊'],
+};
+
+/* Storylines: chapters live in stories.js. Each chapter unlocks once
+   they like you enough and you've been on enough dates. */
+const STORY_GATES = [
+  { affection: 6,  dates: 0 },
+  { affection: 12, dates: 1 },
+  { affection: 18, dates: 2 },
+  { affection: 26, dates: 3 },
+];
+const STORY_REWARD = { affection: 3, sparkles: 10 };
+
+/* They text you first. {hobby} = a shared hobby, {venue} = their favorite spot,
+   {other} = someone else in your polycule. */
+const PINGS = {
+  perMatchMinutes: 20,   // at most one unprompted text per person this often
+  globalMinutes: 3,      // and at most one from anyone this often
+  thinking: [
+    'Random, but I was just thinking about you 😊',
+    'Okay, I saw a dog wearing a tiny raincoat and immediately wanted to tell you.',
+    'How\'s your day going? Mine just got better because I\'m texting you.',
+    'You popped into my head for no reason. Hi. 👋',
+    'Saw something about {hobby} today and thought of you.',
+    'Walked past the {venue} earlier. Miss hanging out with you there.',
+    'Quick question: what are you doing right now? Asking for me.',
+  ],
+  ignored: [
+    'Hellooo? 👀 Did I say something weird?',
+    'No pressure! Just checking you\'re okay 💛',
+    'Okay, I\'ll stop double texting. (I won\'t.)',
+  ],
+  welcomeBack: [
+    'There you are! I was starting to think you\'d forgotten me 🥺',
+    'Hey stranger. Missed you. 💕',
+    'Long time no talk! What have you been up to?',
+  ],
+  poly: [
+    'Tell {other} I said hi 💞',
+    'I was just talking to {other} about you. All good things, promise.',
+    '{other} and I are arguing about the best pizza topping. You\'re the tiebreaker.',
+    'We should all hang out again soon. You, me and {other}. 💞',
+  ],
+};
+
+/* Break-ups. Ending things moves them to "Past connections" for good. */
+const BREAKUPS = {
+  gentle: { emoji: '🕊️', label: 'Let them down gently', blurb: 'Kind and honest. They\'ll be sad, but okay.',
+    say: [
+      'Hey {name}, I\'ve really liked getting to know you, but I don\'t think we\'re right for each other. I wanted to tell you honestly.',
+      'I need to be real with you: I don\'t feel the spark I was hoping for. You deserve someone who does.',
+    ],
+    reply: [
+      'Oh. 😔 Okay. Thank you for telling me instead of disappearing. That means a lot. Take care of yourself, {pname}.',
+      'That stings a little, not gonna lie. But I really appreciate the honesty. I hope you find what you\'re looking for 💛',
+      'I kind of felt it too, honestly. Thanks for being kind about it. Good luck out there, {pname}.',
+    ],
+    status: 'Ended gently' },
+  rude: { emoji: '🔥', label: 'Be blunt about it', blurb: 'Burn the bridge. They will not take it well.',
+    say: [
+      'Honestly? This isn\'t working and I\'m bored. Bye.',
+      'I\'ve been talking to people way more interesting than you. We\'re done.',
+    ],
+    reply: [
+      'Wow. Okay. You could\'ve just said it nicely, but sure. Bye, {pname}.',
+      '...Noted. Glad I found out who you are now instead of later.',
+      'Cool. Blocking you now. 🙃',
+    ],
+    status: 'Burned the bridge' },
+  ghost: { emoji: '👻', label: 'Ghost them', blurb: 'Just stop answering. They\'ll text a couple of times, then give up.',
+    followups: [
+      'Hey, everything okay? 👀',
+      'Guess you\'re busy. I\'ll leave you alone.',
+      'Okay. I get it. Wish you\'d just told me, though.',
+    ],
+    status: 'Ghosted' },
+};
+
+/* Daily streak: come back every day for growing sparkle rewards. */
+const STREAK = { base: 5, perDay: 5, max: 50 };
+
+/* Polycule: you can date more than one person, and they know about each other.
+   These relationships count as "already partnered" for unlocking a polycule. */
+const POLY_OK = ['dating', 'partnered', 'polycule', 'qpr'];
+
+/* Group hangouts with two people from your polycule. {name} = the person
+   whose profile you started from, {other} = the second person. */
+const HANGOUTS = [
+  { id: 'game', name: 'Board game night', emoji: '🎲', colors: ['#fbc2eb', '#a6c1ee'], beats: [
+    { text: '{name} and {other} are setting up a board game on the living room floor, already bickering about the rules.', choices: [
+      { tone: 'sweet', text: 'I\'ll be the referee. Snacks for whoever plays fair.', result: 'They both immediately start playing suspiciously fair.' },
+      { tone: 'witty', text: 'Rules are a suggestion. I\'m making up my own.', result: '{other} gasps. {name} is laughing too hard to object.' },
+      { tone: 'bold',  text: 'Teams. Me and {other} against you, {name}.', result: '{name} accepts the challenge with a dramatic glare.' }] },
+    { text: 'Halfway through, {other} rests {otheir} head on your shoulder and {name} catches your eye across the board.', choices: [
+      { tone: 'sweet', text: 'Reach over and squeeze {name}\'s hand too.', result: 'Nobody says anything. Nobody needs to.' },
+      { tone: 'witty', text: '"Is this a strategy? Because it\'s working."', result: 'They both crack up, and the game is officially forgotten.' },
+      { tone: 'bold',  text: '"I\'m the luckiest person at this table."', result: '{name} throws a cushion at you. {other} agrees out loud.' }] },
+    { text: 'It\'s late. The game is a mess of cards and crumbs and nobody wants to clean up.', choices: [
+      { tone: 'sweet', text: 'Pull a blanket over all three of you.', result: 'You fall asleep in a warm, tangled pile.' },
+      { tone: 'witty', text: '"Same time next week? I demand a rematch."', result: '"Obviously," they say at the same time, then laugh.' },
+      { tone: 'bold',  text: '"Stay. Both of you."', result: 'They look at each other, then at you. They stay.' }] },
+  ] },
+  { id: 'picnic', name: 'Picnic in the park', emoji: '🧺', colors: ['#d4fc79', '#96e6a1'], beats: [
+    { text: 'You spread out a blanket. {name} brought fruit. {other} brought eleven kinds of cheese.', choices: [
+      { tone: 'sweet', text: 'Thank them both for planning this.', result: '{other} goes pink. {name} pretends not to be pleased.' },
+      { tone: 'witty', text: '"Eleven cheeses. I\'ve never felt so loved."', result: '{other} bows. {name} rolls {ctheir} eyes fondly.' },
+      { tone: 'bold',  text: 'Feed {name} a strawberry, then {other} one too.', result: 'Fair is fair. Both of them are grinning.' }] },
+    { text: 'A frisbee lands on your blanket. Some kids want it back.', choices: [
+      { tone: 'sweet', text: 'Toss it back gently and wave.', result: 'The kids wave back. {name} calls you a softie.' },
+      { tone: 'witty', text: 'Challenge the kids to a match. Polycule vs. the children.', result: 'You lose badly. It\'s the best part of the day.' },
+      { tone: 'bold',  text: 'Throw it impressively far. Show off a little.', result: '{other} whistles. {name} applauds.' }] },
+    { text: 'The sun\'s going down. {other} is dozing, {name} is drawing shapes on your palm.', choices: [
+      { tone: 'sweet', text: '"I love this. I love you two."', result: 'Neither of them can stop smiling.' },
+      { tone: 'witty', text: '"Okay, who\'s carrying the cheese home?"', result: '{other} wakes up just to say "not me."' },
+      { tone: 'bold',  text: '"Let\'s make this a tradition."', result: 'They both agree before you finish the sentence.' }] },
+  ] },
+  { id: 'karaoke', name: 'Karaoke night', emoji: '🎤', colors: ['#a18cd1', '#fbc2eb'], beats: [
+    { text: 'The karaoke bar is loud and glittery. {name} is already flipping through the song book.', choices: [
+      { tone: 'sweet', text: 'Pick a duet for {name} and {other}.', result: 'They sing it terribly and with total commitment.' },
+      { tone: 'witty', text: 'Sign all three of you up for a power ballad.', result: 'The crowd is not ready. Neither are you.' },
+      { tone: 'bold',  text: 'Go first. Solo. Own the stage.', result: '{other} screams your name like you\'re a rock star.' }] },
+    { text: 'Between songs, {other} leans in: "I\'ve never seen {name} this happy. That\'s you, you know."', choices: [
+      { tone: 'sweet', text: '"It\'s you too. It\'s all three of us."', result: '{other} grins and doesn\'t argue.' },
+      { tone: 'witty', text: '"That\'s just the stage lights."', result: '"Sure," {other} says. "The stage lights."' },
+      { tone: 'bold',  text: 'Pull them both onto the dance floor.', result: 'Somebody is definitely filming. Nobody cares.' }] },
+    { text: 'Last song of the night. The DJ asks if anyone has a request.', choices: [
+      { tone: 'sweet', text: 'Request something slow and dance with both of them.', result: 'You sway together, a little off-beat, perfectly happy.' },
+      { tone: 'witty', text: 'Request the most chaotic song you know.', result: 'You leave with sore throats and zero regrets.' },
+      { tone: 'bold',  text: 'Dedicate a song to "my two favorite people."', result: 'The whole bar goes "awww." Your people blush.' }] },
+  ] },
 ];
 
 /* ---------- Relationships ----------
@@ -481,8 +643,10 @@ const RELATIONSHIPS = [
     reply: 'So we\'re... dating? 🥹 Yes. Obviously yes.' },
   { id: 'fwb',       label: 'Friends with benefits', emoji: '😏', min: 16, dates: 1, heat: 4, adult: true,
     reply: 'Oh? 😏 I\'m in. No complicated feelings. (Probably.)' },
-  { id: 'busy',      label: 'Gettin\' busy',          emoji: '🔥', min: 24, dates: 2, heat: 5, adult: true,
+  { id: 'busy',      label: 'Ducking',               emoji: '🦆', min: 24, dates: 2, heat: 5, adult: true,
     reply: '🔥 Well. I am NOT complaining.' },
+  { id: 'polycule',  label: 'Polycule',              emoji: '💞', min: 14, dates: 1, heat: 3, poly: true,
+    reply: 'Part of the polycule? 💞 I love that. The group chat is going to be chaos.' },
   { id: 'partnered', label: 'Partnered',             emoji: '💍', min: 30, dates: 3, heat: 5,
     reply: 'Partners. 💍 I really, really like the sound of that.' },
 ];
@@ -635,7 +799,7 @@ const SPICY_REACTIONS = {
    Gifts and relationship changes are always allowed. */
 const TIME_GATE = {
   energy: 6,                 // per visit
-  costs: { chat: 1, game: 2, date: 3 },
+  costs: { chat: 1, game: 2, date: 3, story: 2, hangout: 3 },
   restMinutes: 8,
   skipCost: 15,              // ✨ to skip the wait
   signoff: [
