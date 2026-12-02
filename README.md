@@ -41,6 +41,7 @@ Free on the web. In the iPhone and Android apps they're one-time in-app purchase
 - **🎡 Date Pack** (`date-pack.js`): 8 more dates: mini golf, amusement park, aquarium, cooking class, stargazing, roller rink, pottery class, escape room.
 - **🐺 Monster Pack** (`monster-pack.js`): werewolf, merfolk, vampire, fae, ghost, gargoyle, siren and centaur. Each comes as a guy, a girl, or nonbinary (you pick per profile), with their own 4-chapter story.
 - **🌹 Dark Romance Pack** (`dark-pack.js`, 16+): mafia boss, MC member, outlaw, bodyguard, retired assassin, shadow prince, sworn rival and masked vigilante. Same guy / girl / nonbinary pick. Danger stays offscreen, and chapters tagged 🔪 Danger & crime are skipped if you turn that topic off.
+- **🕹️ Games Pack** (`games-pack.js`, `games-pack.css`): three more game dates (Rock Paper Scissors, How Well Do You Know Me?, Sea Battle) and two solo sparkle puzzles on the Earn screen (Sweet Swap, Heart Drop).
 - **🔥 Heat Pack** (18+, coming soon): the 5th pepper. Longer, more intimate scenes, slow burns and morning-afters. A draft lives in `heat-pack.js` but isn't loaded yet.
 
 ## Pacing
@@ -61,7 +62,7 @@ Up to 3 profiles, each its own persona with its own matches. Progress is saved i
 | `style.css` | All the styling |
 | `data.js` | Characters, chat lines, dates, relationships, consent lines, hangouts, break-ups and other content |
 | `stories.js` | The 4-chapter storyline for every character |
-| `monster-pack.js`, `date-pack.js` | The add-on packs |
+| `monster-pack.js`, `date-pack.js`, `dark-pack.js`, `games-pack.js` + `games-pack.css` | The add-on packs |
 | `heat-pack.js` | Draft of the future 18+ Heat Pack (not loaded) |
 | `app.js` | The game logic and screens |
 | `native.js` | Phone-app features (notifications, haptics, purchases); does nothing on the web |

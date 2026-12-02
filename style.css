@@ -545,6 +545,7 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .pack > .btn.slim, .pack > .cost { flex: 1 1 100%; width: auto; margin-top: 2px; text-align: center; }
 .pack > .btn.slim { padding: 10px 14px; }
 .pack.dp { --a: #fbd786; --b: #f7797d; }
+.pack.gp-pack { --a: #a1ffce; --b: #faffd1; }
 .pack.kp { --a: #4a1028; --b: #1d1030; color: #fbe9f0; }
 
 .fav.new { background: rgba(255, 255, 255, .85); color: #7a2a4a; }

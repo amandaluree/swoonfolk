@@ -7,6 +7,8 @@
   const PACK = typeof HEAT_PACK !== 'undefined' ? HEAT_PACK : null;
   const MONSTERS = typeof MONSTER_PACK !== 'undefined' && Array.isArray(MONSTER_PACK.creatures) ? MONSTER_PACK : null;
   const DATES = typeof DATE_PACK !== 'undefined' && DATE_PACK.venues ? DATE_PACK : null;
+  const GPACK = typeof GAMES_PACK !== 'undefined' && GAMES_PACK.games ? GAMES_PACK : null;
+  let gpRun = null; // the Games Pack game on screen: { view, el, inst }
   // phone features from native.js; everything no-ops on the website
   const NATIVE = window.Native || { isNative: false, storeReady: false, haptic() {}, askNotifications: async () => false };
   // Date Pack venues join VENUES (so past dates always resolve) but are only offered once unlocked
@@ -649,7 +651,10 @@
   }
 
   /* ---------- rendering ---------- */
-  function go(next) { view = next; render(); }
+  function go(next) {
+    if (gpRun && gpRun.view !== next) { gpRun.inst.destroy(); gpRun = null; } // leaving a Games Pack game
+    view = next; render();
+  }
   let lastKey = '';
   function render() {
     const r = RENDER[view.screen];
@@ -657,7 +662,12 @@
     const keepScroll = key === lastKey ? $screen.scrollTop : 0;
     lastKey = key;
     $screen.className = 'screen screen-' + view.screen;
+    // a running Games Pack game owns its own DOM and timers: lift it out and put it back
+    const live = gpRun && gpRun.view === view ? gpRun.el : null;
+    if (live) live.remove();
     $screen.innerHTML = r();
+    const slot = document.getElementById('gp-slot');
+    if (slot) { if (live) slot.replaceWith(live); else mountPackGame(slot); }
     $screen.scrollTop = keepScroll;
     state.lastActive = now();
     const msgs = document.getElementById('msgs');
@@ -689,6 +699,7 @@
     details: renderDetailsEdit,
     gamePick: renderGamePick,
     game: renderGame,
+    pgame: renderPGame,
     memories: renderMemories,
     breakup: renderBreakup,
     pass: renderPass,
@@ -867,11 +878,12 @@
   }
   /* ----- add-on packs: free toggles on the web, one-time purchases in the phone app ----- */
   let packPrices = {}, storeBusy = false;
-  const PACK_NAMES = { datePack: 'Date Pack', ...Object.fromEntries(CAST_PACKS.map(p => [p.key, p.name])) };
+  const PACK_NAMES = { datePack: 'Date Pack', gamesPack: 'Games Pack', ...Object.fromEntries(CAST_PACKS.map(p => [p.key, p.name])) };
   function grantPacks(list, announce) {
     for (const k of list) {
       if (CAST_BY_KEY[k]) unlockCast(k);
       else if (k === 'datePack' && DATES && !state.datePack) { state.datePack = true; save(); }
+      else if (k === 'gamesPack' && GPACK && !state.gamesPack) { state.gamesPack = true; save(); }
     }
     if (announce) render();
   }
@@ -886,7 +898,11 @@
     storeBusy = true; render();
     const ok = await NATIVE.buy(k);
     storeBusy = false;
-    if (ok) { grantPacks([k], true); if (k === 'datePack') toast(null, '🎡 Date Pack unlocked', 'New dates are on the date list.', () => {}); }
+    if (ok) {
+      grantPacks([k], true);
+      if (k === 'datePack') toast(null, '🎡 Date Pack unlocked', 'New dates are on the date list.', () => {});
+      if (k === 'gamesPack') toast(null, '🕹️ Games Pack unlocked', 'New game dates, plus Sweet Swap and Heart Drop on the Earn screen.', () => {});
+    }
     else render(); // cancelled or failed: nothing changes
   }
   async function restorePacks() {
@@ -1425,7 +1441,9 @@
         <div class="who"><b>Earn sparkles</b><small>Spend them on gifts</small></div>${wallet()}</header>
       <div class="earn-list">
         <button class="earn-card" data-act="gamePick" style="--a:#fbc2eb;--b:#a6c1ee">
-          <span class="e-emoji">🎲</span><div><b>Game date</b><small>Four in a Row or Checkers against one of your matches.</small></div><span class="cost">up to ✨ ${GAME_REWARDS.win.sparkles}</span></button>
+          <span class="e-emoji">🎲</span><div><b>Game date</b><small>${state.gamesPack && GPACK ? 'Four in a Row, Checkers, Rock Paper Scissors, the quiz or Sea Battle' : 'Four in a Row or Checkers'} against one of your matches.</small></div><span class="cost">up to ✨ ${GAME_REWARDS.win.sparkles}</span></button>
+        ${packGames('solo').map(g => `<button class="earn-card" data-act="playPack" data-arg="${g.id}" style="--a:#ffd6a5;--b:#fdffb6">
+          <span class="e-emoji">${g.emoji}</span><div><b>${g.name}</b><small>${esc(g.blurb)}</small></div><span class="cost">up to ✨ 40</span></button>`).join('')}
         <button class="earn-card" data-act="playMemory" style="--a:#ff9a9e;--b:#fad0c4">
           <span class="e-emoji">🃏</span><div><b>Memory Match</b><small>Flip cards, find the pairs. Fewer moves = more sparkles.</small></div><span class="cost">up to ✨ 40</span></button>
         <button class="earn-card" data-act="playScramble" style="--a:#a18cd1;--b:#fbc2eb">
@@ -1531,17 +1549,89 @@
             <button class="new-match ${id === sel ? 'sel' : ''} ${resting(state.matches[id]) ? 'away' : ''}" data-act="gameWho" data-arg="${id}">${avatar(CHAR[id], 56)}<span>${resting(state.matches[id]) ? '💤 ' : ''}${CHAR[id].name}</span></button>`).join('')}</div>
           ${sel && resting(state.matches[sel]) ? `<p class="hint center">💤 ${CHAR[sel].name} is away for ${restClock(state.matches[sel])}. Pick someone else, or wait.</p>` : ''}
           <h4 class="label">Pick a game</h4>
-          <div class="earn-list flush">${GAMES.map(g => `
+          <div class="earn-list flush">${dateGames().map(g => `
             <button class="earn-card" data-act="startGame" data-arg="${g.id}" ${sel && !resting(state.matches[sel]) ? '' : 'disabled'} style="--a:#ffd3e1;--b:#e3d5ff">
               <span class="e-emoji">${g.emoji}</span><div><b>${g.name}</b><small>${g.blurb}</small></div>
               <span class="cost">✨ ${GAME_REWARDS.lose.sparkles}–${GAME_REWARDS.win.sparkles}</span></button>`).join('')}
           </div>
+          ${GPACK && !state.gamesPack ? `<div class="packs" style="margin-top:12px">${gamesPackCard()}</div>` : ''}
           <p class="hint center">Win for ✨ ${GAME_REWARDS.win.sparkles}. Lose and you still get ✨ ${GAME_REWARDS.lose.sparkles}, and they like you a little more for being a good sport.</p>`
         : `<div class="empty">Match with someone first, then challenge them to a game.</div>`}
       </div>`;
   }
 
+  /* ----- Games Pack (games-pack.js): five more games that draw themselves ----- */
+  const packGames = mode => GPACK && state.gamesPack ? GPACK.games.filter(g => g.mode === mode) : [];
+  const dateGames = () => GAMES.concat(packGames('vs'));
+  const anyGame = gid => GAMES.find(x => x.id === gid) || (GPACK && GPACK.games.find(x => x.id === gid));
+  function gamesPackCard() {
+    return `<div class="pack gp-pack">
+      <span class="p-emoji" aria-hidden="true">${GPACK.games.slice(0, 3).map(g => g.emoji).join('')}</span>
+      <div><b>Games Pack</b><small>${GPACK.games.map(g => esc(g.name)).join(', ')}. Three new game dates and two solo puzzles for sparkles.</small></div>
+      ${state.gamesPack ? '<span class="cost">Unlocked</span>' : packButton('gamesPack')}</div>`;
+  }
+  function quizPartner(c) {
+    return { name: c.name, archetype: c.archetype, job: c.job, age: c.age,
+      hobbies: (c.hobbies || []).map(h => HOBBY[h] ? HOBBY[h].label : h),
+      venue: VENUES[c.venue] ? VENUES[c.venue].name : '', favGift: GIFT[FAV_GIFTS[c.id]] ? GIFT[FAV_GIFTS[c.id]].name : '' };
+  }
+  function quizPool() {
+    const cs = Object.values(CHAR);
+    return { jobs: cs.map(c => c.job), ages: cs.map(c => c.age), hobbies: HOBBIES.map(h => h.label),
+      venues: Object.values(VENUES).map(v => v.name), gifts: GIFTS.map(g => g.name) };
+  }
+  function startPackGame(gid, solo) {
+    if (!solo) { const id = view.id; if (!id || !state.matches[id] || resting(state.matches[id])) return; spend(id, 'game'); }
+    go({ screen: 'pgame', solo: !!solo, id: solo ? null : view.id, game: gid, over: null,
+      back: solo ? (view.screen === 'pgame' ? view.back : view) : view.back, // solo games return to the Earn screen
+      line: solo ? '' : fill(pick(GAME_LINES.start), ctxFor(CHAR[view.id])) });
+  }
+  function mountPackGame(slot) {
+    const v = view, c = v.solo ? null : CHAR[v.id];
+    const el = document.createElement('div');
+    slot.replaceWith(el);
+    const inst = GPACK.mount(v.game, el, {
+      partner: c ? quizPartner(c) : undefined, pool: quizPool(),
+      reducedMotion: !!state.reduceMotion || matchMedia('(prefers-reduced-motion: reduce)').matches,
+      haptic: () => NATIVE.haptic('light'),
+      say: text => { v.line = text; const b = document.getElementById('gp-say'); if (b && view === v) b.textContent = text; },
+      done: res => {
+        if (view !== v || v.over) return;
+        if (v.solo) {
+          v.over = res; state.sparkles += res.sparkles || 0;
+          if (res.sparkles) NATIVE.haptic('medium');
+          save(); render();
+        } else finishGame(res);
+      },
+    });
+    gpRun = { view: v, el, inst };
+  }
+  function renderPGame() {
+    const v = view, game = anyGame(v.game), c = v.solo ? null : CHAR[v.id];
+    let bottom = '';
+    if (v.solo && v.over) {
+      bottom = `<div class="win"><b>${game.emoji} ${v.over.score} points</b><span>+✨ ${v.over.sparkles}</span>
+        <div class="btn-row"><button class="btn soft" data-act="gameBack">Done</button><button class="btn primary" data-act="playPack" data-arg="${v.game}">Play again</button></div></div>`;
+    } else if (!v.solo && v.over) {
+      const r = GAME_REWARDS[v.over];
+      const title = { win: '🏆 You won!', lose: `${c.name} won!`, draw: '🤝 It\'s a draw' }[v.over];
+      bottom = `<div class="win"><b>${title}</b><span>+✨ ${r.sparkles} · +${r.affection} 💗</span>
+        <div class="btn-row"><button class="btn soft" data-act="openChat" data-arg="${c.id}">Back to chat</button>${resting(state.matches[c.id])
+          ? `<button class="btn primary" disabled>💤 ${c.name} needs a break</button>`
+          : `<button class="btn primary" data-act="startGame" data-arg="${v.game}">Rematch</button>`}</div></div>`;
+    } else if (!v.solo) bottom = '<button class="btn ghost" data-act="resign">Forfeit</button>';
+    return `
+      <header class="chat-head"><button class="back" data-act="${v.solo ? 'gameBack' : 'openChat'}" ${c ? `data-arg="${c.id}"` : ''} aria-label="Back">‹</button>
+        <div class="who"><b>${game.emoji} ${game.name}</b><small>${c ? `vs ${c.name}` : 'Solo · earn sparkles'}</small></div>${wallet()}</header>
+      <div class="game"${c ? ` style="--them:${c.colors[0]}"` : ''}>
+        ${c ? `<div class="say">${avatar(c, 38)}<div class="bubble" id="gp-say">${esc(v.line)}</div></div>` : ''}
+        <div id="gp-slot"></div>
+        ${bottom}
+      </div>`;
+  }
+
   function startGame(gameId) {
+    if (GPACK && GPACK.games.some(g => g.id === gameId)) return startPackGame(gameId, false);
     const id = view.id;
     if (!id || !state.matches[id] || resting(state.matches[id])) return;
     spend(id, 'game');
@@ -1583,11 +1673,15 @@
 
   function finishGame(result) {
     const v = view, id = v.id, c = CHAR[id], m = state.matches[id];
+    if (gpRun && gpRun.view === v) { // freeze a pack game (e.g. on forfeit)
+      gpRun.inst.destroy();
+      gpRun.el.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    }
     v.over = result; v.thinking = false;
     const r = GAME_REWARDS[result];
     state.sparkles += r.sparkles;
     if (m) {
-      const game = GAMES.find(x => x.id === v.game);
+      const game = anyGame(v.game);
       const how = { win: 'you won!', lose: `${c.name} won!`, draw: 'a draw!' }[result];
       m.log.push({ from: 'sys', text: `${game.emoji} You played ${game.name}: ${how}` });
       remember(id, game.emoji, `${game.name} night`, cap(how));
@@ -2052,6 +2146,7 @@
               <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
               <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
               ${state.datePack ? '<span class="cost">Unlocked</span>' : packButton('datePack')}</div>` : ''}
+            ${GPACK ? gamesPackCard() : ''}
             ${CAST_PACKS.map(cp => `<div class="pack ${cp.cls}">
               <span class="p-emoji" aria-hidden="true">${cp.data.creatures.slice(0, 3).map(t => t.emoji).join('')}</span>
               <div><b>${esc(cp.name)}${cp.minAge >= 16 ? ' · 16+' : ''}</b><small>${esc(cp.blurb(cp.data.creatures.length))}</small></div>
@@ -2243,6 +2338,7 @@
     gameWho(id) { view.id = id; render(); },
     gameBack() { go(view.back || { screen: 'home' }); },
     startGame(g) { startGame(g); },
+    playPack(g) { if (packGames('solo').some(x => x.id === g)) startPackGame(g, true); },
     c4(col) { c4Play(Number(col)); },
     ck(arg) { ckClick(arg); },
     resign() { if (!view.over && confirm('Forfeit this game?')) finishGame('lose'); },

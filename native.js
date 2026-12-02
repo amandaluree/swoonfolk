@@ -19,6 +19,7 @@
     datePack:    { entitlement: 'date_pack',    product: 'swoonfolk.datepack' },
     monsterPack: { entitlement: 'monster_pack', product: 'swoonfolk.monsterpack' },
     darkPack:    { entitlement: 'dark_pack',    product: 'swoonfolk.darkpack' },
+    gamesPack:   { entitlement: 'games_pack',   product: 'swoonfolk.gamespack' },
   };
 
   const Native = {
