@@ -145,6 +145,7 @@ h1, h2, h3, h4 { margin: 0; }
 .progress { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--pink), var(--purple)); transition: width .3s; }
 .ob-body { flex: 1; }
+.onboard > .btn.big { margin-top: 24px; } /* breathing room under the last options (e.g. Dream first date) */
 .ob-body h2 { font-size: 28px; font-weight: 900; }
 .field { width: 100%; font: inherit; font-size: 20px; padding: 14px 18px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); outline: none; }
 .field:focus { border-color: var(--pink-2); }
