@@ -10,7 +10,7 @@ workflows:
       app_store_connect: Codemagic   # the name of the App Store Connect API key in Codemagic (Integrations → Developer Portal)
     environment:
       xcode: latest
-      node: 22
+      node: 24   # Capacitor 9's CLI needs Node 24+
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.swoonfolk.app
@@ -41,7 +41,7 @@ workflows:
     name: Android → Play (internal testing)
     max_build_duration: 60
     environment:
-      node: 22
+      node: 24   # Capacitor 9's CLI needs Node 24+
       java: 21
       android_signing:
         - swoonfolk_upload_key                # the keystore name you upload in Codemagic
