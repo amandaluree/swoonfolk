@@ -18,8 +18,8 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
 
 ## Spice, consent and boundaries
 
-- **You pick the spice level**, from 🌱 0 to 🌶️×5. Chats use whichever is lower: your level or the relationship's maximum. 1 pepper is hand holding, hugs and kisses. Above 1 requires confirming you're 18+. Levels up to 4 stay non-graphic and fade to black.
-- **5 peppers needs the Heat Pack**, an 18+ add-on loaded from `heat-pack.js` (see below).
+- **You pick the spice level**, from 🌱 0 to 🌶️×5. Chats use whichever is lower: your level or the relationship's maximum. 1 pepper is hand holding, hugs and kisses. Above 1 requires confirming you're 18+. Every level stays non-graphic and fades to black.
+- **5 peppers needs the Heat Pack**, an 18+ add-on loaded from `heat-pack.js`: late-night conversations and steamier date endings (see below).
 - **They ask first.** Before things get spicier with someone, they check in. Say no and they respect it, and won't ask again until after your next date.
 - **Topics I'd rather skip**: pick topics (bodies, drinking, family, exes, work stress, health) in your profile. Matches won't bring them up, and story chapters about them are skipped.
 
@@ -48,7 +48,7 @@ No build step and no dependencies. Serve the folder with any static server, or u
 
 ### About the Heat Pack
 
-`heat-pack.js` is where explicit 5-pepper content goes: extra chat questions, reactions, and end-of-date scenes that replace the fade-to-black. Anything left empty falls back to the regular content. Apple's App Store and Google Play don't allow explicit sexual content, so keep this file for the web version only. If the file isn't loaded, the game hides the 5th pepper automatically.
+`heat-pack.js` holds the 5-pepper content: extra chat questions, reactions, and a longer, steamier end-of-date scene. It stays non-graphic and fades to black at the key moment, so it fits App Store and Google Play rules for a 17+ / Mature app, and it's planned as a paid add-on there. The rules for adding more are at the top of the file. Apple and Google reject explicit sexual content, so keep anything you add on the same side of that line. If the file isn't loaded, the game hides the 5th pepper automatically.
 
 ## Adding a character
 

@@ -497,3 +497,22 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 :focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+/* Monster Pack */
+.av .cr { place-self: end center; margin-bottom: 3%; font-size: calc(var(--s) * .26); line-height: 1; background: rgba(20, 10, 30, .55); border-radius: 999px; padding: 2px 6px; font-weight: 400; }
+.packs { display: flex; flex-direction: column; gap: 10px; }
+.pack { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: linear-gradient(135deg, var(--a), var(--b)); color: #1d1030; }
+.pack.mp { --a: #c3a6ff; --b: #7fd1c7; }
+.pack.hp { --a: #ffd3a5; --b: #fd6585; }
+.pack .p-emoji { font-size: 26px; }
+.pack div { flex: 1; min-width: 0; }
+.pack b { display: block; font-size: 15px; }
+.pack small { font-size: 12px; opacity: .85; line-height: 1.35; display: block; }
+.pack .btn.slim { padding: 8px 14px; flex: none; }
+.pack.dp { --a: #fbd786; --b: #f7797d; }
+.fav.new { background: rgba(255, 255, 255, .85); color: #7a2a4a; }
+.creature-picks { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.cp-row { display: flex; align-items: center; gap: 8px; }
+.cp-name { flex: 1; min-width: 0; font-weight: 800; font-size: 14px; }
+.cp-met { color: var(--muted); font-weight: 700; }
+.seg.mini { flex: none; }
+.seg.mini button { padding: 5px 8px; font-size: 12px; flex: none; }

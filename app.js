@@ -4,11 +4,34 @@
 
   const SAVE_KEY = 'swoonfolk.v1';
   const OLD_KEYS = ['meetcute.v2', 'meetcute.v1']; // saves from before the rename
-  const STORY = typeof STORIES !== 'undefined' ? STORIES : {};
   const PACK = typeof HEAT_PACK !== 'undefined' ? HEAT_PACK : null;
+  const MONSTERS = typeof MONSTER_PACK !== 'undefined' && Array.isArray(MONSTER_PACK.creatures) ? MONSTER_PACK : null;
+  const DATES = typeof DATE_PACK !== 'undefined' && DATE_PACK.venues ? DATE_PACK : null;
+  // Date Pack venues join VENUES (so past dates always resolve) but are only offered once unlocked
+  if (DATES) Object.entries(DATES.venues).forEach(([k, v]) => { VENUES[k] = { ...v, pack: true }; });
+  const venueOpen = ([, v]) => !v.pack || state.datePack;
+  const STORY = { ...(typeof STORIES !== 'undefined' ? STORIES : {}) };
+  /* Monster Pack: each creature type comes in male / female / nonbinary versions
+     that share a personality and story. Each version becomes its own character. */
+  const CREATURE_TYPES = MONSTERS ? MONSTERS.creatures : [];
+  const CREATURES = [];
+  CREATURE_TYPES.forEach(t => Object.entries(t.variants).forEach(([g, v]) => {
+    const id = `${t.type}_${g}`, pr = PRONOUN_SETS[v.prUse || v.pronouns] || PRONOUN_SETS['they/them'];
+    const own = s => s.replace(/\{(name|[cC]they|[cC]them|[cC]their|[cC]theyre)\}/g, (m, k) => {
+      if (k === 'name') return v.name;
+      const val = pr[k.slice(1).toLowerCase()];
+      return k[0] === 'C' ? val.charAt(0).toUpperCase() + val.slice(1) : val;
+    });
+    CREATURES.push({ id, type: t.type, name: v.name, age: t.age, gender: g, pronouns: v.pronouns, prUse: v.prUse,
+      archetype: t.archetype, creature: v.creature || t.creature, hobbies: t.hobbies, venue: t.venue, emoji: v.emoji || t.emoji,
+      colors: v.colors || t.colors, job: own(t.job), bio: own(t.bio), opener: t.opener });
+    LOOKS[id] = v.look || {};
+    FAV_GIFTS[id] = t.favGift;
+    STORY[id] = t.stories;
+  }));
   const $screen = document.getElementById('screen');
   const $toast = document.getElementById('toast');
-  const CHAR = Object.fromEntries(CHARACTERS.map(c => [c.id, {
+  const CHAR = Object.fromEntries([...CHARACTERS, ...CREATURES].map(c => [c.id, {
     ...c,
     pr: PRONOUN_SETS[c.prUse || c.pronouns],
     img: AVATAR_API + '?' + new URLSearchParams({ seed: c.id, ...AVATAR_BASE, ...(LOOKS[c.id] || {}) }),
@@ -101,7 +124,8 @@
   function avatar(c, size = 48) {
     // emoji shows underneath as a fallback if the avatar image can't load (e.g. offline)
     return `<div class="av" style="--a:${c.colors[0]};--b:${c.colors[1]};--s:${size}px"><span>${c.emoji}</span>` +
-      `<img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.remove()"></div>`;
+      `<img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.remove()">` +
+      (c.creature && size >= 36 ? `<b class="cr" title="${esc(c.creature)}" aria-label="${esc(c.creature)}">${c.emoji}</b>` : '') + `</div>`;
   }
   function hearts(aff) {
     const n = Math.max(0, Math.min(5, Math.round(aff / 5)));
@@ -191,8 +215,8 @@
       </div>` : view.packAsk ? `
       <div class="age-card pack-card">
         <b>🔥 Heat Pack · 18+</b>
-        <p>5 peppers comes with the Heat Pack: explicit scenes for adults that don't fade to black. It only shows up with people you're "Ducking" 🦆 or Partnered to, and they always check in first.</p>
-        <p class="hint">On the app stores this will be a paid add-on. On the web it's free for now.</p>
+        <p>5 peppers comes with the Heat Pack: ${PACK ? PACK.talk.length : 0} new late-night conversations and steamier date endings that linger longer before the fade to black. It only shows up with people you're "Ducking" 🦆 or Partnered to, and they always check in first.</p>
+        <p class="hint">Adults only. On the app stores this will be a paid add-on. On the web it's free for now.</p>
         <div class="btn-row"><button class="btn soft" data-act="packNo">Not now</button><button class="btn primary" data-act="packYes">Unlock Heat Pack</button></div>
       </div>` : '';
     const levels = PACK ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4];
@@ -695,6 +719,7 @@
     state.profile = { look: d.look, name: d.name.trim(), gender: d.gender, genderLabel, pronouns: pronounLabel, pr,
       interests: d.interests, hobbies: d.hobbies, vibe: d.vibe, details: { ...d.details }, skipTopics: [] };
     state.queue = findMatches(state.profile).slice(0, matchLimit(state.profile));
+    addCreatures();
     save();
     go({ screen: 'searching' });
     setTimeout(() => { go({ screen: 'home' }); startDrip(); }, 2400);
@@ -713,6 +738,56 @@
         + (spot && c.venue === spot ? 1 : 0) - (elsewhere.has(c.id) ? 20 : 0) + Math.random() }))
       .sort((a, b) => b.s - a.s)
       .map(x => x.id);
+  }
+
+  /* ----- Monster Pack: creatures join the active profile's queue as bonus matches,
+     on top of the usual limit, skipping any your other profiles already met ----- */
+  const typeOf = id => CHAR[id] && CHAR[id].type;
+  // which version of each creature this profile wants: 'male' | 'female' | 'nonbinary' | 'off'
+  function creaturePref(t, i) {
+    const p = state.profile, prefs = p.creatures = p.creatures || {};
+    if (!prefs[t.type]) {
+      const opts = ['female', 'male', 'nonbinary'].filter(g => p.interests.includes(g) && t.variants[g]);
+      prefs[t.type] = opts.length ? opts[i % opts.length] : 'off';
+    }
+    return prefs[t.type];
+  }
+  function metType(type) { // already matched / queued on this profile
+    return [...state.order, ...state.queue].find(id => typeOf(id) === type);
+  }
+  function addCreatures() {
+    if (!state.monsterPack || !state.profile) return 0;
+    const elsewhere = new Set();
+    state.slots.forEach((s, i) => { if (i !== state.active) Object.keys(s.matches).concat(s.queue).forEach(id => elsewhere.add(id)); });
+    let n = 0;
+    CREATURE_TYPES.forEach((t, i) => {
+      const g = creaturePref(t, i);
+      if (g === 'off' || metType(t.type)) return;
+      const id = `${t.type}_${g}`;
+      if (elsewhere.has(id) || !CHAR[id]) return;
+      state.queue.push(id); n++;
+    });
+    return n;
+  }
+  function setCreature(arg) {
+    const [type, g] = arg.split(':');
+    const met = metType(type);
+    if (met && state.matches[met]) return; // you've already matched this one
+    state.queue = state.queue.filter(id => typeOf(id) !== type);
+    state.profile.creatures[type] = g;
+    const n = addCreatures();
+    save(); render();
+    if (n) startDrip();
+  }
+  function unlockMonsters() {
+    if (!MONSTERS || state.monsterPack) return;
+    state.monsterPack = true;
+    const n = addCreatures();
+    save(); render();
+    if (n) {
+      toast(CHAR[state.queue[state.queue.length - n]], `🐺 Monster Pack unlocked`, `${n} creature${n > 1 ? 's are' : ' is'} checking out your profile…`, () => go({ screen: 'home' }));
+      startDrip();
+    }
   }
 
   /* ----- profile details: more info = more potential matches ----- */
@@ -738,7 +813,7 @@
         if (f.type === 'text') input = `<textarea class="field sm" data-field="d_${f.key}" maxlength="${f.max}" rows="3" placeholder="${esc(f.placeholder)}">${esc(v)}</textarea>`;
         else if (f.type === 'line') input = `<input class="field sm" data-field="d_${f.key}" maxlength="${f.max}" placeholder="${esc(f.placeholder)}" value="${esc(v)}">`;
         else {
-          const opts = f.venues ? Object.entries(VENUES).map(([k, ven]) => [k, `${ven.emoji} ${ven.name}`]) : f.options.map(o => [o, o]);
+          const opts = f.venues ? Object.entries(VENUES).filter(([, v]) => !v.pack).map(([k, ven]) => [k, `${ven.emoji} ${ven.name}`]) : f.options.map(o => [o, o]);
           input = `<div class="chips">${opts.map(([val, label]) =>
             `<button class="chip ${v === val ? 'on' : ''}" data-act="pickDetail" data-arg="${f.key}:${esc(val)}">${esc(label)}</button>`).join('')}</div>`;
         }
@@ -754,7 +829,7 @@
   function saveDetails() {
     const p = state.profile;
     p.details = { ...view.details };
-    const have = state.order.length + state.queue.length;
+    const have = [...state.order, ...state.queue].filter(id => !CHAR[id].creature).length; // creatures are bonus matches
     const extra = findMatches(p, [...state.order, ...state.queue]).slice(0, Math.max(0, matchLimit(p) - have));
     state.queue.push(...extra);
     save();
@@ -1372,7 +1447,7 @@
     return `
       <div class="cprof" style="--a:${c.colors[0]};--b:${c.colors[1]}">
         <button class="back light" data-act="openChat" data-arg="${c.id}" aria-label="Back">‹</button>
-        <div class="cprof-hero">${avatar(c, 110)}<h2>${c.name}, ${c.age}</h2><p>${c.pronouns} · ${esc(c.job)}</p></div>
+        <div class="cprof-hero">${avatar(c, 110)}<h2>${c.name}, ${c.age}</h2><p>${c.pronouns}${c.creature ? ` · ${c.emoji} ${esc(c.creature)}` : ''} · ${esc(c.job)}</p></div>
         <div class="card">
           <p class="bio">“${esc(c.bio)}”</p>
           <h4>Into</h4>
@@ -1473,12 +1548,16 @@
     return `
       <header class="chat-head"><button class="back" data-act="openChat" data-arg="${c.id}" aria-label="Back">‹</button>
         <div class="who"><b>Where to?</b><small>Your date with ${c.name}</small></div></header>
-      <div class="venues">${Object.entries(VENUES).map(([k, v]) => `
+      <div class="venues">${Object.entries(VENUES).filter(venueOpen).map(([k, v]) => `
         <button class="venue" data-act="startDate" data-arg="${k}" style="--a:${v.colors[0]};--b:${v.colors[1]}">
           <span class="v-emoji">${v.emoji}</span><b>${v.name}</b><small>${v.blurb}</small>
-          ${k === c.venue ? `<span class="fav">${c.name} loves this place</span>` : ''}
+          ${k === c.venue ? `<span class="fav">${c.name} loves this place</span>` : v.pack ? '<span class="fav new">Date Pack</span>' : ''}
         </button>`).join('')}
-      </div>`;
+      </div>
+      ${DATES && !state.datePack ? `<div class="pad"><div class="pack dp">
+        <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
+        <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
+        <button class="btn primary slim" data-act="unlockDates">Unlock</button></div></div>` : ''}`;
   }
 
   /* ----- the date ----- */
@@ -1601,6 +1680,34 @@
             return `<button class="chip ${on ? 'on skip' : ''}" data-act="toggleSkip" data-arg="${t.id}" aria-pressed="${on}">${on ? '🚫' : t.emoji} ${t.label}</button>`;
           }).join('')}</div>
         </div>
+        ${PACK || MONSTERS || DATES ? `<div class="card">
+          <h4>Add-on packs</h4>
+          <p class="hint" style="margin:0 0 10px">Free on the web for now. These will be paid add-ons in the app stores.</p>
+          <div class="packs">
+            ${DATES ? `<div class="pack dp">
+              <span class="p-emoji" aria-hidden="true">${Object.values(DATES.venues).slice(0, 3).map(v => v.emoji).join('')}</span>
+              <div><b>Date Pack</b><small>${Object.keys(DATES.venues).length} more dates: ${Object.values(DATES.venues).map(v => esc(v.name)).join(', ')}.</small></div>
+              ${state.datePack ? '<span class="cost">Unlocked</span>' : '<button class="btn primary slim" data-act="unlockDates">Unlock</button>'}</div>` : ''}
+            ${MONSTERS ? `<div class="pack mp">
+              <span class="p-emoji" aria-hidden="true">${CREATURE_TYPES.slice(0, 3).map(t => t.emoji).join('')}</span>
+              <div><b>Monster Pack</b><small>${CREATURE_TYPES.length} creatures to date: ${CREATURE_TYPES.map(t => esc(t.creature.toLowerCase()) + 's').join(', ')}. Each with their own story.</small></div>
+              ${state.monsterPack ? '<span class="cost">Unlocked</span>' : '<button class="btn primary slim" data-act="unlockMonsters">Unlock</button>'}</div>
+            ${state.monsterPack ? `<div class="creature-picks">
+              <p class="hint" style="margin:0">Pick who you'd like to meet. Each creature comes as a guy, a girl or a nonbinary sweetheart.</p>
+              ${CREATURE_TYPES.map((t, i) => {
+                const cur = creaturePref(t, i), met = metType(t.type), matched = met && state.matches[met];
+                return `<div class="cp-row"><span class="cp-name">${t.emoji} ${esc(t.creature)}</span>${matched
+                  ? `<small class="cp-met">Matched with ${esc(CHAR[met].name)}</small>`
+                  : `<div class="seg mini" role="group" aria-label="${esc(t.creature)}">${[['male', 'Guy'], ['female', 'Girl'], ['nonbinary', 'NB'], ['off', 'Off']].filter(([g]) => g === 'off' || t.variants[g]).map(([g, l]) =>
+                    `<button class="${cur === g ? 'on' : ''}" data-act="setCreature" data-arg="${t.type}:${g}" aria-pressed="${cur === g}" title="${g === 'off' ? 'Skip' : esc(t.variants[g].name)}">${l}</button>`).join('')}</div>`}</div>`;
+              }).join('')}
+            </div>` : ''}` : ''}
+            ${PACK ? `<div class="pack hp">
+              <span class="p-emoji" aria-hidden="true">🔥</span>
+              <div><b>Heat Pack · 18+</b><small>5 peppers: late-night conversations and steamier date endings. Still fades to black.</small></div>
+              ${state.heatPack ? '<span class="cost">Unlocked</span>' : '<button class="btn primary slim" data-act="setSpice" data-arg="5">Unlock</button>'}</div>` : ''}
+          </div>
+        </div>` : ''}
         <div class="card">
           <h4>Appearance</h4>
           <div class="seg">${[['auto', '🌗 Auto'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([k, l]) =>
@@ -1711,6 +1818,9 @@
     packNo() { view.packAsk = false; render(); },
     packOff() { state.heatPack = false; if (state.spice > 4) state.spice = 4; save(); render(); },
     claimStreak() { claimStreak(); },
+    unlockMonsters() { unlockMonsters(); },
+    setCreature(arg) { setCreature(arg); },
+    unlockDates() { if (DATES) { state.datePack = true; save(); render(); } },
     playStory() { playStory(); },
     resumeStory() { const m = state.matches[view.id]; if (!busy && m.storyRun) storyAdvance(view.id, m); },
     memories(id) { go({ screen: 'memories', id }); },
@@ -1751,7 +1861,7 @@
       i = Number(i);
       if (i === state.active || !state.slots[i] || !state.slots[i].profile) return;
       stopDrip(); busy = false;
-      state.active = i; save();
+      state.active = i; addCreatures(); save();
       go({ screen: 'home' });
       startDrip();
     },

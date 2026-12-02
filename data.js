@@ -452,15 +452,15 @@ const GIFT_REACTIONS = {
 
 /* ---------- Spice level ----------
    The player picks 0–5 peppers. Anything above 1 requires confirming 18+.
-   Levels 0–4 stay non-graphic and fade to black. Level 5 needs the Heat Pack
-   (heat-pack.js), an 18+ add-on whose scenes don't fade to black. */
+   Everything stays non-graphic and fades to black. Level 5 needs the Heat
+   Pack (heat-pack.js), an 18+ add-on with steamier, longer scenes. */
 const SPICE_LEVELS = [
   { label: 'No spice',  desc: 'Wholesome chats. Dates end in hugs.' },
   { label: 'Mild',      desc: 'Hand holding, hugs and kisses.' },
   { label: 'Flirty',    desc: 'Suggestive flirting and teasing.', adult: true },
   { label: 'Steamy',    desc: 'Making out, wandering thoughts.', adult: true },
   { label: 'Sizzling',  desc: 'Bold, heated, very suggestive. Fades to black.', adult: true },
-  { label: 'On fire',   desc: 'Heat Pack only. No fade to black.', adult: true, pack: true },
+  { label: 'On fire',   desc: 'Heat Pack: the steamiest scenes, right up to the fade to black.', adult: true, pack: true },
 ];
 
 /* Things the player can ask not to talk about. Chat questions and story
