@@ -36,7 +36,7 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
 
 ## Add-on packs
 
-Free on the web. In the iPhone and Android apps they're one-time in-app purchases (with Restore purchases). They all live on the **🛍️ Dating packs** page: tap "See more dating packs" on the home screen, or "Dating packs" in your profile. Unlocked character packs fold into a compact card; tap it to open the panel where you pick who you meet.
+Unlock them with sparkles earned by playing (`PACK_COST` in `app.js`: Games Pack 500, Date Pack 750, character packs 1000; a second tap confirms). Once the store is live, the phone apps also sell them as one-time in-app purchases (with Restore purchases). They all live on the **🛍️ Dating packs** page: tap "See more dating packs" on the home screen, or "Dating packs" in your profile. Unlocked character packs fold into a compact card; tap it to open the panel where you pick who you meet.
 
 - **🎡 Date Pack** (`date-pack.js`): 8 more dates: mini golf, amusement park, aquarium, cooking class, stargazing, roller rink, pottery class, escape room.
 - **🐺 Monster Pack** (`monster-pack.js`): werewolf, merfolk, vampire, fae, ghost, gargoyle, siren and centaur. Each comes as a guy, a girl, or nonbinary (you pick per profile), with their own 4-chapter story.

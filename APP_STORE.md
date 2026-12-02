@@ -77,7 +77,7 @@ The app ID is **`com.swoonfolk.app`**, set in `capacitor.config.json`, the iOS p
 4. **API keys**: copy the *public* Apple key (`appl_…`) and the *public* Google key (`goog_…`) into `RC_KEYS` at the top of `native.js`.
    - These public keys are meant to ship inside apps, so committing them is fine. Never paste a *secret* key (`sk_…`) anywhere in the app.
 
-Until the keys are in, the app runs normally and the packs show "Coming soon".
+Until the keys are in, the app runs normally: packs can only be unlocked with sparkles and the sparkle shop is hidden. Afterwards each pack also gets a Buy button with its store price.
 
 ## 6. Build
 
@@ -165,7 +165,7 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 > To play, tap through the short profile setup. Matches appear within a few seconds. Content intensity is set by the player under Me → Spice level, and steamier levels require confirming you're 18+. Intimate scenes fade to black.
 >
 > In-app purchases:
-> - Date Pack, Games Pack, Monster Pack, Dark Romance Pack and Fantasy Court Pack (non-consumable): tap "See more dating packs" on the home screen, or Me → "Dating packs". "Restore purchases" is at the bottom of that page. The Dark Romance Pack also asks for the player's age (16+).
+> - Date Pack, Games Pack, Monster Pack, Dark Romance Pack and Fantasy Court Pack (non-consumable): tap "See more dating packs" on the home screen, or Me → "Dating packs". Each pack can also be unlocked with in-game sparkles earned by playing, so a purchase is never required. "Restore purchases" is at the bottom of that page. The Dark Romance Pack also asks for the player's age (16+).
 > - The Games Pack card also appears at the bottom of "🎲 Challenge … to a game" in any chat.
 > - Sparkles (consumable, in-game currency only): tap the ✨ counter at the top → "Sparkle shop" at the bottom of the Earn screen. The Starter Bundle is offered once. Sparkles buy gifts, hints, bonus chapters and special dates; everything can also be earned for free by playing.
 >

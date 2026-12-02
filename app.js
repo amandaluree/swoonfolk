@@ -972,21 +972,43 @@
     }
     if (announce) render();
   }
+  // every pack can be unlocked with sparkles earned by playing; the phone apps also sell them once the store is live
+  const PACK_COST = { gamesPack: 500, datePack: 750, monsterPack: 1000, darkPack: 1000, courtPack: 1000 };
+  let packConfirm = null; // pack waiting for a second tap before sparkles are spent
   function packButton(k) {
-    if (!NATIVE.isNative) return `<button class="btn primary slim" data-act="buyPack" data-arg="${k}">Unlock</button>`;
-    if (!NATIVE.storeReady) return '<span class="cost soon">Coming soon</span>';
-    return `<button class="btn primary slim" data-act="buyPack" data-arg="${k}" ${storeBusy ? 'disabled' : ''}>Unlock${packPrices[k] ? ' · ' + esc(packPrices[k]) : ''}</button>`;
+    const cost = PACK_COST[k] || 1000, short = cost - state.sparkles;
+    const spark = packConfirm === k
+      ? `<button class="btn primary slim confirm" data-act="sparklePack" data-arg="${k}">Tap again to spend ✨${cost}</button>`
+      : short > 0
+        ? `<button class="btn soft slim" data-act="earn">✨ ${cost} · earn ${short} more</button>`
+        : `<button class="btn primary slim" data-act="sparklePack" data-arg="${k}">Unlock · ✨ ${cost}</button>`;
+    const money = NATIVE.isNative && NATIVE.storeReady
+      ? `<button class="btn ghost slim" data-act="buyPack" data-arg="${k}" ${storeBusy ? 'disabled' : ''}>Buy${packPrices[k] ? ' · ' + esc(packPrices[k]) : ''}</button>` : '';
+    return spark + money;
+  }
+  function sparklePack(k) {
+    const cost = PACK_COST[k] || 1000;
+    if (state[k] || !PACK_NAMES[k] || state.sparkles < cost) return;
+    if (packConfirm !== k) { packConfirm = k; render(); return; }
+    packConfirm = null;
+    state.sparkles -= cost; save();
+    NATIVE.haptic('medium');
+    grantPacks([k], true);
+    unlockedToast(k);
+  }
+  function unlockedToast(k) {
+    if (k === 'datePack') toast(null, '🎡 Date Pack unlocked', 'New dates are on the date list.', () => {});
+    if (k === 'gamesPack') toast(null, '🕹️ Games Pack unlocked', 'New game dates, plus Sweet Swap and Heart Drop on the Earn screen.', () => {});
   }
   async function buyPack(k) {
-    if (!NATIVE.isNative) return grantPacks([k], true); // free on the web
+    if (!NATIVE.isNative) return; // the website unlocks packs with sparkles
     if (!NATIVE.storeReady || storeBusy) return;
     storeBusy = true; render();
     const ok = await NATIVE.buy(k);
     storeBusy = false;
     if (ok) {
       grantPacks([k], true);
-      if (k === 'datePack') toast(null, '🎡 Date Pack unlocked', 'New dates are on the date list.', () => {});
-      if (k === 'gamesPack') toast(null, '🕹️ Games Pack unlocked', 'New game dates, plus Sweet Swap and Heart Drop on the Earn screen.', () => {});
+      unlockedToast(k);
     }
     else render(); // cancelled or failed: nothing changes
   }
@@ -1040,9 +1062,9 @@
     };
     return `
       <header class="chat-head"><button class="back" data-act="${view.from || 'home'}" aria-label="Back">‹</button>
-        <div class="who"><b>🛍️ Dating packs</b><small>${packsOwned()} of ${all.length} unlocked</small></div></header>
+        <div class="who"><b>🛍️ Dating packs</b><small>${packsOwned()} of ${all.length} unlocked</small></div>${wallet()}</header>
       <div class="pad packs-page">
-        <p class="hint">${NATIVE.isNative ? 'One-time purchases. Yours to keep, on every device signed in to the same store account.' : 'Free on the web for now. These are paid add-ons in the iPhone and Android apps.'}</p>
+        <p class="hint">Unlock packs with ✨ sparkles you earn by playing: dates, games, story chapters and your daily streak. Yours to keep.${NATIVE.isNative && NATIVE.storeReady ? ' Or buy one outright; bought packs come back with Restore purchases.' : ''}</p>
         ${locked.length ? `<h3>More to unlock</h3><div class="packs">${locked.map(lockedCard).join('')}</div>` : ''}
         ${mine.length ? `<h3>Your packs</h3><div class="packs">${mine.map(ownedCard).join('')}</div>` : ''}
         ${NATIVE.isNative && NATIVE.storeReady ? `<button class="btn ghost restore" data-act="restorePacks" ${storeBusy ? 'disabled' : ''}>↺ Restore purchases</button>` : ''}
@@ -2477,7 +2499,8 @@
       else if (HOBBY[h]) hs.push(h);
       save(); render();
     },
-    packs() { go({ screen: 'packs', from: view.screen === 'me' ? 'me' : 'home' }); },
+    packs() { packConfirm = null; go({ screen: 'packs', from: view.screen === 'me' ? 'me' : 'home' }); },
+    sparklePack(k) { sparklePack(k); },
     packOpen(k) { view.open = view.open === k ? null : k; render(); },
     unlockDates() { if (DATES) buyPack('datePack'); },
     playStory() { playStory(); },
