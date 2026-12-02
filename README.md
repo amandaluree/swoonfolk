@@ -23,6 +23,14 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
 - **They ask first.** Before things get spicier with someone, they check in. Say no and they respect it, and won't ask again until after your next date.
 - **Topics I'd rather skip**: pick topics (bodies, drinking, family, exes, work stress, health) in your profile. Matches won't bring them up, and story chapters about them are skipped.
 
+## Add-on packs
+
+Free on the web for now; planned as paid add-ons in the app stores. Unlock them from your profile.
+
+- **🎡 Date Pack** (`date-pack.js`): 8 more dates: mini golf, amusement park, aquarium, cooking class, stargazing, roller rink, pottery class, escape room.
+- **🐺 Monster Pack** (`monster-pack.js`): werewolf, merfolk, vampire, fae, ghost, gargoyle, siren and centaur. Each comes as a guy, a girl, or nonbinary (you pick per profile), with their own 4-chapter story.
+- **🔥 Heat Pack** (`heat-pack.js`, 18+): unlocks 5 peppers.
+
 ## Pacing
 
 Each person has ⚡6 energy per visit: chat answers cost 1, games and story chapters 2, dates and hangouts 3. When it runs out they sign off for 8 minutes, so you move on to someone else. Gifts still work while they're away, and you can skip the wait for ✨15. Tune it in `TIME_GATE` in `data.js`.
