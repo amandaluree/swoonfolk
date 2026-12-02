@@ -42,7 +42,7 @@
     });
     CREATURES.push({ id, type: t.type, name: v.name, age: t.age, gender: g, pronouns: v.pronouns, prUse: v.prUse,
       archetype: t.archetype, creature: v.creature || t.creature, hobbies: t.hobbies, venue: t.venue, emoji: v.emoji || t.emoji,
-      colors: v.colors || t.colors, job: own(t.job), bio: own(t.bio), opener: t.opener });
+      colors: v.colors || t.colors, job: own(t.job), bio: own(t.bio), opener: t.opener, chat: t.chat || null });
     LOOKS[id] = v.look || {};
     FAV_GIFTS[id] = t.favGift;
     STORY[id] = t.stories;
@@ -60,6 +60,32 @@
   const POINTS = { love: 2, ok: 1, meh: 0 };
   const ONBOARD = ['welcome', 'name', 'gender', 'pronouns', 'avatar', 'interests', 'hobbies', 'vibe', 'details', 'spice'];
   const GIFT = Object.fromEntries(GIFTS.map(g => [g.id, g]));
+  /* Sparkle shop (phone apps only). Consumable in-app purchases; the starter bundle is once per device. */
+  const SPARKLE_PACKS = [
+    { id: 'starter', product: 'swoonfolk.starter', sparkles: 300, wish: 1, once: true, emoji: '🎁', name: 'Starter Bundle', tag: '3× value · one time only', fallback: '$0.99' },
+    { id: 'small', product: 'swoonfolk.sparkles120', sparkles: 120, emoji: '✨', name: 'Handful of Sparkles', fallback: '$0.99' },
+    { id: 'medium', product: 'swoonfolk.sparkles400', sparkles: 400, emoji: '🫙', name: 'Jar of Sparkles', tag: 'Popular', fallback: '$2.99' },
+    { id: 'large', product: 'swoonfolk.sparkles900', sparkles: 900, emoji: '🌠', name: 'Sparkle Shower', tag: 'Best value', fallback: '$4.99' },
+  ];
+  // a special gift that comes with the starter bundle: counts triple and they never forget it
+  GIFT.wish = { id: 'wish', name: 'Wish in a Jar', emoji: '💫', cost: 0, boost: 6, special: true };
+  const WISH_REACTIONS = [
+    'A wish in a jar?? Okay, I\'m keeping this on my nightstand forever. What do I wish for? ...Already came true, honestly. 💫',
+    'You gave me a WISH. Nobody\'s ever given me a wish. I\'m saving it for something really, really good. Maybe us. 🥹',
+    'It\'s glowing. Why is it glowing? Why am I crying? Thank you. 💫',
+  ];
+  const HINT_COST = 5, UNDO_COST = 10;
+  // when you type your own reply they can't predict it, so they answer warmly but vaguely
+  const TYPED_REPLIES = [
+    "Ha, okay. Not sure what I expected, but I like that you said it.",
+    "Interesting. You're full of surprises, aren't you? 😄",
+    "Hm. I'm going to be thinking about that one for a while.",
+    "Okay, that is a very you answer. Noted. Filed. Treasured.",
+    "Not what I saw coming, but honestly? I'm into it.",
+    "I genuinely don't know what to say to that, and I mean it as a compliment.",
+    "Ha! Fair enough. You keep me on my toes.",
+    "Well. Now I have follow-up questions. Later. 😏",
+  ];
   const TALK_BY_ID = {};
   TALK.forEach((tier, i) => tier.forEach(q => { q.tier = i; q.topics = TALK_TOPICS[q.id] || []; TALK_BY_ID[q.id] = q; }));
   if (PACK) PACK.talk.forEach(q => { q.tier = 5; q.pack = true; q.topics = q.topics || []; TALK_BY_ID[q.id] = q; });
@@ -325,7 +351,9 @@
       <b>💤 ${c.name} is away</b>
       <span>Back in ${restClock(m)}. Chat with someone else, or send a 🎁 gift in the meantime.</span>
       <div class="btn-row"><button class="btn soft" data-act="home">Other matches</button>
-        <button class="btn primary" data-act="skipRest" ${state.sparkles >= TIME_GATE.skipCost ? '' : 'disabled'}>⏩ Skip · ✨${TIME_GATE.skipCost}</button></div>
+        ${state.sparkles >= TIME_GATE.skipCost || !shopOpen()
+          ? `<button class="btn primary" data-act="skipRest" ${state.sparkles >= TIME_GATE.skipCost ? '' : 'disabled'}>⏩ Skip · ✨${TIME_GATE.skipCost}</button>`
+          : '<button class="btn primary" data-act="earn">✨ Get sparkles</button>'}</div>
     </div>`;
   }
   // tick every second: update countdowns, and let the player know when someone's back
@@ -663,6 +691,7 @@
     game: renderGame,
     memories: renderMemories,
     breakup: renderBreakup,
+    pass: renderPass,
     hangout: renderHangout,
   };
 
@@ -780,7 +809,7 @@
     state.slots.forEach((s, i) => { if (i !== state.active) Object.keys(s.matches).concat(s.queue).forEach(id => elsewhere.add(id)); });
     const spot = (p.details || {}).dateSpot;
     return CHARACTERS
-      .filter(c => p.interests.includes(c.gender) && inAgeRange(p, c) && !exclude.includes(c.id))
+      .filter(c => p.interests.includes(c.gender) && inAgeRange(p, c) && !exclude.includes(c.id) && !(p.passed || []).includes(c.id))
       .map(c => ({ id: c.id, s: c.hobbies.filter(h => p.hobbies.includes(h)).length * 2 + (c.archetype === p.vibe ? 1.5 : 0)
         + (spot && c.venue === spot ? 1 : 0) - (elsewhere.has(c.id) ? 20 : 0) + Math.random() }))
       .sort((a, b) => b.s - a.s)
@@ -814,7 +843,7 @@
       const g = creaturePref(t, i);
       if (g === 'off' || metType(t.type) || !inAgeRange(state.profile, t)) return;
       const id = `${t.type}_${g}`;
-      if (elsewhere.has(id) || !CHAR[id]) return;
+      if (elsewhere.has(id) || !CHAR[id] || (state.profile.passed || []).includes(id)) return;
       state.queue.push(id); n++;
     });
     return n;
@@ -868,6 +897,44 @@
     grantPacks(got, true);
     toast(null, got.length ? '✨ Purchases restored' : 'Nothing to restore',
       got.length ? got.map(k => PACK_NAMES[k]).join(' + ') + ' unlocked.' : 'No pack purchases were found for this Apple ID / Google account.', () => {});
+  }
+
+  /* ----- sparkle shop: consumable purchases, phone app only ----- */
+  let sparklePrices = {};
+  const shopOpen = () => NATIVE.isNative && NATIVE.storeReady;
+  const shopPacks = () => SPARKLE_PACKS.filter(p => !(p.once && state.starterBought));
+  const sparklePrice = p => sparklePrices[p.product] || p.fallback;
+  function shopCard(p) {
+    return `<button class="earn-card shop-card${p.once ? ' starter' : ''}" data-act="buySparkles" data-arg="${p.id}" ${storeBusy ? 'disabled' : ''}>
+      <span class="e-emoji">${p.emoji}</span><div><b>${p.name}</b><small>✨ ${p.sparkles}${p.wish ? ' + 💫 Wish in a Jar gift' : ''}${p.tag ? ' · ' + p.tag : ''}</small></div>
+      <span class="cost">${esc(sparklePrice(p))}</span></button>`;
+  }
+  // the one-time 99¢ bundle, shown where running short actually hurts
+  function starterCard() {
+    if (!shopOpen() || state.starterBought) return '';
+    const p = SPARKLE_PACKS.find(x => x.once);
+    return `<div class="offer">${shopCard(p)}</div>`;
+  }
+  async function buySparkles(pid) {
+    const p = SPARKLE_PACKS.find(x => x.id === pid);
+    if (!p || !shopOpen() || storeBusy || (p.once && state.starterBought)) return;
+    storeBusy = true; render();
+    const ok = await NATIVE.buyProduct(p.product);
+    storeBusy = false;
+    if (ok) {
+      state.sparkles += p.sparkles;
+      if (p.wish) { state.inventory = state.inventory || {}; state.inventory.wish = (state.inventory.wish || 0) + p.wish; }
+      if (p.once) state.starterBought = true;
+      save(); NATIVE.haptic('medium');
+      toast(null, `${p.emoji} +${p.sparkles} sparkles`, p.wish ? 'Plus a 💫 Wish in a Jar, waiting in your gifts.' : 'Thank you! Go spoil someone.', () => {});
+    }
+    render();
+  }
+  // a gentle one-time nudge after the first date (the moment people feel most invested)
+  function maybeStarterNudge() {
+    if (!shopOpen() || state.starterBought || state.starterNudged) return;
+    state.starterNudged = true; save();
+    setTimeout(() => toast(null, '🎁 First date done!', 'One-time offer: 300 sparkles + a Wish in a Jar for $0.99. Tap to see.', () => ACTIONS.earn()), 6000);
   }
 
   function unlockCast(key) {
@@ -1068,11 +1135,38 @@
     if (sb) return sb.choices || [];
     if (m.consentAsk) return [CONSENT.yes, CONSENT.no];
     if (m.askBack) return m.askBack.map(qid => ({ tone: 'ask', text: ASK_BY_ID[qid].text }));
-    if (m.step === 0) return CHAT.openerReplies;
-    if (m.step === 1) return CHAT.hobbyReplies;
-    if (m.step === 2) return ARCHETYPES[c.archetype].question.choices;
+    const own = c.chat || {}; // pack characters bring their own early replies
+    if (m.step === 0) return own.openerReplies || CHAT.openerReplies;
+    if (m.step === 1) return own.hobbyReplies || CHAT.hobbyReplies;
+    if (m.step === 2) return firstQ(c).choices;
     if (m.pendingQ) return TALK_BY_ID[m.pendingQ].choices;
     return [];
+  }
+  const firstQ = c => (c.chat && c.chat.question) || ARCHETYPES[c.archetype].question;
+  // a plain chat question (not a story beat, check-in or your own question): typing, hints and redo apply
+  const plainQ = m => !m.ended && !m.storyRun && !m.consentAsk && !m.askBack && (m.step < 3 || !!m.pendingQ);
+  const canUndo = m => !!(m.undo && m.undo.after === m.log.length && !m.ended);
+  function hintTools(c, m) {
+    const hint = plainQ(m) && !m.hint, undo = canUndo(m);
+    if (!hint && !undo) return '';
+    return `<div class="tools-row">${hint ? `<button class="tool-btn" data-act="useHint" ${state.sparkles >= HINT_COST ? '' : 'disabled'}>💡 Read the room · ✨${HINT_COST}</button>` : ''}${undo
+      ? `<button class="tool-btn" data-act="undoReply" ${state.sparkles >= UNDO_COST ? '' : 'disabled'}>↩️ Take that back · ✨${UNDO_COST}</button>` : ''}</div>`;
+  }
+  function useHint() {
+    const m = state.matches[view.id];
+    if (busy || !m || !plainQ(m) || m.hint || state.sparkles < HINT_COST) return;
+    state.sparkles -= HINT_COST; m.hint = true; save(); render();
+  }
+  function undoReply() {
+    const id = view.id, m = state.matches[id];
+    if (busy || !m || !canUndo(m) || state.sparkles < UNDO_COST) return;
+    state.sparkles -= UNDO_COST;
+    const u = m.undo;
+    Object.assign(m, u.fields);
+    m.log.length = u.before;
+    m.undo = null; m.hint = false;
+    save(); render();
+    toast(CHAR[id], '↩️ Un-sent', `${CHAR[id].name} never saw that. Try again.`, () => {});
   }
 
   function renderChat() {
@@ -1096,15 +1190,18 @@
     else if (!busy) {
       const choices = chatChoices(m, c);
       if (choices.length) {
-        const fq = !m.storyRun && !m.consentAsk && m.step >= 3 && m.pendingQ && TALK_BY_ID[m.pendingQ].fav;
-        bottom = `<div class="choices">${m.askBack && !m.storyRun && !m.consentAsk ? `<p class="ask-label">Ask ${esc(c.name)}…</p>` : ''}${choices.map((ch, i) =>
-          `<button class="choice t-${ch.tone}" data-act="chatChoice" data-arg="${i}">${say(c, ch.text)}</button>`).join('')}</div>` +
-          (fq ? `<div class="fav-type">
-            <input id="favInput" type="text" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="${FAVES[fq].emoji} Or ${FAVES[fq].placeholder.charAt(0).toLowerCase() + FAVES[fq].placeholder.slice(1)}" aria-label="Type your own answer">
-            <button class="btn primary" data-act="sendTyped" aria-label="Send">➤</button></div>` : '');
+        const plain = plainQ(m);
+        const fq = plain && m.step >= 3 && m.pendingQ && TALK_BY_ID[m.pendingQ].fav;
+        const hinted = ch => plain && m.hint && toneLevel(c, ch.tone) === 'love';
+        bottom = hintTools(c, m) + `<div class="choices">${m.askBack && !m.storyRun && !m.consentAsk ? `<p class="ask-label">Ask ${esc(c.name)}…</p>` : ''}${choices.map((ch, i) =>
+          `<button class="choice t-${ch.tone}${hinted(ch) ? ' hinted' : ''}" data-act="chatChoice" data-arg="${i}">${say(c, ch.text)}${hinted(ch) ? `<span class="hint-tag">💡 ${esc(c.name)} would love this</span>` : ''}</button>`).join('')}</div>` +
+          (plain ? `<div class="fav-type">
+            <input id="favInput" type="text" maxlength="${fq ? 40 : 120}" autocomplete="off" enterkeyhint="send" placeholder="${fq ? `${FAVES[fq].emoji} Or ${FAVES[fq].placeholder.charAt(0).toLowerCase() + FAVES[fq].placeholder.slice(1)}` : '✏️ Or type your own reply…'}" aria-label="Type your own answer">
+            <button class="btn primary" data-act="sendTyped" aria-label="Send">➤</button></div>` : '') +
+          (m.step === 0 && !m.dates && !m.storyRun ? `<button class="btn ghost game-link" data-act="passScreen" data-arg="${c.id}">🙅 Not interested in ${c.name}</button>` : '');
       } else {
         const again = m.dates > 0, s = storyNext(c.id);
-        bottom = `${s && s.open ? `<button class="btn story-btn" data-act="playStory">📖 Chapter ${s.num}: ${s.ch.emoji} ${esc(s.ch.title)} <small>⚡${TIME_GATE.costs.story}</small></button>` : ''}
+        bottom = `${hintTools(c, m)}${s && s.open ? `<button class="btn story-btn" data-act="playStory">📖 Chapter ${s.num}: ${s.ch.emoji} ${esc(s.ch.title)} <small>⚡${TIME_GATE.costs.story}</small></button>` : ''}
         <div class="btn-row">
           <button class="btn soft" data-act="keepChatting">${h >= 2 ? '🌶️' : '💬'} Keep chatting</button>
           <button class="btn primary" data-act="planDate">📍 ${again ? 'Another date' : 'Ask on a date'}</button>
@@ -1156,7 +1253,9 @@
   }
   function sendTyped() {
     const el = document.getElementById('favInput');
-    const text = cleanFav(el && el.value);
+    const m = state.matches[view.id];
+    const isFav = m && m.step >= 3 && m.pendingQ && TALK_BY_ID[m.pendingQ].fav;
+    const text = isFav ? cleanFav(el && el.value) : String((el && el.value) || '').replace(/[{}<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
     if (!text) { if (el) el.focus(); return; }
     chooseChat(-1, text);
   }
@@ -1172,7 +1271,7 @@
   }
   function pendingPrompt(m, c) { // the question they'd asked you before you changed the subject
     if (m.step === 1) return sharedHobbies(c).length ? CHAT.hobbyShared : CHAT.hobbyOther;
-    if (m.step === 2) return ARCHETYPES[c.archetype].question.text;
+    if (m.step === 2) return firstQ(c).text;
     if (m.step >= 3 && m.pendingQ) return TALK_BY_ID[m.pendingQ].text;
     return null;
   }
@@ -1205,12 +1304,18 @@
     if (m.consentAsk) return consentAnswer(idx);
     if (m.askBack) return askBackAnswer(idx);
     const q = m.step >= 3 && m.pendingQ ? TALK_BY_ID[m.pendingQ] : null;
-    // a typed answer to a favorite-thing question counts as a warm, genuine reply
-    const choice = typed && q && q.fav ? { tone: 'sweet', text: typed, fav: typed, typed: true } : chatChoices(m, c)[idx];
+    // a typed answer to a favorite-thing question counts as a warm, genuine reply;
+    // any other typed reply lands fine but gets a vaguer answer
+    const choice = typed && q && q.fav ? { tone: 'sweet', text: typed, fav: typed, typed: true }
+      : typed ? { tone: 'typed', text: typed, typed: true, free: true } : chatChoices(m, c)[idx];
     if (!choice || resting(m)) return;
     busy = true;
+    // snapshot so "Take that back" can undo a reply that didn't land
+    const snap = { before: m.log.length, fields: { step: m.step, pendingQ: m.pendingQ, affection: m.affection, warmth: m.warmth,
+      energy: m.energy, tired: m.tired, restUntil: m.restUntil, status: m.status } };
+    m.undo = null; m.hint = false;
     spend(id, 'chat');
-    const lvl = choice.typed ? 'love' : toneLevel(c, choice.tone);
+    const lvl = choice.free ? 'ok' : choice.typed ? 'love' : toneLevel(c, choice.tone);
     m.log.push({ from: 'me', text: choice.typed ? choice.text : fill(choice.text, ctxFor(c)) });
     if (q) { m.pendingQ = null; warm(m, HEAT_STEPS[choice.tone] || 0); } else m.step += 1;
     if (q && q.fav && choice.fav) { m.faves = m.faves || {}; m.faves[q.fav] = choice.fav; }
@@ -1221,17 +1326,21 @@
     const pool = q && q.pack && PACK.reactions[lvl].length ? PACK.reactions
       : q && q.tier >= 2 ? SPICY_REACTIONS : ARCHETYPES[c.archetype].reactions;
     const favPool = q && q.fav && choice.fav && (choice.typed ? (Math.random() < 0.5 ? FAV_REPLIES.know : FAV_REPLIES.unknown) : FAV_REPLIES.preset);
-    await theyType(id, 1100, favPool ? favLine(pick(favPool), choice.fav) : pick(pool[lvl]));
-    if (q) { busy = false; settle(id, m); refreshChat(id); return; }
+    await theyType(id, 1100, favPool ? favLine(pick(favPool), choice.fav) : choice.free ? pick(TYPED_REPLIES) : pick(pool[lvl]));
+    const done = () => {
+      busy = false;
+      settle(id, m);
+      if (lvl === 'meh' && state.matches[id] === m) { snap.after = m.log.length; m.undo = snap; save(); }
+      refreshChat(id);
+    };
+    if (q) return done();
     let next;
     if (m.step === 1) next = sharedHobbies(c).length ? CHAT.hobbyShared : CHAT.hobbyOther;
-    else if (m.step === 2) next = ARCHETYPES[c.archetype].question.text;
+    else if (m.step === 2) next = firstQ(c).text;
     else next = pick(CHAT.askOut);
     await sleep(500);
     await theyType(id, 1300, next);
-    busy = false;
-    settle(id, m);
-    refreshChat(id);
+    done();
   }
 
   async function keepChatting() {
@@ -1274,7 +1383,9 @@
     return `
       <header class="chat-head"><button class="back" data-act="openChat" data-arg="${c.id}" aria-label="Back">‹</button>
         <div class="who"><b>Send a gift</b><small>to ${c.name}</small></div>${wallet()}</header>
-      <div class="gift-grid">${GIFTS.map(g => {
+      ${starterCard()}
+      <div class="gift-grid">${(state.inventory && state.inventory.wish ? `<button class="gift special" data-act="sendGift" data-arg="wish">
+          <span class="g-emoji">💫</span><b>Wish in a Jar</b><small>+6 💗 · unforgettable</small><span class="cost">Owned ×${state.inventory.wish}</span></button>` : '') + GIFTS.map(g => {
         const can = state.sparkles >= g.cost;
         return `<button class="gift" data-act="sendGift" data-arg="${g.id}" ${can ? '' : 'disabled'}>
           <span class="g-emoji">${g.emoji}</span><b>${g.name}</b>
@@ -1287,17 +1398,20 @@
   async function sendGift(gid) {
     if (busy) return;
     const id = view.id, c = CHAR[id], m = state.matches[id], g = GIFT[gid];
-    if (!g || state.sparkles < g.cost) return;
+    if (!g) return;
+    if (g.special ? !(state.inventory && state.inventory[gid] > 0) : state.sparkles < g.cost) return;
     busy = true;
-    state.sparkles -= g.cost;
+    m.undoable = false;
+    if (g.special) state.inventory[gid] -= 1; else state.sparkles -= g.cost;
     m.log.push({ from: 'me', gift: gid });
     if (m.status === 'new') m.status = 'chatting';
     const fav = FAV_GIFTS[id] === gid;
     if (fav && !m.favFound) { m.favFound = true; remember(id, g.emoji, 'The perfect gift', `${c.name} loved the ${g.name.toLowerCase()} you sent.`); }
+    if (g.special) remember(id, g.emoji, 'A wish in a jar', `You gave ${c.name} a wish. ${cap(c.pr.they)} said it already came true.`);
     addAffection(id, g.boost * (fav ? 2 : 1));
     save();
     go({ screen: 'chat', id });
-    await theyType(id, 1300, pick(GIFT_REACTIONS[fav ? 'fav' : 'normal']).replace('{gift}', g.name.toLowerCase()));
+    await theyType(id, 1300, g.special ? pick(WISH_REACTIONS) : pick(GIFT_REACTIONS[fav ? 'fav' : 'normal']).replace('{gift}', g.name.toLowerCase()));
     // the gift opened a door: your turn to ask them something (free)
     if (!m.ended && !m.storyRun && !m.consentAsk && !resting(m)) { offerAsk(m, true); save(); }
     busy = false;
@@ -1319,7 +1433,9 @@
         <button class="earn-card" disabled style="--a:#cfd9df;--b:#e2ebf0">
           <span class="e-emoji">📺</span><div><b>Watch a short ad</b><small>Coming soon</small></div><span class="cost">✨ ?</span></button>
       </div>
-      <p class="hint center">You also earn sparkles every time you go on a date.</p>`;
+      <p class="hint center">You also earn sparkles every time you go on a date.</p>
+      ${shopOpen() ? `<h3 class="shop-title">✨ Sparkle shop</h3><div class="earn-list">${shopPacks().map(shopCard).join('')}</div>
+        <p class="hint center">Sparkles are spent in the game only and can't be refunded or restored.</p>` : ''}`;
   }
 
   /* Memory Match */
@@ -1685,7 +1801,8 @@
           }).join('')}</div>
           <p class="hint">Affection: ${m.affection} 💗 · Dates: ${m.dates}. Chat, send gifts and go on dates to unlock more.${RELATIONSHIPS.some(r => r.poly && !relAvailable(r, m)) ? ' 💞 Polycule unlocks once you\'re dating someone else too.' : ''}</p>
         </div>
-        <button class="btn ghost danger-link" data-act="breakupScreen">💔 End things with ${c.name}</button>`}
+        ${m.dates ? `<button class="btn ghost danger-link" data-act="breakupScreen">💔 End things with ${c.name}</button>`
+          : `<button class="btn ghost danger-link" data-act="passScreen">🙅 I'm not interested in ${c.name}</button>`}`}
       </div>`;
   }
 
@@ -1718,6 +1835,38 @@
           <span class="k-emoji" aria-hidden="true">${x.emoji}</span>
           <div><b>${say(c, x.title)}</b><p>${say(c, x.text)}</p><small>${fmtDate(x.at)}</small></div>
         </div>`).join('') : '<div class="empty">No memories yet. Go make some!</div>'}</div>`;
+  }
+
+  /* ----- not interested: a polite pass on someone you haven't dated ----- */
+  function renderPass() {
+    const c = CHAR[view.id];
+    return `
+      <header class="chat-head"><button class="back" data-act="charProfile" data-arg="${c.id}" aria-label="Back">‹</button>
+        ${avatar(c, 36)}<div class="who"><b>Not interested</b><small>in ${c.name}</small></div></header>
+      <div class="pad pass">
+        <div class="pass-av">${avatar(c, 96)}</div>
+        <h2 class="center">Are you sure?</h2>
+        <p class="sub center">${c.name} will be removed from your matches and won't come back on this profile. Your chat will be deleted. Someone new might come along instead.</p>
+        <button class="btn primary big" data-act="passYes">Yes, I'm not interested</button>
+        <button class="btn soft big" data-act="charProfile" data-arg="${c.id}" style="margin-top:10px">Never mind</button>
+      </div>`;
+  }
+  function doPass() {
+    if (busy) return;
+    const id = view.id, c = CHAR[id], m = state.matches[id], p = state.profile;
+    if (!m || m.dates) return;
+    delete state.matches[id];
+    state.order = state.order.filter(x => x !== id);
+    (p.passed = p.passed || []).push(id);
+    if (c.creature && p.creatures) p.creatures[c.type] = 'off';
+    // make room for someone new
+    const have = [...state.order, ...state.queue].filter(x => !CHAR[x].creature).length;
+    const extra = c.creature ? [] : findMatches(p, [...state.order, ...state.queue, ...p.passed]).slice(0, Math.max(0, matchLimit(p) - have));
+    state.queue.push(...extra);
+    save();
+    go({ screen: 'home' });
+    toast(null, `You passed on ${c.name}`, extra.length ? 'Someone new might be along soon. 💫' : 'No worries. Your matches list is updated.', () => {});
+    if (extra.length) startDrip();
   }
 
   function renderBreakup() {
@@ -1830,6 +1979,7 @@
     notifyUnlocks(c.id, before);
     checkStory(c.id);
     save();
+    maybeStarterNudge();
     setTimeout(() => {
       m.log.push({ from: 'them', text: end.text });
       save();
@@ -2042,6 +2192,8 @@
     claimStreak() { claimStreak(); },
     unlockMonsters() { buyPack('monsterPack'); },
     sendTyped() { sendTyped(); },
+    useHint() { useHint(); },
+    undoReply() { undoReply(); },
     askSomething() {
       const m = state.matches[view.id];
       if (busy || !m || m.ended || resting(m)) return;
@@ -2053,6 +2205,7 @@
       if (n) startDrip();
     },
     buyPack(k) { if (PACK_NAMES[k]) buyPack(k); },
+    buySparkles(id) { buySparkles(id); },
     restorePacks() { restorePacks(); },
     async toggleNotify() {
       if (state.notify) state.notify = false;
@@ -2068,6 +2221,8 @@
     resumeStory() { const m = state.matches[view.id]; if (!busy && m.storyRun) storyAdvance(view.id, m); },
     memories(id) { go({ screen: 'memories', id }); },
     breakupScreen() { go({ screen: 'breakup', id: view.id }); },
+    passScreen(id) { go({ screen: 'pass', id: id || view.id }); },
+    passYes() { doPass(); },
     breakup(kind) { doBreakup(kind); },
     hangout() { go({ screen: 'hangout', id: view.id, phase: 'pick', other: null, scene: null }); },
     hangWho(id) { view.other = id; render(); },
@@ -2187,6 +2342,7 @@
     NATIVE.initStore().then(async ok => {
       if (!ok) return;
       packPrices = await NATIVE.prices();
+      sparklePrices = await NATIVE.productPrices(SPARKLE_PACKS.map(p => p.product));
       grantPacks(await NATIVE.owned(), false);
       if (view.screen === 'me' || view.screen === 'venues') render();
     });

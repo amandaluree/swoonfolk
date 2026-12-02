@@ -11,6 +11,26 @@ const DARK_PACK = {
     hobbies: ['cooking', 'music', 'dancing'], venue: 'dinner', colors: ['#5c0a14', '#b8860b'], favGift: 'rose',
     job: 'Restaurateur (family business)', bio: 'Heir to a chain of perfectly normal Italian restaurants. Old-fashioned. Loyal to a fault. Ask me anything except the sauce.',
     opener: "Good evening. Forgive the formality, my nonna raised me. I'd love to buy you dinner. The restaurant is mine. Well. The family's. 🌹",
+    chat: {
+      openerReplies: [
+        { tone: 'sweet', text: "Your nonna raised you well. Dinner sounds lovely, thank you. 🌹" },
+        { tone: 'witty', text: "The family's restaurant, huh? I'll be on my best behavior. Is there a dress code?" },
+        { tone: 'bold',  text: "Dinner at your place? I hope you save me the best table." },
+      ],
+      hobbyReplies: [
+        { tone: 'sweet', text: "It's what makes a place feel like home for me." },
+        { tone: 'witty', text: "Devoted. Not secret-sauce devoted, but close." },
+        { tone: 'bold',  text: "Enough to teach you my way. Fair trade for your recipe." },
+      ],
+      question: {
+        text: "My nonna will ask, so I must: what's the dish that tastes like home to you?",
+        choices: [
+          { tone: 'sweet', text: "My grandma's soup. I'd make it for you sometime." },
+          { tone: 'witty', text: "Instant noodles. Please don't tell your nonna." },
+          { tone: 'bold',  text: "Whatever you're cooking. I'm hard to impress. Try me." },
+        ],
+      },
+    },
     variants: {
       male:      { name: 'Lorenzo', pronouns: 'he/him',
         look: { top: 'theCaesarAndSidePart', hairColor: '2c1b18', skinColor: 'd08b5b', facialHair: 'beardLight', facialHairProbability: '100', clothing: 'blazerAndShirt', clothesColor: '262e33' } },
@@ -122,6 +142,26 @@ const DARK_PACK = {
     hobbies: ['travel', 'cooking', 'music'], venue: 'coffee', colors: ['#1f1a17', '#a4472b'], favGift: 'vinyl',
     job: 'VP, Gravel Saints MC', bio: 'VP of a motorcycle club. Leather jacket, long roads, loyal for life. Someone keeps leaving lemon bars at the clubhouse. No idea who.',
     opener: "Hey. I don't do small talk, but I do long rides and good coffee. The truck stop on Route 9 has the best pie in the state. Thoughts? 🏍️",
+    chat: {
+      openerReplies: [
+        { tone: 'sweet', text: "Long rides and good coffee sound perfect. I'd love to try that pie. 🏍️" },
+        { tone: 'witty', text: "Bold claim about the pie. I'll need to verify it personally." },
+        { tone: 'bold',  text: "Thoughts? Pick me up and I'll tell you over a slice." },
+      ],
+      hobbyReplies: [
+        { tone: 'sweet', text: "It's my open road. Where I go to feel free for a while." },
+        { tone: 'witty', text: "I'm into it the way you're into that pie. Seriously." },
+        { tone: 'bold',  text: "Enough to keep up with you. Try me." },
+      ],
+      question: {
+        text: "Open road, no plan, full tank. Which way are we heading?",
+        choices: [
+          { tone: 'sweet', text: "Toward the coast. I want to watch the waves with you." },
+          { tone: 'witty', text: "Wherever the next pie is. I have priorities." },
+          { tone: 'bold',  text: "Doesn't matter. I'm riding with you." },
+        ],
+      },
+    },
     variants: {
       male:      { name: 'Deacon', pronouns: 'he/him',
         look: { top: 'sides', hairColor: '2c1b18', skinColor: '614335', facialHair: 'beardMajestic', facialHairProbability: '100', clothing: 'shirtVNeck', clothesColor: '262e33' } },
@@ -233,6 +273,26 @@ const DARK_PACK = {
     hobbies: ['travel', 'movies', 'hiking'], venue: 'movies', colors: ['#3d2314', '#c8913a'], favGift: 'getaway',
     job: 'Freelance redistributor', bio: 'Wanted in three states for returning things to their rightful owners. Always one town ahead. Great at goodbyes. Working on hellos.',
     opener: "Howdy. Before you look me up: the poster's a terrible likeness and the bounty's mostly flattering. Coffee? I'm in town till Thursday. 🤠",
+    chat: {
+      openerReplies: [
+        { tone: 'sweet', text: "Coffee sounds nice. I'll go by what you tell me, not the poster. 🤠" },
+        { tone: 'witty', text: "Mostly flattering? Now I really need to see this poster." },
+        { tone: 'bold',  text: "Thursday, huh? Then let's not waste a single day." },
+      ],
+      hobbyReplies: [
+        { tone: 'sweet', text: "It's my way of slowing down. Even you'd need that sometimes." },
+        { tone: 'witty', text: "Fully committed. You could put my face on a poster for it." },
+        { tone: 'bold',  text: "Enough to drag you along next time you're in town." },
+      ],
+      question: {
+        text: "If you had to skip town tonight, what's the one thing you'd pack?",
+        choices: [
+          { tone: 'sweet', text: "Photos of the people I love. Maybe one of you, soon." },
+          { tone: 'witty', text: "Snacks. Running away is easier on a full stomach." },
+          { tone: 'bold',  text: "Nothing. I'd just ask you to save me a seat." },
+        ],
+      },
+    },
     variants: {
       male:      { name: 'Hollis', pronouns: 'he/him',
         look: { top: 'hat', hairColor: 'b58143', skinColor: 'edb98a', facialHair: 'moustacheFancy', facialHairProbability: '100', clothing: 'shirtVNeck', clothesColor: '7a3e1d' } },
@@ -343,6 +403,26 @@ const DARK_PACK = {
     hobbies: ['fitness', 'books', 'animals'], venue: 'park', colors: ['#0e1a33', '#3c5a8a'], favGift: 'latte',
     job: 'Executive protection specialist', bio: 'Private protection. Sees every exit, says very little. Currently on assignment. Strictly professional. Strictly.',
     opener: "Hello. I'm the agent assigned to you. Before anything else: you're safe, and you can ask me anything. I'll be standing slightly to your left. 🕶️",
+    chat: {
+      openerReplies: [
+        { tone: 'sweet', text: "Thank you. I feel safer already. Can I ask how you take your coffee? 🕶️" },
+        { tone: 'witty', text: "Slightly to my left. Noted. I'll try not to walk into you." },
+        { tone: 'bold',  text: "Slightly to my left? You're welcome to stand a little closer." },
+      ],
+      hobbyReplies: [
+        { tone: 'sweet', text: "It's how I unwind. You should try it, you look like you need a break." },
+        { tone: 'witty', text: "It's on my threat assessment. Very dangerous to my free time." },
+        { tone: 'bold',  text: "Enough that I'd show you. Strictly professional, of course. 😉" },
+      ],
+      question: {
+        text: "Professional question. Off the clock, what's your idea of a perfect quiet evening?",
+        choices: [
+          { tone: 'sweet', text: "Takeout, a movie, and someone I trust nearby." },
+          { tone: 'witty', text: "Doing absolutely nothing. Please file it as a security measure." },
+          { tone: 'bold',  text: "One spent with you, off duty. I want to meet you without the earpiece." },
+        ],
+      },
+    },
     variants: {
       male:      { name: 'Idris', pronouns: 'he/him',
         look: { top: 'shortRound', hairColor: '2c1b18', skinColor: '614335', facialHair: 'beardLight', facialHairProbability: '100', accessories: 'sunglasses', accessoriesProbability: '100', clothing: 'blazerAndShirt', clothesColor: '262e33' } },
@@ -453,6 +533,26 @@ const DARK_PACK = {
       hobbies: ['art', 'animals', 'cooking'], venue: 'coffee', colors: ['#1f1c2c', '#928dab'], favGift: 'plant',
       job: 'Florist', bio: 'Florist. Retired from a previous career. Very calm. Always sits facing the door. Ask me what your bouquet means.',
       opener: "Hello. I own a flower shop. People say I'm intense over text. I'm working on it. This is me working on it. 🌷",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "You're doing great. Intense is fine. I like a florist who means it. 🌷" },
+          { tone: 'witty', text: "Intense how? Too many exclamation points, or too few?" },
+          { tone: 'bold',  text: "Intense works for me. Tell me which flowers you'd pick for me." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's my calm place. A bit like your flower shop, I bet." },
+          { tone: 'witty', text: "Into it with laser focus. You'd respect it." },
+          { tone: 'bold',  text: "Enough to show you sometime. You can take the seat facing the door." },
+        ],
+        question: {
+          text: "Every flower means something. If I made you a bouquet, what should it say?",
+          choices: [
+            { tone: 'sweet', text: "That someone thought about me today." },
+            { tone: 'witty', text: "'Sorry I'm late.' It's my most useful message." },
+            { tone: 'bold',  text: "'Let's do this again.' And then we should." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Silas', pronouns: 'he/him',
           look: { top: 'shortFlat', hairColor: '2c1b18', skinColor: 'edb98a', facialHair: 'beardLight', facialHairProbability: '100', clothing: 'collarAndSweater', clothesColor: '262e33' } },
@@ -564,6 +664,26 @@ const DARK_PACK = {
       hobbies: ['books', 'music', 'hiking'], venue: 'bookstore', colors: ['#141e30', '#6a4c93'], favGift: 'book',
       job: 'Night-shift baker', bio: "Night-shift baker. Exiled heir of a kingdom you won't find on any map. Sworn never to lie, so don't ask unless you want the truth.",
       opener: "Good evening. I'm told one says 'hey.' Hey. I am bound by oath never to lie, so: your profile is the best thing I've seen all year. 👑",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "Hey. Honesty is the sweetest thing you could have opened with. 👑" },
+          { tone: 'witty', text: "An oath never to lie? Quick: does this outfit make me look regal?" },
+          { tone: 'bold',  text: "Best of the year? Then I'd better make it worth your while." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's where I feel at home. Maybe like your kingdom did for you." },
+          { tone: 'witty', text: "I'd swear an oath to it. Unbreakable, like yours." },
+          { tone: 'bold',  text: "Enough to share it with you. Truthfully." },
+        ],
+        question: {
+          text: "You may ask me one question and I must answer truthfully. What do you ask?",
+          choices: [
+            { tone: 'sweet', text: "What's one thing you miss about home?" },
+            { tone: 'witty', text: "What's actually in your bakery's most popular pastry?" },
+            { tone: 'bold',  text: "What did you think when you first saw my picture?" },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Corvin', pronouns: 'he/him', creature: 'Shadow Prince',
           look: { top: 'shaggy', hairColor: '2c1b18', skinColor: 'd08b5b', clothing: 'blazerAndShirt', clothesColor: '25557c' } },
@@ -675,6 +795,26 @@ const DARK_PACK = {
       hobbies: ['art', 'travel', 'dancing'], venue: 'dinner', colors: ['#1a0a10', '#a4161a'], favGift: 'rose',
       job: "Art 'consultant'", bio: "Art consultant (the air quotes are mine). Fluent in four languages and most alarm systems. You know what you did in Lisbon.",
       opener: "Well, well. Of all the dating apps in all the world. Don't pretend you swiped by accident. 🖤",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "I didn't swipe by accident. I just wanted to say hello properly. 🖤" },
+          { tone: 'witty', text: "Accident? Please. I swiped to keep an eye on you." },
+          { tone: 'bold',  text: "I swiped on purpose. Your move, rival." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's my calm in all the chaos. You might like it, oddly." },
+          { tone: 'witty', text: "Enough to beat you at it. Obviously." },
+          { tone: 'bold',  text: "Enough to show you up at it. Name the time." },
+        ],
+        question: {
+          text: "Admit it. What did you really think of me after Lisbon? 🖤",
+          choices: [
+            { tone: 'sweet', text: "That I wanted to see you again. Without the drama." },
+            { tone: 'witty', text: "That you owe me a new pair of shoes." },
+            { tone: 'bold',  text: "That you were trouble. And that I liked it." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Dante', pronouns: 'he/him',
           look: { top: 'theCaesarAndSidePart', hairColor: '2c1b18', skinColor: 'd08b5b', facialHair: 'beardLight', facialHairProbability: '100', clothing: 'blazerAndShirt', clothesColor: '262e33' } },
@@ -786,6 +926,26 @@ const DARK_PACK = {
       hobbies: ['fitness', 'gaming', 'coffee'], venue: 'arcade', colors: ['#0f2027', '#2c5364'], favGift: 'latte',
       job: 'Accountant', bio: "Accountant. Very normal. Extremely normal hours. Ask me about tax brackets. Please don't ask about my evenings.",
       opener: "Hi! I'm an accountant. I know. Try to contain your excitement. I have other qualities! Most of them are classified. Kidding. 📎",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "Accountants are underrated. Tell me one of the other qualities? 📎" },
+          { tone: 'witty', text: "Classified? That's the most exciting thing an accountant has ever said." },
+          { tone: 'bold',  text: "Contain my excitement? Too late. Tell me what's classified." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's how I recharge. Everyone needs a secret identity, right?" },
+          { tone: 'witty', text: "I'd file it under essential expenses. You'd understand." },
+          { tone: 'bold',  text: "Enough that I'd show you. Late nights welcome. 😉" },
+        ],
+        question: {
+          text: "Totally hypothetical question: if you could have one superpower, what would it be?",
+          choices: [
+            { tone: 'sweet', text: "Healing. I'd patch up whoever needed it." },
+            { tone: 'witty', text: "Doing taxes instantly. Oh wait, you already have that one." },
+            { tone: 'bold',  text: "Seeing through masks. I'm curious about yours." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Nico', pronouns: 'he/him',
           look: { top: 'shortWaved', hairColor: '724133', skinColor: 'ae5d29', accessories: 'prescription02', accessoriesProbability: '100', clothing: 'collarAndSweater', clothesColor: '929598' } },

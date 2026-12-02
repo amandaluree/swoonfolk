@@ -38,11 +38,18 @@ The app ID is **`com.swoonfolk.app`**, set in `capacitor.config.json`, the iOS p
    - In Codemagic, go to Team settings → Integrations → Developer Portal.
    - Add the key and name it **`Swoonfolk ASC key`**, the name `codemagic.yaml` expects.
 4. Codemagic → Code signing identities → iOS: **generate** a distribution certificate and an App Store profile for `com.swoonfolk.app`. Codemagic can do both with the API key.
-5. **In-app purchases** (your app → Monetization → In-App Purchases), three **Non-Consumable** products:
+5. **In-app purchases** (your app → Monetization → In-App Purchases), four **Non-Consumable** products:
    - `swoonfolk.datepack`: "Date Pack", for example $2.99
    - `swoonfolk.monsterpack`: "Monster Pack", for example $3.99
    - `swoonfolk.darkpack`: "Dark Romance Pack", for example $3.99
+   - `swoonfolk.gamespack`: "Games Pack", for example $1.99
    - Each needs a display name, a description, a review screenshot of the pack card, and a price.
+6. Four **Consumable** products for the sparkle shop (Earn sparkles screen):
+   - `swoonfolk.starter`: "Starter Bundle", $0.99 (300 sparkles + a Wish in a Jar gift; the game only offers it once)
+   - `swoonfolk.sparkles120`: "Handful of Sparkles", $0.99
+   - `swoonfolk.sparkles400`: "Jar of Sparkles", $2.99
+   - `swoonfolk.sparkles900`: "Sparkle Shower", $4.99
+   - Consumables can't be restored, so the shop says so under the list. The review screenshot is the Sparkle shop section.
 
 ## 4. Google setup (Play Console)
 
@@ -54,16 +61,17 @@ The app ID is **`com.swoonfolk.app`**, set in `capacitor.config.json`, the iOS p
    - Create it in Google Cloud and grant it access in Play Console → Users & permissions.
    - Put its JSON into a Codemagic environment variable group named **`google_play`** as `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS`, and mark it secure.
 4. **The very first `.aab` must be uploaded by hand.** Run the `android-release` workflow, download the `.aab` from the build's artifacts, and upload it to Testing → Internal testing. Codemagic can upload every build after that.
-5. **In-app products** (Monetize → Products → In-app products): `swoonfolk.datepack`, `swoonfolk.monsterpack` and `swoonfolk.darkpack`, using the same names and prices as Apple. You can only create these after the first upload.
+5. **In-app products** (Monetize → Products → In-app products): `swoonfolk.datepack`, `swoonfolk.monsterpack`, `swoonfolk.darkpack`, `swoonfolk.gamespack`, plus the sparkle products `swoonfolk.starter`, `swoonfolk.sparkles120`, `swoonfolk.sparkles400` and `swoonfolk.sparkles900`, using the same names and prices as Apple. You can only create these after the first upload. (Play has no consumable flag; RevenueCat consumes the sparkle purchases so they can be bought again.)
 
 ## 5. RevenueCat
 
 1. Create a project named "Swoonfolk". Add an **App Store** app with the bundle ID, plus the App Store Connect in-app purchase key that RevenueCat asks for. Add a **Play Store** app with the package name and service-account JSON.
-2. **Products**: import `swoonfolk.datepack`, `swoonfolk.monsterpack` and `swoonfolk.darkpack` from both stores.
-3. **Entitlements**:
+2. **Products**: import all eight products above from both stores.
+3. **Entitlements** (packs only; the sparkle products get no entitlement):
    - `date_pack`: attach both `swoonfolk.datepack` products.
    - `monster_pack`: attach both `swoonfolk.monsterpack` products.
    - `dark_pack`: attach both `swoonfolk.darkpack` products.
+   - `games_pack`: attach both `swoonfolk.gamespack` products.
 4. **API keys**: copy the *public* Apple key (`appl_…`) and the *public* Google key (`goog_…`) into `RC_KEYS` at the top of `native.js`.
    - These public keys are meant to ship inside apps, so committing them is fine. Never paste a *secret* key (`sk_…`) anywhere in the app.
 

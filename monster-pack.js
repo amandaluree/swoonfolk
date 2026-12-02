@@ -8,6 +8,26 @@ const MONSTER_PACK = {
       hobbies: ['hiking', 'fitness', 'animals'], venue: 'park', colors: ['#8e6e53', '#3b5249'], favGift: 'cookies',
       job: 'Wildlife vet', bio: 'Wildlife vet. Great with dogs. Is, occasionally, a dog. Full moons booked.',
       opener: "Hi! Quick heads up: I'm free any night except full moons. Other than that, I'm very normal. Mostly. 🐺",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "Full moons off, noted. I'll keep those nights free to bring you snacks instead. 🐺" },
+          { tone: 'witty', text: "Mostly normal is my type. Fully normal people never have good stories." },
+          { tone: 'bold',  text: "A little wild once a month? Honestly, the most attractive thing I've read today." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's what I do to unwind. Fresh air, muddy boots, happy heart." },
+          { tone: 'witty', text: "Into it like a dog is into a tennis ball. So, very." },
+          { tone: 'bold',  text: "Enough to keep up with you on a trail. Want to test that?" },
+        ],
+        question: {
+          text: "Be honest: are you a dog person? Asking for... personal reasons. 🐾",
+          choices: [
+            { tone: 'sweet', text: "Dog person through and through. Belly rubs available on request." },
+            { tone: 'witty', text: "Depends. Does this dog shed on the couch once a month?" },
+            { tone: 'bold',  text: "I'm a you person. The dog part is a bonus." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Rowan', pronouns: 'he/him',
           look: { top: 'shaggy', hairColor: '724133', skinColor: 'd08b5b', facialHair: 'beardMedium', facialHairProbability: '100', clothing: 'shirtCrewNeck', clothesColor: '25557c' } },
@@ -118,6 +138,26 @@ const MONSTER_PACK = {
       hobbies: ['music', 'travel', 'art'], venue: 'dinner', colors: ['#4facfe', '#2bc0b4'], favGift: 'getaway',
       job: 'Marine biologist', bio: 'Marine biologist with insider sources. Always slightly damp.',
       opener: "Hi! 🐚 I'm told it's rude to open with fish facts, so I'll wait. ...Okay, I can't. Octopi have three hearts.",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "Please never stop with the fish facts. That one made my whole day. 🐚" },
+          { tone: 'witty', text: "Three hearts? Show-off. I can barely manage one." },
+          { tone: 'bold',  text: "Three hearts, huh? Let's see if I can win all of them." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's my happy place. Kind of like the ocean is for you, I bet." },
+          { tone: 'witty', text: "Deep end. I'm very much in the deep end. You'd approve." },
+          { tone: 'bold',  text: "Enough to sweep you off your fins. Let me show you sometime." },
+        ],
+        question: {
+          text: "Okay, serious question: beach person or lake person? This matters to me. 🌊",
+          choices: [
+            { tone: 'sweet', text: "Beach, if you're there. Sunsets are better with company." },
+            { tone: 'witty', text: "Lake. Kidding! Please don't swim away." },
+            { tone: 'bold',  text: "Ocean. Teach me to swim like you and I'm yours." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Oren', pronouns: 'he/him', creature: 'Merman',
           look: { top: 'shortCurly', hairColor: '2bb3a3', skinColor: 'ae5d29', facialHair: 'beardLight', facialHairProbability: '100', clothing: 'shirtVNeck', clothesColor: '65c9ff' } },
@@ -228,6 +268,26 @@ const MONSTER_PACK = {
       hobbies: ['books', 'movies', 'art'], venue: 'movies', colors: ['#2c0f3a', '#8e2de2'], favGift: 'rose',
       job: 'Film archivist (night shift)', bio: '29 forever. Late showings only. My film opinions predate the film.',
       opener: "Good evening. Yes, evening. I don't do mornings, garlic bread, or bad movie takes. You seem promising.",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "Good evening to you too. I'm free every night, which suddenly feels lucky. 🦇" },
+          { tone: 'witty', text: "No garlic bread? Tragic. Tell me your worst movie take so I can judge you back." },
+          { tone: 'bold',  text: "Promising, hm? Give me one evening and I'll be unforgettable." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's my cozy thing. Best done late, with a blanket and good company." },
+          { tone: 'witty', text: "Let's just say I lose track of time. Like, centuries. Okay, hours." },
+          { tone: 'bold',  text: "Enough to stay up all night with you over it. Your hours, my treat." },
+        ],
+        question: {
+          text: "A test of character: what's the most overrated film of all time? Choose carefully.",
+          choices: [
+            { tone: 'sweet', text: "I'll tell you mine if you promise to watch my favorite with me." },
+            { tone: 'witty', text: "Any movie where the vampire sparkles. I said what I said." },
+            { tone: 'bold',  text: "Every romance I've seen so far. Prove me wrong." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Casimir', pronouns: 'he/him',
           look: { top: 'theCaesar', hairColor: '1a1a2e', skinColor: 'f4ece8', clothing: 'blazerAndSweater', clothesColor: '5c1a2e' } },
@@ -338,6 +398,26 @@ const MONSTER_PACK = {
       hobbies: ['art', 'dancing', 'music'], venue: 'arcade', colors: ['#f9a8d4', '#c4b5fd'], favGift: 'vinyl',
       job: 'Jewelry maker', bio: "Jewelry maker, collector of shiny things. I don't say thanks. It's a whole thing.",
       opener: "Hi! I like your profile. That's not a compliment, it's an observation. Fae rules. (It's a compliment.) ✨",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "I observe that your profile is lovely too. Purely factual, of course. ✨" },
+          { tone: 'witty', text: "Noted. I won't say thanks. I'll just make gratitude-adjacent noises." },
+          { tone: 'bold',  text: "Observe this, then: I'd very much like to see you in person." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's where I feel the most like me. A little magic of my own." },
+          { tone: 'witty', text: "Enough that I'd trade my true name for more of it. Kidding. Mostly." },
+          { tone: 'bold',  text: "Enough to show you sometime. No bargains required." },
+        ],
+        question: {
+          text: "A riddle, then: what would you trade for one perfect evening? Careful, I take deals seriously. 🧚",
+          choices: [
+            { tone: 'sweet', text: "An afternoon of my time, and I'd throw in a picnic." },
+            { tone: 'witty', text: "One slightly used umbrella and a coupon. Final offer." },
+            { tone: 'bold',  text: "Nothing. I'd just want the evening with you, no fine print." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Linden', pronouns: 'he/him',
           look: { top: 'shortWaved', hairColor: 'b5e8c3', skinColor: 'd08b5b', clothing: 'graphicShirt', clothesColor: 'ffafb9' } },
@@ -448,6 +528,26 @@ const MONSTER_PACK = {
       hobbies: ['books', 'music', 'coffee'], venue: 'bookstore', colors: ['#cfd9df', '#a3b8cc'], favGift: 'latte',
       job: 'Bookshop ghost (unpaid)', bio: '28 since 1923. Lives in a bookshop, rent-free. Loves the smell of coffee.',
       opener: "Hello! Forgive my typing, I'm still new to keyboards. And phones. And most things after 1923. 👻",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "Your typing is perfect. Take all the time you need, I'm not going anywhere. 👻" },
+          { tone: 'witty', text: "Welcome to the future. We have memes now. Brace yourself." },
+          { tone: 'bold',  text: "A whole century and you picked me to message? I'm honored." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's my calm place. A bit like a quiet bookshop, I'd guess." },
+          { tone: 'witty', text: "So into it that I might end up haunting the store someday." },
+          { tone: 'bold',  text: "Enough to teach you the modern version. Private lessons. 😉" },
+        ],
+        question: {
+          text: "I've missed a century of music. What's one song I simply must hear? 🎶",
+          choices: [
+            { tone: 'sweet', text: "Something soft and slow. I'll play it for you in the bookshop." },
+            { tone: 'witty', text: "Start with the Macarena. It'll explain a lot about us, sadly." },
+            { tone: 'bold',  text: "I'll make you a whole playlist. Fair warning: they're all love songs." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Ezra', pronouns: 'he/him',
           look: { top: 'theCaesarAndSidePart', hairColor: 'c9d6e3', skinColor: 'dce8f0', clothing: 'collarAndSweater', clothesColor: 'b8c9d9' } },
@@ -558,6 +658,26 @@ const MONSTER_PACK = {
       hobbies: ['travel', 'art', 'fitness'], venue: 'dinner', colors: ['#757f9a', '#d7dde8'], favGift: 'plant',
       job: 'Rooftop night guardian', bio: "34-ish, give or take 300 years. Stone by day. Soft by night. Don't tell.",
       opener: "Greetings. I watched over the city all night and decided you were worth a message. That's high praise. 🗿",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "That's really sweet. Thank you for keeping the city safe last night. 🗿" },
+          { tone: 'witty', text: "High praise from someone who's seen 300 years of profiles. I'll take it." },
+          { tone: 'bold',  text: "Worth a message? I was hoping for worth a dinner." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's my way of slowing down. You'd like it, it's very peaceful." },
+          { tone: 'witty', text: "I'm devoted. Stand-on-a-ledge-for-centuries devoted. Nearly." },
+          { tone: 'bold',  text: "Enough to take you along. You bring the night, I'll bring the plans." },
+        ],
+        question: {
+          text: "From up on my roof I see the whole city. Which spot would you want to share with me?",
+          choices: [
+            { tone: 'sweet', text: "The little park by the river. It feels like a secret." },
+            { tone: 'witty', text: "Your roof, obviously. I hear the view's great and the company is stone-cold." },
+            { tone: 'bold',  text: "Anywhere, as long as you're the one showing me around." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Corbel', pronouns: 'he/him',
           look: { top: 'shortFlat', hairColor: '5f6b70', skinColor: 'a3a8ab', facialHair: 'beardMajestic', facialHairProbability: '100', clothing: 'shirtCrewNeck', clothesColor: '4a5560' } },
@@ -668,6 +788,26 @@ const MONSTER_PACK = {
       hobbies: ['music', 'dancing', 'cooking'], venue: 'dinner', colors: ['#6a3093', '#a044ff'], favGift: 'tickets',
       job: 'Jingle singer', bio: 'Jingle singer. My voice is a little too persuasive. I hum responsibly.',
       opener: "Hi! I'm a siren, so I'll type instead of sending a voice memo. The last one made a guy sell me his boat. 🎶",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "Typing is lovely too. I'd still love to hear you sing someday. 🎶" },
+          { tone: 'witty', text: "Good call. I don't own a boat, but I'd hate to lose my bike." },
+          { tone: 'bold',  text: "Send the voice memo. I'll take my chances." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's my comfort thing. It always puts a song in my head." },
+          { tone: 'witty', text: "Enough to sell a boat for it. If I had a boat." },
+          { tone: 'bold',  text: "Enough to serenade you over it. Badly. You'd love it." },
+        ],
+        question: {
+          text: "Rate your karaoke confidence from 1 to 10. Be honest, I can tell. 🎤",
+          choices: [
+            { tone: 'sweet', text: "A solid 4. But I'd sing anything if you were duetting." },
+            { tone: 'witty', text: "Zero. My shower has filed a noise complaint." },
+            { tone: 'bold',  text: "10. Pick the song and I'll prove it to you." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Anselm', pronouns: 'he/him',
           look: { top: 'dreads02', hairColor: '2c1b18', skinColor: '614335', clothing: 'blazerAndShirt', clothesColor: '6a3093' } },
@@ -778,6 +918,26 @@ const MONSTER_PACK = {
       hobbies: ['hiking', 'travel', 'fitness'], venue: 'park', colors: ['#c79081', '#56ab2f'], favGift: 'bouquet',
       job: 'Trail courier', bio: 'Trail courier. Great at hills. Terrible at doorways. Do not offer me a car ride.',
       opener: "Hey! I'm a centaur. Before you ask: no, I can't come up to your apartment. Your stairs and I have beef. Park, though? 🐴",
+      chat: {
+        openerReplies: [
+          { tone: 'sweet', text: "The park sounds perfect. I'll bring snacks for both halves of you. 🐴" },
+          { tone: 'witty', text: "My stairs have beef with everyone, honestly. You're in good company." },
+          { tone: 'bold',  text: "Park it is. I'll even let you set the pace." },
+        ],
+        hobbyReplies: [
+          { tone: 'sweet', text: "It's how I clear my head. Fresh air and good company." },
+          { tone: 'witty', text: "I'm in it at a full gallop. No brakes." },
+          { tone: 'bold',  text: "Enough to race you sometime. Loser buys lunch." },
+        ],
+        question: {
+          text: "Trail question: sunrise hike or sunset hike? Pick wisely, I'm packing snacks. 🌄",
+          choices: [
+            { tone: 'sweet', text: "Sunset. Golden light, and we can walk back slow." },
+            { tone: 'witty', text: "Sunrise. Kidding, I'm only awake for the snacks." },
+            { tone: 'bold',  text: "Both. Start at sunrise, end at sunset. I'm not letting you go early." },
+          ],
+        },
+      },
       variants: {
         male:      { name: 'Fenwick', pronouns: 'he/him',
           look: { top: 'shortCurly', hairColor: 'b58143', skinColor: 'fd9841', facialHair: 'beardLight', facialHairProbability: '100', clothing: 'shirtCrewNeck', clothesColor: 'a7ffc4' } },

@@ -92,6 +92,24 @@
         return this._owned(customerInfo).includes(pack);
       } catch (e) { return false; } // includes the player cancelling
     },
+    /* ---- consumables (sparkle packs): bought as often as you like, not restored ---- */
+    async productPrices(productIds) {
+      if (!this.storeReady || !productIds.length) return {};
+      try {
+        const { products } = await P.Purchases.getProducts({ productIdentifiers: productIds, type: 'NON_SUBSCRIPTION' });
+        return Object.fromEntries(products.map(p => [p.identifier, p.priceString]));
+      } catch (e) { return {}; }
+    },
+    // resolves true once the store confirms payment; false if cancelled or failed
+    async buyProduct(productId) {
+      if (!this.storeReady) return false;
+      try {
+        const { products } = await P.Purchases.getProducts({ productIdentifiers: [productId], type: 'NON_SUBSCRIPTION' });
+        if (!products.length) return false;
+        await P.Purchases.purchaseStoreProduct({ product: products[0] });
+        return true;
+      } catch (e) { return false; }
+    },
     async restore() {
       if (!this.storeReady) return [];
       try { return this._owned((await P.Purchases.restorePurchases()).customerInfo); } catch (e) { return []; }

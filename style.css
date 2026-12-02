@@ -403,6 +403,20 @@ textarea.field { resize: none; font-family: inherit; line-height: 1.4; }
 .new-match.sel .av { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--pink); }
 .new-match:not(.sel) .av { animation: none; box-shadow: 0 0 0 3px var(--card); }
 .earn-list.flush { padding: 0; }
+/* sparkle shop */
+.shop-title { margin: 8px 16px 0; font-size: 18px; }
+.shop-card { --a: #ffe29f; --b: #ffa99f; }
+.shop-card.starter { --a: #fbc2eb; --b: #ffd1a8; box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--pink-ink); }
+.offer { padding: 16px 16px 0; }
+.offer .earn-card { width: 100%; }
+.gift.special { border-color: var(--accent-b); background: linear-gradient(135deg, #f3e8ff, #ffe4f1); color: #1d1030; }
+.gift.special small { color: #8a1f4c; }
+/* hint + undo */
+.choice.hinted { border-color: var(--pink-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pink-ink) 35%, transparent); }
+.choice .hint-tag { display: block; font-size: 12px; font-weight: 800; color: var(--pink-ink); margin-top: 4px; }
+.tools-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.tool-btn { font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); color: var(--ink); }
+.tool-btn:disabled { opacity: .5; }
 .game-link { width: 100%; margin-top: 4px; padding: 8px; font-size: 14px; }
 .game { display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 20px; }
 .turn { text-align: center; font-weight: 800; margin: 0; color: var(--muted); }
@@ -560,6 +574,10 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 .pep.soon { filter: grayscale(.8); opacity: 1; border-style: dashed; }
 .pep.soon i { background: linear-gradient(135deg, #ffd3a5, #fd6585); color: #3a1020; font-size: 10px; }
 .pack.teaser { opacity: .85; }
+.pass { text-align: center; }
+.pass-av { display: flex; justify-content: center; margin: 12px 0 4px; }
+.pass h2 { margin: 6px 0 4px; }
+.center { text-align: center; }
 .btn.ghost.restore { display: block; margin: 8px auto 0; font-size: 14px; padding: 8px 14px; }
 .legal { text-align: center; font-size: 12px; color: var(--muted); margin: 14px 16px 24px; line-height: 1.5; }
 .legal a { color: var(--pink-ink, var(--pink)); font-weight: 700; }

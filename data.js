@@ -185,9 +185,12 @@ const ARCHETYPES = {
   sweet: {
     loves: 'sweet', dislikes: 'bold',
     reactions: {
-      love: ['Okay, that\'s really sweet. I\'m blushing a little.', 'You\'re kind of making my heart do a thing. 🥹', 'Aww. I like you, you know that?'],
-      ok:   ['Ha, fair enough!', 'I like that 😊', 'Okay, okay, noted!'],
-      meh:  ['Oh! Um, wow, straight to it.', 'That\'s... a lot. But I\'ll allow it.', 'Ha... you\'re a bit much, huh?'],
+      love: ['Okay, that\'s really sweet. I\'m blushing a little.', 'You\'re kind of making my heart do a thing. 🥹', 'Aww. I like you, you know that?',
+        'Stop, I\'m smiling so hard my face hurts.', 'That might be the nicest thing anyone\'s said to me all week. 💗', 'I\'m saving that one. Mentally. Forever.'],
+      ok:   ['Ha, fair enough!', 'I like that 😊', 'Okay, okay, noted!',
+        'Ha, I can see that.', 'Cute answer. I\'ll take it.', 'Mm, fair. I like how your brain works.'],
+      meh:  ['Oh! Um, wow, straight to it.', 'That\'s... a lot. But I\'ll allow it.', 'Ha... you\'re a bit much, huh?',
+        'Whoa. Give me a second to catch up.', 'That was... very confident. 😳', 'Bold! Maybe a little too bold for me right now.'],
     },
     question: {
       text: 'Random question: what\'s your idea of a perfect lazy Sunday?',
@@ -201,9 +204,12 @@ const ARCHETYPES = {
   witty: {
     loves: 'witty', dislikes: 'sweet',
     reactions: {
-      love: ['HA. Okay, you\'re funny. That\'s dangerous.', 'I just laughed out loud. Out. Loud.', 'Oh, we are going to get along.'],
-      ok:   ['Ha, nice.', 'Respect.', 'Okay, I see you 👀'],
-      meh:  ['That\'s... adorably earnest.', 'Wow, sincere. Bold strategy.', 'Okay, softie 😅'],
+      love: ['HA. Okay, you\'re funny. That\'s dangerous.', 'I just laughed out loud. Out. Loud.', 'Oh, we are going to get along.',
+        'That one\'s going in my notes app. Credit to you.', 'Stop, I snorted. That was not a cute noise.', 'You\'re funnier than me and I\'m furious about it. 😂'],
+      ok:   ['Ha, nice.', 'Respect.', 'Okay, I see you 👀',
+        'Solid. Not my favorite, but solid.', 'I\'ll allow it.', 'A perfectly reasonable answer. Suspiciously reasonable.'],
+      meh:  ['That\'s... adorably earnest.', 'Wow, sincere. Bold strategy.', 'Okay, softie 😅',
+        'Aww. You\'re a big marshmallow, aren\'t you?', 'So earnest. I\'m going to need a joke to balance that out.', 'That\'s sweet. Painfully sweet. My teeth hurt.'],
     },
     question: {
       text: 'Very important question. Pineapple on pizza: yes or no? Choose wisely.',
@@ -217,9 +223,12 @@ const ARCHETYPES = {
   adventurous: {
     loves: 'bold', dislikes: 'witty',
     reactions: {
-      love: ['Yes! That\'s the energy I\'m here for.', 'Oh, I like you. Let\'s go.', 'Okay, NOW we\'re talking!'],
-      ok:   ['Ha, I can work with that.', 'Nice, nice.', 'Okay, I\'m into it.'],
-      meh:  ['Haha... okay, comedian.', 'Cute joke. Now be serious.', 'Mm, deflecting with humor, I see 😏'],
+      love: ['Yes! That\'s the energy I\'m here for.', 'Oh, I like you. Let\'s go.', 'Okay, NOW we\'re talking!',
+        'See, THIS is why I swiped right.', 'You\'re speaking my language now. 🙌', 'Say less. I\'m grabbing my jacket.'],
+      ok:   ['Ha, I can work with that.', 'Nice, nice.', 'Okay, I\'m into it.',
+        'Sure, sounds good to me.', 'Not bad! A little safe, but not bad.', 'I can get behind that.'],
+      meh:  ['Haha... okay, comedian.', 'Cute joke. Now be serious.', 'Mm, deflecting with humor, I see 😏',
+        'Funny. Now tell me what you actually want.', 'Jokes are great, but where\'s your sense of adventure?', 'Very cute. Still waiting for the real answer, though.'],
     },
     question: {
       text: 'If you could hop on a plane tomorrow, where are you going?',
@@ -236,32 +245,93 @@ const ARCHETYPES = {
    Answers depend on their personality. {venue} = their favorite spot, {hobby} = a hobby you share. */
 const ASK_BACK = [
   { id: 'day', text: 'Okay, your turn. How\'s your day going?', answers: {
-    sweet: ['Honestly? Better now. I was having a slow one and then you showed up. 🥹', 'Pretty good! I helped a stranger carry groceries and they gave me a lemon. Just one. I treasure it.'],
-    witty: ['Spilled coffee, missed the bus, found a dollar. Net positive. Then you texted. Big net positive.', 'Five out of ten. Six now. Don\'t let it go to your head.'],
-    adventurous: ['I tried a climbing route I\'ve failed six times. Failed it a seventh time. Going back tomorrow!', 'Ran before sunrise, saw a fox, felt like the main character. Strong day.'] } },
+    sweet: ['Honestly? Better now. I was having a slow one and then you showed up. 🥹', 'Pretty good! I helped a stranger carry groceries and they gave me a lemon. Just one. I treasure it.',
+      'Slow and sleepy. I made soup and talked to my plants. They\'re great listeners.', 'Kind of a long one, but someone held a door for me and it fixed everything.'],
+    witty: ['Spilled coffee, missed the bus, found a dollar. Net positive. Then you texted. Big net positive.', 'Five out of ten. Six now. Don\'t let it go to your head.',
+      'I lost an argument with a self-checkout machine. Otherwise fine.', 'Productive! I made a to-do list. Doing it is tomorrow\'s problem.'],
+    adventurous: ['I tried a climbing route I\'ve failed six times. Failed it a seventh time. Going back tomorrow!', 'Ran before sunrise, saw a fox, felt like the main character. Strong day.',
+      'Took a wrong turn on purpose and found a tiny bakery. Best croissant of my life.', 'Swam in a lake that was way too cold. Screamed. Would do it again.'] } },
   { id: 'perfect', text: 'What\'s your idea of a perfect date?', answers: {
-    sweet: ['Something cozy at {venue}, then a long walk where neither of us wants to say goodbye.', 'Honestly? Anything where we lose track of time. Bonus points for snacks.'],
-    witty: ['{Venue}, mild competitive banter, and you laughing at at least one of my jokes. Two, ideally.', 'One where nobody checks their phone. Unless it\'s to look up who was right. (It\'ll be me.)'],
-    adventurous: ['Somewhere neither of us has been. Then {venue} after, to recover.', 'A plan we abandon halfway for a better one. Spontaneity is the date.'] } },
+    sweet: ['Something cozy at {venue}, then a long walk where neither of us wants to say goodbye.', 'Honestly? Anything where we lose track of time. Bonus points for snacks.',
+      'Cooking dinner together and getting flour absolutely everywhere. Then dessert somewhere cute.', 'Something simple. Good food, slow conversation, holding hands on the way home.'],
+    witty: ['{Venue}, mild competitive banter, and you laughing at at least one of my jokes. Two, ideally.', 'One where nobody checks their phone. Unless it\'s to look up who was right. (It\'ll be me.)',
+      'One with a plot twist. Like we both order the same weird dish and realize we\'re soulmates.', 'Mini golf. How someone handles the windmill hole tells you everything about them.'],
+    adventurous: ['Somewhere neither of us has been. Then {venue} after, to recover.', 'A plan we abandon halfway for a better one. Spontaneity is the date.',
+      'Sunrise hike, giant breakfast, nap, then {venue} at night. A full day. A whole saga.', 'Hop on a random bus, ride it to the end of the line, and explore whatever\'s there.'] } },
   { id: 'secret', text: 'Tell me something nobody knows about you.', answers: {
-    sweet: ['I still sleep with the stuffed rabbit I had as a kid. His name is Captain. Please be gentle with this information.', 'I write little thank-you notes and never send them. I have a whole box.'],
-    witty: ['I have a 400-day streak on a language app and I still can\'t order a coffee in Spanish.', 'I practice my "surprised" face for birthday parties. In the mirror. Often.'],
-    adventurous: ['I once got lost hiking and was rescued by a very confident goat. Long story. Ask me in person.', 'I\'m secretly terrified of escalators. Cliffs? Fine. Escalators? Absolutely not.'] } },
+    sweet: ['I still sleep with the stuffed rabbit I had as a kid. His name is Captain. Please be gentle with this information.', 'I write little thank-you notes and never send them. I have a whole box.',
+      'I cry at every wedding. Even on TV. Even in commercials.', 'I name the pigeons outside my window. There\'s Gerald, Pickle, and Mrs. Wings.'],
+    witty: ['I have a 400-day streak on a language app and I still can\'t order a coffee in Spanish.', 'I practice my "surprised" face for birthday parties. In the mirror. Often.',
+      'I\'ve never seen a single Star Wars movie. I just nod and say "classic."', 'My opinions about fonts are too strong. Mention Comic Sans and see what happens.'],
+    adventurous: ['I once got lost hiking and was rescued by a very confident goat. Long story. Ask me in person.', 'I\'m secretly terrified of escalators. Cliffs? Fine. Escalators? Absolutely not.',
+      'I\'ve been skydiving twice, but I still can\'t do a cartwheel.', 'I once booked a flight to the wrong city. Stayed anyway. Best accident ever.'] } },
   { id: 'smile', text: 'What made you smile today?', answers: {
-    sweet: ['A dog in a raincoat. And, um. You. Mostly you. The dog was close though.', 'My neighbor\'s kid waved at me through the window for a full minute. Pure joy.'],
-    witty: ['A typo in a work email that said "best wishes" as "beast wishes." I\'m using it forever.', 'You did. Ugh. Don\'t make it weird.'],
-    adventurous: ['Got caught in the rain on my bike and just decided to enjoy it. Ten out of ten. Very wet.', 'Booked a trip I can\'t really afford. Smiling now, crying later.'] } },
+    sweet: ['A dog in a raincoat. And, um. You. Mostly you. The dog was close though.', 'My neighbor\'s kid waved at me through the window for a full minute. Pure joy.',
+      'Someone left a note on a café table that said "you\'re doing great." I took a photo of it.', 'The sunset on my walk home. Pink and orange everywhere. I wished you could see it.'],
+    witty: ['A typo in a work email that said "best wishes" as "beast wishes." I\'m using it forever.', 'You did. Ugh. Don\'t make it weird.',
+      'A pigeon walked into a shop like it had an appointment. Nobody stopped it.', 'I tried to text "running late" and it became "running lake." I am a lake now.'],
+    adventurous: ['Got caught in the rain on my bike and just decided to enjoy it. Ten out of ten. Very wet.', 'Booked a trip I can\'t really afford. Smiling now, crying later.',
+      'Reached the top of a hill just as the clouds cleared. Felt like the whole city was mine.', 'A street musician let me play one song on the drums. I was terrible. The crowd loved it.'] } },
   { id: 'into', text: 'What are you really into right now?', answers: {
-    sweet: ['Baking bread. It keeps going flat, but my kitchen smells amazing.', 'Pressing flowers! I\'ll make you one. If that\'s not too much. It might be too much.'],
-    witty: ['Documentaries about extremely niche disasters. The great molasses flood of 1919? Riveting.', 'Being right about things. It\'s a lifestyle.'],
-    adventurous: ['Learning to surf. The ocean is winning. I respect it.', 'Night hikes. You should come. I\'ll bring the good headlamp.'] } },
+    sweet: ['Baking bread. It keeps going flat, but my kitchen smells amazing.', 'Pressing flowers! I\'ll make you one. If that\'s not too much. It might be too much.',
+      'Learning to knit. I\'ve made one scarf and it\'s mostly holes, but it\'s warm.', 'Collecting secondhand teacups. Every one of them gets a little backstory.'],
+    witty: ['Documentaries about extremely niche disasters. The great molasses flood of 1919? Riveting.', 'Being right about things. It\'s a lifestyle.',
+      'Ranking every sandwich within five blocks. There\'s a spreadsheet. It has tabs.', 'Learning the names of clouds so I can be insufferable at picnics.'],
+    adventurous: ['Learning to surf. The ocean is winning. I respect it.', 'Night hikes. You should come. I\'ll bring the good headlamp.',
+      'Kayaking! Mostly in circles so far, but very fast circles.', 'Bouldering. My forearms hate me. My soul is thriving.'] } },
   { id: 'noticed', text: 'What made you swipe right on me?', answers: {
-    sweet: ['Your smile, honestly. And your bio felt kind. That\'s rare.', 'You seemed like someone who\'d actually text back. You do! I was right!'],
-    witty: ['Your pictures had zero fish in them. Very refreshing.', 'I liked your vibe. Also you\'re cute. In that order. Okay, maybe the other order.'],
-    adventurous: ['You looked like someone who\'d say yes to a weird plan. Was I right?', 'Gut feeling. My gut is usually right. Except about street tacos.'] } },
+    sweet: ['Your smile, honestly. And your bio felt kind. That\'s rare.', 'You seemed like someone who\'d actually text back. You do! I was right!',
+      'Something about your photos felt really genuine. Like you\'d give good hugs.', 'You mentioned {hobby}, and I thought, "oh, we\'d have so much to talk about."'],
+    witty: ['Your pictures had zero fish in them. Very refreshing.', 'I liked your vibe. Also you\'re cute. In that order. Okay, maybe the other order.',
+      'You looked like someone who\'d appreciate a bad pun. Prove me right.', 'I was swiping very fast and you made me stop. Rude of you. Very rude.'],
+    adventurous: ['You looked like someone who\'d say yes to a weird plan. Was I right?', 'Gut feeling. My gut is usually right. Except about street tacos.',
+      'You seemed up for anything. I like someone who jumps in with both feet.', 'Saw {hobby} on your profile and thought, "perfect, a partner in crime."'] } },
+  { id: 'comfort', text: 'What do you do when you need cheering up?', answers: {
+    sweet: ['Blanket burrito, a cartoon I\'ve seen a hundred times, and hot chocolate.', 'Call my best friend and talk about absolutely nothing for an hour.',
+      'Bake something. Even if it flops, the kitchen smells like a hug.', 'Honestly? Lately, texting you does the trick. 🥹'],
+    witty: ['Watch videos of dogs failing to catch treats. Instant serotonin.', 'Remind myself that somewhere, a goose is having a worse day.',
+      'Dramatic music, long shower, pretend I\'m in a music video. Works every time.', 'Complain to my houseplants. They never interrupt.'],
+    adventurous: ['Go for a run until I forget what I was sad about.', 'Drive somewhere with the windows down and the music way too loud.',
+      'Find the tallest hill nearby and climb it. Perspective helps.', 'Plan a trip. Even if I don\'t take it, the planning fixes me.'] } },
+  { id: 'snack', text: 'What\'s your go-to late-night snack?', answers: {
+    sweet: ['Toast with honey. Simple, warm, perfect.', 'Leftover cookies, if I haven\'t given them all away.',
+      'Cereal, eaten slowly at the counter while the house is quiet.', 'Strawberries. I\'m pretending to be healthy.'],
+    witty: ['Cold pizza, eaten in front of the open fridge like a raccoon.', 'A spoonful of peanut butter straight from the jar. No regrets, no witnesses.',
+      'Whatever crackers are left, with whatever cheese hasn\'t gone weird.', 'Instant noodles. I have a ranking. It\'s very serious.'],
+    adventurous: ['Tacos from the truck on the corner. Midnight tacos hit different.', 'Trail mix. I eat it at home too. It makes me feel outdoorsy.',
+      'Spicy anything. The spicier the better. I like a challenge.', 'Whatever I can find at the 24-hour market. It\'s a nightly quest.'] } },
+  { id: 'proud', text: 'What are you proudest of lately?', answers: {
+    sweet: ['I finally told a friend how much they mean to me. Felt scary. Felt good.', 'Keeping a plant alive for a whole year. Her name is Doris.',
+      'Saying no to things that drain me. Growth!', 'Volunteering at the animal shelter every weekend. The dogs know my name now.'],
+    witty: ['I parallel parked on the first try with people watching. I bowed.', 'Assembled a bookshelf with zero leftover screws. A miracle.',
+      'A whole week without typing "per my last email." Restraint.', 'Beating my own high score at a game nobody else plays.'],
+    adventurous: ['Finished my first half marathon. Slowly. But finished!', 'Traveled somewhere completely alone. Scary for a day, amazing for a week.',
+      'Finally climbed the route I\'ve been failing for months.', 'Learning to ride a motorcycle. Haven\'t fallen off yet. Mostly.'] } },
+  { id: 'dance', text: 'What song always gets you dancing?', answers: {
+    sweet: ['Anything old and slow, the kind you sway to in the kitchen.', 'September by Earth, Wind & Fire. I can\'t help it.',
+      'Anything with a ukulele. Instant happiness.', 'There\'s one song I won\'t name until we dance to it together.'],
+    witty: ['The Macarena. Ironically. Then unironically. Then I need to sit down.', 'Any song at a wedding after 10pm. I become a different person.',
+      'Elevator music. I\'m an innovator.', 'The ice cream truck jingle. Pavlov wins again.'],
+    adventurous: ['Anything with a big drum beat. I\'m on the table by the second chorus.', 'Salsa. Give me one song and I\'ll teach you the basics.',
+      'Whatever the DJ plays at 2am in a city I don\'t know.', 'Dancing Queen. Every time. Full commitment.'] } },
+  { id: 'weekend', text: 'Any big plans this weekend?', answers: {
+    sweet: ['Farmers market, then a long nap. Peak happiness.', 'Movie night with my friends. We have matching pajamas. Don\'t laugh.',
+      'Repotting all my plants. They\'ve been asking.', 'Not yet. Maybe I\'m saving room for you. 😊'],
+    witty: ['Avoiding everyone and calling it self-care. Very sophisticated.', 'Trying one new recipe, then ordering pizza when it fails.',
+      'Finishing a jigsaw puzzle that\'s been on my table since spring.', 'Big plans. Huge. Mostly lying down, but huge.'],
+    adventurous: ['Camping, if the weather holds. And if it doesn\'t, camping anyway.', 'Day trip to the coast. Want to come? I\'m serious.',
+      'A bouldering competition. I\'ll probably lose. Still going.', 'Nothing planned, which means anything could happen.'] } },
+  { id: 'peeve', text: 'What\'s your biggest pet peeve?', answers: {
+    sweet: ['When people are rude to waiters. Instant ick.', 'Someone not saying thank you. It costs nothing!',
+      'Plans getting canceled at the last minute. I get my hopes up.', 'People who don\'t let others finish their sentences.'],
+    witty: ['People who say "no offense" and then commit a crime of offense.', 'Slow walkers in groups of four. Shoulder to shoulder. Like a wall.',
+      'Whoever puts the empty milk carton back in the fridge. Why. Why.', 'Reply-all emails. Every single one.'],
+    adventurous: ['People who say "let\'s do it sometime" and never do.', 'Standing still on a moving walkway. It\'s a walkway, not a ride!',
+      'Overpacking. You need one bag. One!', 'Anyone who says "that\'s too far to walk." Nothing is too far.'] } },
 ];
 // what they say to get back to whatever they'd asked you before
-const ASK_BACK_RESUME = ['Anyway! You never answered me 😄', 'Okay, okay, back to you:', 'But wait, you dodged my question!'];
+const ASK_BACK_RESUME = ['Anyway! You never answered me 😄', 'Okay, okay, back to you:', 'But wait, you dodged my question!',
+  'Enough about me. Where were we?', 'Wait, I still want to know:', 'Nice try changing the subject 😏 Question still stands:'];
 
 /* Shared chat beats (everyone gets these) */
 const CHAT = {
@@ -281,6 +351,9 @@ const CHAT = {
     'Okay, I\'m having way too much fun texting you. Want to meet up? You pick the spot 👀',
     'I feel like this would be even better in person. Date? You choose where.',
     'So... are we going to keep texting, or are you going to let me take you out? Pick a place!',
+    'Real talk: I\'d love to see you outside this little chat window. Pick somewhere?',
+    'I have a proposal. You, me, somewhere that isn\'t a phone screen. Where to?',
+    'Texting you is great, but I bet hanging out is better. Where should we go? 😊',
   ],
 };
 
@@ -473,11 +546,17 @@ const GIFT_REACTIONS = {
     'Wait. WAIT. A {gift}?? How did you know that\'s my favorite thing ever? 😭💕',
     'Okay, you actually pay attention. I\'m obsessed with this {gift}.',
     'STOP. This is perfect. You\'re perfect. Okay, I said too much.',
+    'No way. A {gift}? You just get me. I\'m actually tearing up.',
+    'Who told you?! A {gift} is my absolute weakness. 🥹',
+    'I\'m holding this {gift} like a trophy. You win. You win everything.',
   ],
   normal: [
     'Aww, a {gift}! You didn\'t have to. Thank you 🥰',
     'A {gift}? This made my whole day, honestly.',
     'You\'re sweet. I\'m keeping this {gift} forever.',
+    'For me? A {gift}? You\'re going to make me blush.',
+    'This {gift} is adorable. Like you.',
+    'I just did a little happy dance over this {gift}. 💕',
   ],
 };
 
@@ -520,6 +599,8 @@ const TALK_TOPICS = {
   attractive: ['body'], wearing: ['body'], touch: ['body'], lights: ['body'], turnon: ['body'],
   bestkiss: ['exes'], food: ['family'],
   handcuffs: ['kink'], charge: ['kink'], blindfold: ['kink'], safeword: ['kink'], rope: ['kink'], dare: ['kink'],
+  workweird: ['work'], outfit: ['body'], wanderhands: ['body'], distract: ['body'],
+  yesno: ['kink'], orders: ['kink'], beg: ['kink'], silktie: ['kink'], roleplay: ['kink'], praise: ['kink'], rules: ['kink'], aftercare: ['kink'],
 };
 
 /* Consent: before things get spicier with someone, they check in first. */
@@ -534,8 +615,10 @@ const CONSENT = {
   ],
   yes:     { tone: 'consent-yes', text: 'Yes, I\'d like that 💗' },
   no:      { tone: 'consent-no',  text: 'I\'d rather keep it where it is for now' },
-  yesReply: ['😊 Okay. Here goes…', 'Good. Because I\'ve been dying to ask…', 'Thank you for telling me. Okay…'],
-  noReply:  ['Of course. Thanks for telling me 💛', 'Totally. I like where we are, too.', 'No worries at all. I\'m just glad you\'re here. 😊'],
+  yesReply: ['😊 Okay. Here goes…', 'Good. Because I\'ve been dying to ask…', 'Thank you for telling me. Okay…',
+    'You just made me very happy. 😳', 'Perfect. And you can change your mind anytime, okay?', 'Yay. Deep breath. Here I go…'],
+  noReply:  ['Of course. Thanks for telling me 💛', 'Totally. I like where we are, too.', 'No worries at all. I\'m just glad you\'re here. 😊',
+    'Got it, and I mean it: no pressure, ever.', 'That\'s completely fine. This is already my favorite part of the day.', 'Heard. I\'m happy right here with you.'],
 };
 
 /* Storylines: chapters live in stories.js. Each chapter unlocks once
@@ -561,22 +644,39 @@ const PINGS = {
     'Saw something about {hobby} today and thought of you.',
     'Walked past the {venue} earlier. Miss hanging out with you there.',
     'Quick question: what are you doing right now? Asking for me.',
+    'Got lost in {hobby} stuff for an hour and somehow ended up thinking about you. Funny how that keeps happening.',
+    'Hi. That\'s it. Just hi. 😊',
+    'Is it weird that I want to tell you about my day before anyone else? Because I do.',
+    'Important poll: soup or sandwich for dinner? You decide.',
+    'Tiny update: I\'m smiling at my phone again. Prime suspect: you.',
+    'Someone on the bus laughed exactly like you. Made my whole afternoon.',
+    'Daydreaming about the {venue}. Mostly about who I\'d bring.',
   ],
   ignored: [
     'Hellooo? 👀 Did I say something weird?',
     'No pressure! Just checking you\'re okay 💛',
     'Okay, I\'ll stop double texting. (I won\'t.)',
+    'Not to be dramatic, but I\'ve checked my phone eleven times. 👀',
+    'Did your phone fall into a lake? Blink twice if you need rescuing.',
+    'Going to go water my plants and pretend I\'m not waiting for a reply. 🌱',
   ],
   welcomeBack: [
     'There you are! I was starting to think you\'d forgotten me 🥺',
     'Hey stranger. Missed you. 💕',
     'Long time no talk! What have you been up to?',
+    'You\'re back! Quick, tell me everything I missed.',
+    'Oh good, you\'re alive. I was about to send a search party. 💛',
+    'Hi again! I saved up about four stories for you.',
   ],
   poly: [
     'Tell {other} I said hi 💞',
     'I was just talking to {other} about you. All good things, promise.',
     '{other} and I are arguing about the best pizza topping. You\'re the tiebreaker.',
     'We should all hang out again soon. You, me and {other}. 💞',
+    'Caught {other} smiling at a phone earlier. Pretty sure that was you.',
+    'Group date idea: you, me, {other}, and an unreasonable amount of snacks.',
+    'Just so you know, {other} talks about you constantly. Same, honestly.',
+    'Settle something: {other} says you\'re the better cook. I need a second opinion.',
   ],
 };
 
@@ -591,6 +691,9 @@ const BREAKUPS = {
       'Oh. 😔 Okay. Thank you for telling me instead of disappearing. That means a lot. Take care of yourself, {pname}.',
       'That stings a little, not gonna lie. But I really appreciate the honesty. I hope you find what you\'re looking for 💛',
       'I kind of felt it too, honestly. Thanks for being kind about it. Good luck out there, {pname}.',
+      'Oh. I was hoping this was going somewhere, but I get it. Thank you for being honest, {pname}. 💛',
+      'That\'s a little sad, but you were really kind about it. I\'ll be rooting for you.',
+      'Thank you for not just vanishing. That\'s rarer than it should be. Take care, okay?',
     ],
     status: 'Ended gently' },
   rude: { emoji: '🔥', label: 'Be blunt about it', blurb: 'Burn the bridge. They will not take it well.',
@@ -602,6 +705,9 @@ const BREAKUPS = {
       'Wow. Okay. You could\'ve just said it nicely, but sure. Bye, {pname}.',
       '...Noted. Glad I found out who you are now instead of later.',
       'Cool. Blocking you now. 🙃',
+      'Rude, but at least now I know. Bye.',
+      'Huh. Didn\'t see that coming. Good luck with all those "interesting" people, {pname}.',
+      'Deleting your number now. Have a nice life, I guess.',
     ],
     status: 'Burned the bridge' },
   ghost: { emoji: '👻', label: 'Ghost them', blurb: 'Just stop answering. They\'ll text a couple of times, then give up.',
@@ -710,32 +816,53 @@ const FAV_REPLIES = {
     'Okay, {fav} is an excellent answer. Taste: confirmed.',
     'Wait, I LOVE {fav}. We need to talk about this properly. Like, for hours.',
     '{Fav}! You just went up about ten points in my book. Literally.',
+    'Oh, {fav} is SUCH a good one. You have taste. Dangerous taste.',
+    'No way, {fav}?! I was literally just thinking about it this week.',
+    'Stop. {Fav} is one of my all-timers. We\'re officially compatible.',
+    'You said {fav} and my heart did a little skip. 💕',
   ],
   unknown: [
     'I\'ve never heard of {fav}. Tell me more! Actually, I\'m looking it up tonight.',
     '{Fav}? Never heard of it, which means you\'re about to put me on.',
     'Okay, I don\'t know {fav}, but the way you said it makes me want to. Adding it to my list.',
     'Embarrassing confession: I\'ve never heard of {fav}. Educate me? 🥺',
+    '{Fav}? New to me, but I trust you. Sell it in one sentence.',
+    'Hold on, writing down {fav} so I don\'t forget. Done. Now tell me why you love it.',
+    'I have somehow missed {fav} my whole life. Fixing that this week.',
+    'Huh, {fav}. Mysterious. I like a person with obscure taste. 😏',
   ],
   // to the ready-made answers (they always know those)
   preset: [
     '{Fav}! Great pick. I approve.',
     'Ha! {Fav}. Of course you\'d say that. I like it.',
     '{Fav}, huh? Okay. I\'m learning a lot about you. All good things.',
+    'Oh, {fav}? Strong choice. Very you.',
+    'Honestly? {Fav} is a classic for a reason. Respect.',
+    'I knew you\'d have good taste, and {fav} proves it.',
   ],
 };
 // they bring your answer up again later, in chat or as a text
 const FAV_CALLBACKS = {
   book:  ['I started {fav} because of you. I\'m three chapters in and I have opinions. 📚',
-          'Saw {fav} at the bookshop today and thought of you. Is that weird? It felt nice.'],
+          'Saw {fav} at the bookshop today and thought of you. Is that weird? It felt nice.',
+          'Okay, I finished {fav}. I\'m not okay. Can we talk about the ending? 📚',
+          'Someone on the train was reading {fav} and I almost told them my crush loves that book. Almost.'],
   game:  ['I tried {fav} last night. I\'m terrible. Teach me? 🎮',
-          'Rematch at {fav} soon? I\'ve been practicing. (I have not been practicing.)'],
+          'Rematch at {fav} soon? I\'ve been practicing. (I have not been practicing.)',
+          'Lost at {fav} three times in a row and could hear you saying "told you so."',
+          'Found {fav} on sale today. That\'s a sign. Game night?'],
   movie: ['Watched {fav} because you said so. Okay. I get it now. 🎬',
-          'Movie night idea: {fav}, way too many snacks, you. Thoughts?'],
+          'Movie night idea: {fav}, way too many snacks, you. Thoughts?',
+          '{Fav} was on TV tonight. I watched the whole thing and texted you in my head the entire time.',
+          'Still thinking about that one scene in {fav}. You know the one.'],
   song:  ['{Fav} came on in the café and I smiled like an idiot. Your fault. 🎵',
-          'I\'ve had {fav} stuck in my head for two days. Thanks a lot. (Thank you.)'],
+          'I\'ve had {fav} stuck in my head for two days. Thanks a lot. (Thank you.)',
+          'Danced around my kitchen to {fav} this morning. No witnesses. Thankfully.',
+          'Added {fav} to a playlist called "people I like." It\'s a short playlist. 🎵'],
   show:  ['I\'m three episodes into {fav}. Why didn\'t you warn me?! 📺',
-          'No spoilers, but I just finished a {fav} episode and I need to talk to someone. You. I need you.'],
+          'No spoilers, but I just finished a {fav} episode and I need to talk to someone. You. I need you.',
+          'Watch party tonight? A {fav} episode, separate couches, live texting.',
+          'I quoted {fav} at someone today and they didn\'t get it. You would have.'],
 };
 
 /* Chat questions by spice tier. Which tier comes up depends on the spice
@@ -767,6 +894,50 @@ const TALK = [
       { tone: 'sweet', text: 'A tiny acoustic set where everyone sang along.' },
       { tone: 'witty', text: 'My cousin\'s school play. Riveting. Two hours.' },
       { tone: 'bold',  text: 'Haven\'t been yet. Want to fix that together?' }] },
+    { id: 'superpower', text: 'If you could have one useless superpower, what would it be?', choices: [
+      { tone: 'sweet', text: 'Always knowing when a friend needs a hug.' },
+      { tone: 'witty', text: 'Toasting bread perfectly just by staring at it.' },
+      { tone: 'bold',  text: 'Teleporting. First stop: wherever you are.' }] },
+    { id: 'roadtrip', text: 'Road trip. Who controls the music?', choices: [
+      { tone: 'sweet', text: 'You do. I want to hear what you love.' },
+      { tone: 'witty', text: 'The driver. Passengers get snack duty and zero opinions.' },
+      { tone: 'bold',  text: 'Me. And you\'re singing along whether you like it or not.' }] },
+    { id: 'lastweekend', text: 'What did you get up to last weekend?', choices: [
+      { tone: 'sweet', text: 'Baked something lopsided and gave half to my neighbor.' },
+      { tone: 'witty', text: 'Alphabetized my spice rack. Living on the edge.' },
+      { tone: 'bold',  text: 'Not enough. Help me fix that this weekend?' }] },
+    { id: 'grownup', text: 'What did you want to be when you grew up?', choices: [
+      { tone: 'sweet', text: 'A librarian. Honestly, I still kind of do.' },
+      { tone: 'witty', text: 'A dinosaur. Career pivot still pending.' },
+      { tone: 'bold',  text: 'An astronaut. I haven\'t ruled it out yet.' }] },
+    { id: 'season', text: 'Favorite season? Defend your answer.', choices: [
+      { tone: 'sweet', text: 'Autumn. Big sweaters, warm drinks, crunchy leaves.' },
+      { tone: 'witty', text: 'Soup season. It runs from September to whenever I say so.' },
+      { tone: 'bold',  text: 'Summer. Long nights, no plans, out until sunrise.' }] },
+    { id: 'signature', text: 'What\'s the one dish you can actually cook well?', choices: [
+      { tone: 'sweet', text: 'Pancakes. Heart-shaped ones, if I like you.' },
+      { tone: 'witty', text: 'Toast. I\'m extremely consistent.' },
+      { tone: 'bold',  text: 'Come over hungry and judge for yourself.' }] },
+    { id: 'island', text: 'Desert island, three things. Go.', choices: [
+      { tone: 'sweet', text: 'A good book, a warm blanket, and someone to talk to.' },
+      { tone: 'witty', text: 'Sunscreen, a boat, and very clear directions home.' },
+      { tone: 'bold',  text: 'Snorkel, hammock, you. Done.' }] },
+    { id: 'rainyday', text: 'Perfect rainy day plan?', choices: [
+      { tone: 'sweet', text: 'Tea, a window seat, and the sound of the rain.' },
+      { tone: 'witty', text: 'Staring out the window like I\'m in a sad music video.' },
+      { tone: 'bold',  text: 'Puddle jumping. No umbrella. We won\'t melt.' }] },
+    { id: 'guilty', text: 'What\'s your most embarrassing guilty pleasure?', choices: [
+      { tone: 'sweet', text: 'Crying at every single pet food commercial.' },
+      { tone: 'witty', text: 'Reality dating shows. Purely for research.' },
+      { tone: 'bold',  text: 'I\'ll tell you in person, where you can\'t screenshot it.' }] },
+    { id: 'learn', text: 'What\'s something you\'ve always wanted to learn?', choices: [
+      { tone: 'sweet', text: 'Sign language. I\'d love to be able to talk with more people.' },
+      { tone: 'witty', text: 'How to fold a fitted sheet. The final frontier.' },
+      { tone: 'bold',  text: 'Salsa. You\'re learning with me, by the way.' }] },
+    { id: 'workweird', text: 'What\'s the weirdest thing that\'s ever happened at work or school?', choices: [
+      { tone: 'sweet', text: 'Someone brought me soup when I was sick. I nearly cried.' },
+      { tone: 'witty', text: 'A coworker microwaved fish. We don\'t talk about it.' },
+      { tone: 'bold',  text: 'Buy me a coffee and I\'ll tell you the whole saga.' }] },
     // "fav" questions: pick an answer or type your own. They remember it and bring it up later.
     { id: 'favbook', fav: 'book', text: 'Okay, important question: favorite book? 📚', choices: [
       { tone: 'sweet', text: 'The Little Prince. It gets me every single time.', fav: 'The Little Prince' },
@@ -814,6 +985,30 @@ const TALK = [
       { tone: 'sweet', text: 'Every single time. It\'s embarrassing.' },
       { tone: 'witty', text: 'Butterflies, moths, a whole ecosystem.' },
       { tone: 'bold',  text: 'Butterflies? Try fireworks.' }] },
+    { id: 'firstkiss', text: 'Hypothetically: should a first kiss be planned or totally spontaneous?', choices: [
+      { tone: 'sweet', text: 'Spontaneous. The kind where you both just know.' },
+      { tone: 'witty', text: 'Planned. With a spreadsheet. And a backup date.' },
+      { tone: 'bold',  text: 'Whichever one happens sooner.' }] },
+    { id: 'holdhands', text: 'Holding hands in public: cute or too much?', choices: [
+      { tone: 'sweet', text: 'Cute! I\'d hold your hand anywhere.' },
+      { tone: 'witty', text: 'Cute, but my palms get sweaty, so we\'d need a rotation system.' },
+      { tone: 'bold',  text: 'Not enough. I\'d kiss you at the crosswalk.' }] },
+    { id: 'nickname', text: 'If I gave you a nickname, what would you want it to be?', choices: [
+      { tone: 'sweet', text: 'Something soft that only you get to use.' },
+      { tone: 'witty', text: '"Your Majesty." Non-negotiable.' },
+      { tone: 'bold',  text: 'Surprise me. I\'ll tell you if it makes me blush.' }] },
+    { id: 'lastthought', text: 'When was the last time you thought about me? Be specific 👀', choices: [
+      { tone: 'sweet', text: 'This morning. I smiled at my coffee like a weirdo.' },
+      { tone: 'witty', text: 'Four minutes ago. Then three. It\'s becoming a problem.' },
+      { tone: 'bold',  text: 'Right now. And I\'m not planning to stop.' }] },
+    { id: 'slowdance', text: 'Would you slow dance with me in the kitchen, no music?', choices: [
+      { tone: 'sweet', text: 'Yes. I\'d hum something just for us.' },
+      { tone: 'witty', text: 'Only if I get to lead. And step on your feet.' },
+      { tone: 'bold',  text: 'Why wait for the kitchen? Anywhere, anytime.' }] },
+    { id: 'caredfor', text: 'What makes you feel the most cared for?', choices: [
+      { tone: 'sweet', text: 'Little notes. Someone remembering how I take my tea.' },
+      { tone: 'witty', text: 'Someone sharing their fries without being asked. That\'s love.' },
+      { tone: 'bold',  text: 'Being pulled in for a kiss when I least expect it.' }] },
   ],
   [ // 🌶️🌶️ 2 · Flirty: teasing and innuendo (16+)
     { id: 'kiss', text: 'Okay, honest question... have you thought about kissing me? 😳', choices: [
@@ -840,6 +1035,30 @@ const TALK = [
       { tone: 'sweet', text: 'You already do. Every time.' },
       { tone: 'witty', text: 'Go on. I have a very serious face ready.' },
       { tone: 'bold',  text: 'Bet I can do it in three.' }] },
+    { id: 'tease', text: 'Are you more of a tease, or the one getting teased? 😏', choices: [
+      { tone: 'sweet', text: 'Getting teased. I fluster easily. As you\'ve noticed.' },
+      { tone: 'witty', text: 'I tease. Professionally. Ask anyone.' },
+      { tone: 'bold',  text: 'Tease. And I\'m pretty sure you love it.' }] },
+    { id: 'lingering', text: 'If I kissed you goodbye and just... didn\'t pull away, what would you do?', choices: [
+      { tone: 'sweet', text: 'Forget I was supposed to be leaving.' },
+      { tone: 'witty', text: 'Miss my bus. Blame you. Worth it.' },
+      { tone: 'bold',  text: 'Kiss you back until you forgot too.' }] },
+    { id: 'flirtfail', text: 'What\'s the worst flirting move anyone has ever tried on you?', choices: [
+      { tone: 'sweet', text: 'A poem that rhymed "heart" with "smart." It was sweet, honestly.' },
+      { tone: 'witty', text: 'A single finger gun. Then they walked away.' },
+      { tone: 'bold',  text: 'Hesitating. Lucky for you, I don\'t.' }] },
+    { id: 'outfit', text: 'What should I wear next time we go out? You decide. 😳', choices: [
+      { tone: 'sweet', text: 'Whatever makes you feel most like yourself. That\'s the best look.' },
+      { tone: 'witty', text: 'A tuxedo T-shirt. Formal, but fun.' },
+      { tone: 'bold',  text: 'Whatever you know will make it hard for me to focus.' }] },
+    { id: 'dreamt', text: 'Confession time: have you ever had a dream about me? 👀', choices: [
+      { tone: 'sweet', text: 'Once. We were holding hands at a fair. I woke up smiling.' },
+      { tone: 'witty', text: 'Yes. You were a lobster. I don\'t want to talk about it.' },
+      { tone: 'bold',  text: 'Yes. And I\'m not telling you how it ended. Yet.' }] },
+    { id: 'couch', text: 'Next time we\'re on a couch together, how close are you sitting?', choices: [
+      { tone: 'sweet', text: 'Close enough to lean my head on your shoulder.' },
+      { tone: 'witty', text: 'Respectable distance. Then slowly scooting. Like a glacier.' },
+      { tone: 'bold',  text: 'Close? I\'m pulling you into my lap.' }] },
   ],
   [ // 🌶️🌶️🌶️ 3 · Steamy: making out, wandering hands (18+)
     { id: 'rightnow', text: 'If I were with you right now, what would we be doing?', choices: [
@@ -870,6 +1089,34 @@ const TALK = [
       { tone: 'sweet', text: 'My neck. Gently. That\'s my weak spot.' },
       { tone: 'witty', text: 'The itchy spot on my back I can\'t reach. Romance!' },
       { tone: 'bold',  text: 'Come find out. I\'ll tell you when you\'re getting warm.' }] },
+    { id: 'makeout', text: 'Pick a place: where should we make out next? 😏', choices: [
+      { tone: 'sweet', text: 'Somewhere cozy, with a blanket and zero interruptions.' },
+      { tone: 'witty', text: 'An elevator. Fourteen floors. Let\'s see how far we get.' },
+      { tone: 'bold',  text: 'Against my front door. We won\'t make it inside.' }] },
+    { id: 'wanderhands', text: 'Be honest: where would your hands end up if we were making out right now?', choices: [
+      { tone: 'sweet', text: 'In your hair. Then cupping your face like you\'re precious.' },
+      { tone: 'witty', text: 'Fumbling for the remote I just sat on.' },
+      { tone: 'bold',  text: 'Somewhere that would make you stop talking. 😏' }] },
+    { id: 'bedside', text: 'If you stayed over tonight, which side of the bed are you taking?', choices: [
+      { tone: 'sweet', text: 'Whichever side is closest to you.' },
+      { tone: 'witty', text: 'The middle. I\'m a menace. Fair warning.' },
+      { tone: 'bold',  text: 'Who said anything about sleeping?' }] },
+    { id: 'distract', text: 'You\'re working, I\'m bored. How do I get your attention? 😏', choices: [
+      { tone: 'sweet', text: 'Wrap your arms around me from behind. I\'m done for.' },
+      { tone: 'witty', text: 'Sit on my keyboard like a cat. Works every time.' },
+      { tone: 'bold',  text: 'Kiss my neck. I\'ll close the laptop myself.' }] },
+    { id: 'movieskip', text: 'Pick one for tonight: a movie we don\'t watch, or a game we don\'t finish?', choices: [
+      { tone: 'sweet', text: 'The movie. Something slow, so we can get distracted.' },
+      { tone: 'witty', text: 'The game. Loser admits the other one is the better kisser.' },
+      { tone: 'bold',  text: 'Neither. We\'re not making it to the couch.' }] },
+    { id: 'soaked', text: 'We get caught in the rain and run back to my place, soaked. What happens next?', choices: [
+      { tone: 'sweet', text: 'You hand me a towel and your softest hoodie, and we don\'t let go.' },
+      { tone: 'witty', text: 'I drip on your floor and apologize to every single tile.' },
+      { tone: 'bold',  text: 'The towels can wait. 😏' }] },
+    { id: 'whisper', text: 'What would you whisper in my ear if nobody else could hear? 🤫', choices: [
+      { tone: 'sweet', text: 'That I\'ve wanted to kiss you all night.' },
+      { tone: 'witty', text: 'There\'s spinach in your teeth. Then something romantic.' },
+      { tone: 'bold',  text: 'Something that gets us out of here early.' }] },
   ],
   [ // 🌶️🌶️🌶️🌶️ 4 · Bold: kinky innuendo, playful and consensual (18+)
     { id: 'handcuffs', text: 'So I saw fuzzy handcuffs at a party store today and thought of you. Thoughts? 😏', choices: [
@@ -904,15 +1151,50 @@ const TALK = [
       { tone: 'sweet', text: 'Kiss you everywhere you\'ll let me.' },
       { tone: 'witty', text: 'Steal all the covers. After.' },
       { tone: 'bold',  text: 'Something that makes you forget your own name. *fade to black* 😈' }] },
+    { id: 'yesno', text: 'Let\'s make a list: hard yes, maybe, and hard no. You first. 💛', choices: [
+      { tone: 'sweet', text: 'Yes to slow, maybe to blindfolds, no to anything without a check-in.' },
+      { tone: 'witty', text: 'Hard yes: snacks after. Maybe: everything else. Hard no: tickling. I will kick.' },
+      { tone: 'bold',  text: 'Hard yes: you taking notes. I\'ll fill in the rest in person.' }] },
+    { id: 'orders', text: 'Could you follow orders for one whole night? Just mine. 😏', choices: [
+      { tone: 'sweet', text: 'If you ask nicely. And kiss me in between.' },
+      { tone: 'witty', text: 'I can\'t even follow a recipe. But for you, I\'ll try.' },
+      { tone: 'bold',  text: 'Try me. Then we switch.' }] },
+    { id: 'beg', text: 'Would you rather beg, or be begged? 😈', choices: [
+      { tone: 'sweet', text: 'Be begged. Sweetly. With lots of compliments.' },
+      { tone: 'witty', text: 'I\'ve begged for a brunch table on a Sunday. I\'m overqualified.' },
+      { tone: 'bold',  text: 'You\'ll be the one begging. Politely.' }] },
+    { id: 'silktie', text: 'Silk tie: around your wrists or over your eyes? You choose. 😏', choices: [
+      { tone: 'sweet', text: 'Over my eyes. As long as you keep talking to me.' },
+      { tone: 'witty', text: 'In a neat Windsor knot. I have a meeting at nine.' },
+      { tone: 'bold',  text: 'Both. Then it\'s my turn with the tie.' }] },
+    { id: 'roleplay', text: 'Pick a role play for us: strangers in a hotel lobby, or something stranger? 😏', choices: [
+      { tone: 'sweet', text: 'Strangers. I\'d still fall for you in five minutes flat.' },
+      { tone: 'witty', text: 'A heist. You\'re the thief, I\'m the very bad security guard.' },
+      { tone: 'bold',  text: 'Strangers. You say one line, I take you upstairs. *fade to black*' }] },
+    { id: 'praise', text: 'Are you into praise? Like, being told how good you\'re doing? 😳', choices: [
+      { tone: 'sweet', text: 'Yes. Embarrassingly yes. Tell me again.' },
+      { tone: 'witty', text: 'I collect gold stars. This is just an extension of that.' },
+      { tone: 'bold',  text: 'I\'d rather give it. Watch how fast you melt.' }] },
+    { id: 'rules', text: 'New rule for next time: no touching until I say so. Deal?', choices: [
+      { tone: 'sweet', text: 'Deal. But I get to look at you the whole time.' },
+      { tone: 'witty', text: 'I lasted four seconds at musical statues once. This won\'t go well.' },
+      { tone: 'bold',  text: 'Deal. And I\'ll make you want to say it fast.' }] },
+    { id: 'aftercare', text: 'What do you want after a wild night? Aftercare matters. 💛', choices: [
+      { tone: 'sweet', text: 'Cuddles, water, and you telling me I did great.' },
+      { tone: 'witty', text: 'Pizza in bed and a full debrief. Ratings out of ten.' },
+      { tone: 'bold',  text: 'A rematch. After the cuddles. Obviously.' }] },
   ],
   [ // 🔥 5 · Heat Pack (coming soon)
   ],
 ];
 
 const SPICY_REACTIONS = {
-  love: ['😳 Okay. You can\'t just SAY things like that.', 'Well. Now I can\'t stop thinking about it. 🔥', 'Is it hot in here or is it just this conversation?'],
-  ok:   ['Ha! I like where your head\'s at 😏', 'Noted. Very, very noted.', 'Mm. Interesting answer...'],
-  meh:  ['Ha, okay, maybe save that one for in person 😅', 'Whoa there. Slow down, tiger.', 'Smooth. Ish. 😂'],
+  love: ['😳 Okay. You can\'t just SAY things like that.', 'Well. Now I can\'t stop thinking about it. 🔥', 'Is it hot in here or is it just this conversation?',
+    'I need a glass of water. And a minute. 🥵', 'You\'re trouble. The best kind. 😏', 'I just read that three times. No regrets.'],
+  ok:   ['Ha! I like where your head\'s at 😏', 'Noted. Very, very noted.', 'Mm. Interesting answer...',
+    'Oh? Tell me more. Slowly.', 'I\'ll be thinking about that later. 😌', 'Not what I expected, and now I\'m intrigued.'],
+  meh:  ['Ha, okay, maybe save that one for in person 😅', 'Whoa there. Slow down, tiger.', 'Smooth. Ish. 😂',
+    'Easy there. Buy me dinner first 😂', 'That was a lot. I\'m laughing, but it was a lot.', 'Maybe dial it back a notch? Just one notch. 😅'],
 };
 
 /* ---------- Time gate ----------
@@ -930,6 +1212,10 @@ const TIME_GATE = {
     'Ugh, work is calling. Back soon, I promise!',
     'Brb, my friend just showed up. Don\'t go anywhere 💕',
     'I need to recharge my social battery. Talk soon? 🔋',
+    'Phone\'s at 3%. Saving my last bar for you later. 🪫',
+    'Dinner\'s burning. Literally. Back in a bit!',
+    'Gotta go be a responsible adult for a while. Don\'t miss me too much 😌',
+    'Heading out for a bit. Hold that thought, I want to hear the rest!',
   ],
 };
 
