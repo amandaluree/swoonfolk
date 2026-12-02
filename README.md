@@ -28,7 +28,6 @@ A queer-friendly choose-your-own-adventure romance sim that looks and feels like
   | 🌶️🌶️ 2 Flirty | 16+ | Teasing, innuendo, lingering kisses |
   | 🌶️🌶️🌶️ 3 Steamy | 18+ | Making out, wandering hands |
   | 🌶️🌶️🌶️🌶️ 4 Bold | 18+ | Playful kink talk: handcuffs, blindfolds, safe words |
-  | 🔥 5 Heat Pack | 18+ | Coming soon as an add-on |
 
   Your age is asked once, the first time you pick a level that needs it. Everything stays non-graphic and fades to black.
 - **Your answers drive the heat.** Each match starts low. Bold answers turn it up one level at a time, sweet answers cool it, and the relationship type sets its own cap. The chat header shows how far you've gone (bright peppers) and how far you could go (faded). Date endings match the heat you've reached.
@@ -44,7 +43,6 @@ Free on the web. In the iPhone and Android apps they're one-time in-app purchase
 - **🌹 Dark Romance Pack** (`dark-pack.js`, 16+): mafia boss, MC member, outlaw, bodyguard, retired assassin, shadow prince, sworn rival and masked vigilante. Same guy / girl / nonbinary pick. Danger stays offscreen, and chapters tagged 🔪 Danger & crime are skipped if you turn that topic off.
 - **👑 Fantasy Court Pack** (`court-pack-a.js`, `court-pack-b.js`): runaway royal, royal knight, court mage, dragon rider, elven ambassador, court bard, royal spymaster and hedge witch from the Court of Aurelle, who found the app through a magic mirror. Guy / girl / nonbinary pick, a 4-chapter story each, plus a bonus chapter (inline as `bonus`).
 - **🕹️ Games Pack** (`games-pack.js`, `games-pack.css`): three more game dates (Rock Paper Scissors, How Well Do You Know Me?, Sea Battle) and two solo sparkle puzzles on the Earn screen (Sweet Swap, Heart Drop).
-- **🔥 Heat Pack** (18+, coming soon): the 5th pepper. Longer, more intimate scenes, slow burns and morning-afters. A draft lives in `heat-pack.js` but isn't loaded yet.
 
 ## Pacing
 
@@ -67,7 +65,7 @@ Up to 3 profiles, each its own persona with its own matches. Progress is saved i
 | `monster-pack.js`, `date-pack.js`, `dark-pack.js`, `court-pack-a.js` + `court-pack-b.js`, `games-pack.js` + `games-pack.css` | The add-on packs |
 | `special-dates.js` | The six sparkle-booked special dates |
 | `bonus-a.js`, `bonus-b.js`, `bonus-packs.js` | Bonus chapters (main cast, and pack characters by type) |
-| `heat-pack.js` | Draft of the future 18+ Heat Pack (not loaded) |
+| `heat-pack.js` | Shelved draft of an 18+ level-5 pack (not loaded, not shown anywhere in the game) |
 | `app.js` | The game logic and screens |
 | `native.js` | Phone-app features (notifications, haptics, purchases); does nothing on the web |
 | `vendor/`, `fonts/` | Bundled avatar generator and Nunito font, so it works offline |
@@ -81,7 +79,7 @@ The website needs no build step: serve the folder with any static server, or use
 
 ### About the Heat Pack
 
-`heat-pack.js` is a draft of the future Heat Pack (level 5). It isn't loaded by `index.html` yet. When it ships, add its `<script>` tag back. Keep it non-graphic with a fade to black, since Apple and Google reject explicit sexual content. Rules are at the top of the file.
+`heat-pack.js` is a shelved draft of a level-5 pack. It isn't loaded and nothing in the game mentions it. Level 5 stays hidden from the spice picker unless it's loaded and unlocked. When it ships, add its `<script>` tag back. Keep it non-graphic with a fade to black, since Apple and Google reject explicit sexual content. Rules are at the top of the file.
 
 ## Adding a character
 

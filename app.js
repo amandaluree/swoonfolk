@@ -303,11 +303,11 @@
       <div class="age-card"><b>🔒 ${v.label} is for ${v.age}+</b><p>You can go up to ${SPICE_LEVELS[ageMax()].label} (${ageMax()} ${ageMax() === 1 ? 'pepper' : 'peppers'}).</p></div>` : '';
     return `
       <div class="peppers">${SPICE_LEVELS.map((l, i) => {
-        const locked = l.pack && !(state.heatPack && PACK);
-        const badge = locked ? '<i>soon</i>' : l.age && (state.age || 0) < l.age ? `<i>${l.age}+</i>` : '';
-        return `<button class="pep ${i === s ? 'cur' : ''} ${i > 0 && i <= s ? 'on' : ''} ${locked ? 'soon' : ''}" data-act="setSpice" data-arg="${i}"
-          aria-label="Spice level ${i}: ${l.label}${locked ? ', coming soon' : ''}" aria-pressed="${i === s}" ${locked ? 'title="Heat Pack: coming soon"' : ''}>
-          ${i === 0 ? '🌱' : locked ? '🔥' : '🌶️'}${badge}</button>`;
+        if (l.pack && !(state.heatPack && PACK)) return ''; // the Heat Pack level only shows once it exists
+        const badge = l.age && (state.age || 0) < l.age ? `<i>${l.age}+</i>` : '';
+        return `<button class="pep ${i === s ? 'cur' : ''} ${i > 0 && i <= s ? 'on' : ''}" data-act="setSpice" data-arg="${i}"
+          aria-label="Spice level ${i}: ${l.label}" aria-pressed="${i === s}">
+          ${i === 0 ? '🌱' : l.pack ? '🔥' : '🌶️'}${badge}</button>`;
       }).join('')}</div>
       <p class="pep-label"><b>${s} ${s === 1 ? 'pepper' : 'peppers'} · ${SPICE_LEVELS[s].label}</b><br>${SPICE_LEVELS[s].desc}</p>
       ${ask}`;
@@ -315,10 +315,7 @@
   function setSpice(n) {
     const lvl = SPICE_LEVELS[n];
     view.ageAsk = null; view.ageNote = null;
-    if (lvl.pack && !(state.heatPack && PACK)) { // Heat Pack: coming soon
-      toast({ colors: ['#ffd3a5', '#fd6585'], emoji: '🔥', img: '' }, '🔥 Heat Pack: coming soon', 'A future add-on with longer, more intimate scenes. Stay tuned!', () => {});
-      return;
-    }
+    if (lvl.pack && !(state.heatPack && PACK)) return; // Heat Pack isn't out
     if (lvl.age && state.age == null) { view.ageAsk = n; render(); return; }
     if ((state.age || 0) < lvl.age) { view.ageNote = n; render(); return; }
     state.spice = n;
@@ -1048,11 +1045,6 @@
         <p class="hint">${NATIVE.isNative ? 'One-time purchases. Yours to keep, on every device signed in to the same store account.' : 'Free on the web for now. These are paid add-ons in the iPhone and Android apps.'}</p>
         ${locked.length ? `<h3>More to unlock</h3><div class="packs">${locked.map(lockedCard).join('')}</div>` : ''}
         ${mine.length ? `<h3>Your packs</h3><div class="packs">${mine.map(ownedCard).join('')}</div>` : ''}
-        <h3>Coming soon</h3>
-        <div class="packs"><div class="pack hp ${state.heatPack && PACK ? '' : 'teaser'}">
-          <span class="p-emoji" aria-hidden="true">🔥</span>
-          <div><b>Heat Pack · 18+</b><small>The 5th pepper: longer, more intimate scenes, slow burns and morning-afters.</small></div>
-          ${state.heatPack && PACK ? '<span class="cost">Unlocked</span>' : '<span class="cost soon">Coming soon</span>'}</div></div>
         ${NATIVE.isNative && NATIVE.storeReady ? `<button class="btn ghost restore" data-act="restorePacks" ${storeBusy ? 'disabled' : ''}>↺ Restore purchases</button>` : ''}
       </div>`;
   }

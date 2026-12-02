@@ -174,4 +174,4 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 ## Known caveats
 
 - `@revenuecat/purchases-capacitor` 15 says it's built for Capacitor 8, and the app uses Capacitor 9. It synced fine, and the first Codemagic build will confirm it compiles. If it doesn't, check for a newer RevenueCat release.
-- The Heat Pack is not in the app. Explicit content isn't allowed on either store. The "Coming soon" teaser is fine to ship.
+- The Heat Pack draft is not in the app and nothing in the app mentions it. Explicit content isn't allowed on either store.
