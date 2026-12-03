@@ -114,6 +114,7 @@ To test purchases without paying:
 > 🔥 Daily streaks, three profiles, dark mode and adjustable text size.
 >
 > ADD-ON PACKS
+> Unlock them with sparkles you earn by playing.
 > 🎡 Date Pack: 8 new dates, from mini golf to an observatory to an escape room.
 > 🐺 Monster Pack: date werewolves, vampires, merfolk, sirens, centaurs and more. Pick each one as a guy, a girl or nonbinary.
 > 🌹 Dark Romance Pack: a mafia boss, an MC member, an outlaw, a shadow prince and more. Loyal, protective, and trouble in the best way.
@@ -167,6 +168,20 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 - No account creation.
 
 ## 10. App Review notes (paste into "Notes for reviewer")
+
+### Version 1.0 (no purchases: everything unlocks with sparkles)
+
+Use this while `RC_KEYS` in `native.js` is empty. Don't attach any in-app purchases to the version. App Privacy: **Data not collected**. Google Data safety: **no data collected or shared**.
+
+> Swoonfolk is a single-player interactive romance story game. It is not a real dating service. Every profile is a fictional, scripted character, and there is no contact with real people. There are no accounts and no sign-in.
+>
+> To play, tap through the short profile setup. Matches appear within a few seconds. Content intensity is set by the player under Me → Spice level, and steamier levels require confirming you're 18+. Intimate scenes fade to black.
+>
+> This version has no in-app purchases. Add-on packs (tap "See more dating packs" on the home screen) unlock with sparkles, an in-game currency earned by playing: dates, mini games, story chapters and a daily streak. The Dark Romance Pack also asks for the player's age (16+).
+>
+> Local notifications are optional. They tell the player when a character is back from a break.
+
+### Later versions, once purchases are set up
 
 > Swoonfolk is a single-player interactive romance story game. It is not a real dating service. Every profile is a fictional, scripted character, and there is no contact with real people. There are no accounts and no sign-in.
 >

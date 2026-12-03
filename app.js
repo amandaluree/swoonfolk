@@ -1905,10 +1905,7 @@
         <button class="earn-card" data-act="playMemory" style="--a:#ff9a9e;--b:#fad0c4">
           <span class="e-emoji">🃏</span><div><b>Memory Match</b><small>Flip cards, find the pairs. Fewer moves = more sparkles.</small></div><span class="cost">${earnCost('memory', 'up to ✨ 40')}</span></button>
         <button class="earn-card" data-act="playScramble" style="--a:#a18cd1;--b:#fbc2eb">
-          <span class="e-emoji">🔤</span><div><b>Love Letters</b><small>Unscramble the romantic word.</small></div><span class="cost">${earnCost('scramble', `✨ ${SPARKLE_REWARDS.scramble} each`)}</span></button>
-        <button class="earn-card" disabled style="--a:#cfd9df;--b:#e2ebf0">
-          <span class="e-emoji">📺</span><div><b>Watch a short ad</b><small>Coming soon</small></div><span class="cost">✨ ?</span></button>
-      </div>
+          <span class="e-emoji">🔤</span><div><b>Love Letters</b><small>Unscramble the romantic word.</small></div><span class="cost">${earnCost('scramble', `✨ ${SPARKLE_REWARDS.scramble} each`)}</span></button>      </div>
       <p class="hint center">Each game pays out a few times an hour (Memory Match and the puzzles once, Love Letters 5 words, game dates 3). You also earn sparkles every time you go on a date.</p>
       ${shopOpen() ? `<h3 class="shop-title">✨ Sparkle shop</h3><div class="earn-list">${shopPacks().map(shopCard).join('')}</div>
         <p class="hint center">Sparkles are spent in the game only and can't be refunded or restored.</p>` : ''}`;
