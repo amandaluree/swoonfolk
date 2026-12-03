@@ -6,6 +6,7 @@
    front(look) draws on top
    fade        makes the whole avatar see-through
    eyewear     the piece is glasses/goggles/a mask, so the avatar's own glasses are left off
+   hatBrim     y of a hat's brim: hair above it is hidden so it can't poke out around the hat
    Later these can be sold or earned as add-ons for the player's own avatar too. */
 const AVATAR_ADDONS = (() => {
   const hair = (l, d = '4a312c') => '#' + (l.hairColor || d);
@@ -115,6 +116,7 @@ const AVATAR_ADDONS = (() => {
     },
     mageHat: {
       label: 'Wizard hat',
+      hatBrim: 58,
       front: () => `<path d="M92 64 Q118 30 142 4 Q160 32 188 64 Z" fill="#3b2a7a"/>` +
         `<ellipse cx="140" cy="64" rx="86" ry="13" fill="#2c1f5e"/>` +
         `<path d="M136 26 l2.5 6 6 1.5 -5 3.5 1.5 6 -5 -3.5 -5 3.5 1.5 -6 -5 -3.5 6 -1.5 Z M162 46 l2 4.5 4.5 1 -3.5 2.5 1 4.5 -4 -2.5 -4 2.5 1 -4.5 -3.5 -2.5 4.5 -1 Z M114 50 l1.5 3.5 3.5 1 -3 2 1 3.5 -3 -2 -3 2 1 -3.5 -3 -2 3.5 -1 Z" fill="#ffe36e"/>`,
@@ -146,6 +148,7 @@ const AVATAR_ADDONS = (() => {
     },
     witchHat: {
       label: 'Witch hat',
+      hatBrim: 58,
       front: () => `<path d="M96 64 L126 16 Q140 2 160 10 Q150 18 152 30 L184 64 Z" fill="#2b2233"/>` +
         `<ellipse cx="140" cy="66" rx="98" ry="14" fill="#211a28"/>` +
         `<path d="M101 50 L179 50 L183 60 L97 60 Z" fill="#7b4bb7"/><rect x="132" y="48" width="15" height="14" rx="2" fill="none" stroke="#f2c14e" stroke-width="3"/>`,
@@ -178,6 +181,7 @@ function withAddon(src, key, look = {}) {
   const open = svg.indexOf('>') + 1, close = svg.lastIndexOf('</svg>');
   let body = svg.slice(open, close);
   if (a.fade) body = `<g opacity="${a.fade}">${body}</g>`;
+  if (a.hatBrim) body = `<clipPath id="hatClip"><rect x="-50" y="${a.hatBrim}" width="380" height="400"/></clipPath><g clip-path="url(#hatClip)">${body}</g>`;
   svg = svg.slice(0, open) + (a.back ? a.back(look) : '') + body + (a.front ? a.front(look) : '') + '</svg>';
   return src.slice(0, i) + encodeURIComponent(svg);
 }
