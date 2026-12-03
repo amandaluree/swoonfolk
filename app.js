@@ -640,7 +640,13 @@
     const i = streakInfo();
     if (i.claimed) return;
     state.streak = { last: dayKey(new Date()), count: i.next };
+    const guest = streakGuestFor(i.next);
     earn(streakReward(i.next));
+    if (guest) {
+      state.streakGuests = { ...(state.streakGuests || {}), [i.next]: guest };
+      const c = CHAR[guest], cp = giveGuest(guest, '🔥', `your day-${i.next} streak guest`);
+      setTimeout(() => toast(c, `🎲 Day ${i.next} mystery guest: ${c.name}!`, `${c.creature} from the ${cp.name}. Say hi!`, () => openChat(guest)), 1500);
+    }
     render();
   }
 
@@ -795,6 +801,7 @@
     pass: renderPass,
     hangout: renderHangout,
     packs: renderPacks,
+    welcome: renderWelcome,
   };
 
   /* ----- onboarding ----- */
@@ -1070,7 +1077,11 @@
   function renderPacks() {
     const all = packList(), locked = all.filter(p => !state[p.k]), mine = all.filter(p => state[p.k]);
     const head = p => `<span class="p-emoji" aria-hidden="true">${p.emoji}</span><div><b>${esc(p.name)}</b><small>${esc(p.desc)}</small></div>`;
-    const lockedCard = p => `<div class="pack ${p.cls}">${head(p)}${packButton(p.k)}</div>`;
+    // your welcome guest's pack reminds you who's waiting
+    const guest = state.welcomeGuest && CHAR[state.welcomeGuest];
+    const guestNote = p => guest && p.cast && p.cast.data.creatures.some(t => t.type === guest.type)
+      ? `<div class="wg-note">${avatar(guest, 28)}<span>You've met ${esc(guest.name)}. Meet the other ${p.cast.data.creatures.length - 1}.</span></div>` : '';
+    const lockedCard = p => `<div class="pack ${p.cls}">${head(p)}${guestNote(p)}${packButton(p.k)}</div>`;
     const ownedCard = p => {
       if (!p.cast) return `<div class="pack ${p.cls} owned">${head(p)}<span class="cost">✓ Unlocked</span></div>`;
       const open = view.open === p.k;
@@ -1126,6 +1137,87 @@
     if (!shopOpen() || state.starterBought || state.starterNudged) return;
     state.starterNudged = true; save();
     setTimeout(() => toast(null, '🎁 First date done!', 'One-time offer: 300 sparkles + a Wish in a Jar for $0.99. Tap to see.', () => ACTIONS.earn()), 6000);
+  }
+
+  /* ----- 🎁 welcome guest: once per device, pick one person from a dating pack to meet for free
+     (each pack's headline character, or a random 🎲 mystery guest from any pack). A taste of the pack. ----- */
+  const GENDERS = [['female', '♀', 'Female'], ['male', '♂', 'Male'], ['nonbinary', '⚲', 'Non-binary']];
+  const welcomeOpen = () => !state.welcomeGuest && !!state.profile && CAST_PACKS.some(cp => !state[cp.key]);
+  const seenAnywhere = id => state.slots.some(s => s.matches[id] || s.queue.includes(id));
+  function welcomeGender(cp) {
+    const t = cp.data.creatures[0], pick = (view.wg || {})[cp.key];
+    if (pick && t.variants[pick]) return pick;
+    return GENDERS.map(([g]) => g).find(g => state.profile.interests.includes(g) && t.variants[g]) || 'female';
+  }
+  function renderWelcome() {
+    const card = cp => {
+      const t = cp.data.creatures[0];
+      if (!castAgeOk(cp.key)) return `<div class="pack ${cp.cls} wg-card"><div><b>${t.emoji} ${esc(cp.name)} · ${cp.minAge}+</b>
+        <small>${state.age ? `This pack is for ages ${cp.minAge}+.` : `This pack is for ages ${cp.minAge}+. How old are you?`}</small>
+        ${state.age ? '' : `<div class="seg mini">${AGE_OPTIONS.map(o => `<button data-act="castAge" data-arg="${o.age}">${esc(o.label)}</button>`).join('')}</div>`}</div></div>`;
+      const g = welcomeGender(cp), c = CHAR[`${t.type}_${g}`];
+      return `<div class="pack ${cp.cls} wg-card">${avatar(c, 64)}<div>
+        <b>${esc(c.name)}, the ${esc(c.creature.toLowerCase())}</b><small>${esc(cp.name)} · ${esc(c.bio)}</small>
+        <div class="seg mini" role="group" aria-label="${esc(t.creature)}">${GENDERS.filter(([gg]) => t.variants[gg]).map(([gg, sym, label]) =>
+          `<button class="sym ${gg === g ? 'on' : ''}" data-act="welcomeG" data-arg="${cp.key}:${gg}" aria-pressed="${gg === g}" aria-label="${label}: ${esc(t.variants[gg].name)}">${sym}</button>`).join('')}</div>
+        <button class="btn primary" data-act="welcomeClaim" data-arg="${cp.key}">Meet ${esc(c.name)}</button></div></div>`;
+    };
+    return `
+      <header class="chat-head"><button class="back" data-act="home" aria-label="Back">‹</button>
+        <div class="who"><b>🎁 Your welcome guest</b><small>A free taste of a dating pack</small></div></header>
+      <div class="pad packs-page">
+        <p class="hint">Pick one person from a dating pack to meet for free. They're yours to keep, with their whole story. Their packmates unlock with ✨ sparkles.</p>
+        <div class="packs">${CAST_PACKS.filter(cp => !state[cp.key]).map(card).join('')}
+          <div class="pack wg-card wg-mystery"><span class="p-emoji" aria-hidden="true">🎲</span><div><b>Mystery guest</b>
+            <small>Someone random from any of the packs. Who will it be?</small>
+            <button class="btn primary" data-act="welcomeClaim" data-arg="mystery">Surprise me</button></div></div>
+        </div>
+        <button class="btn ghost" data-act="home">Maybe later</button>
+      </div>`;
+  }
+  function welcomeClaim(arg) {
+    if (!welcomeOpen()) return go({ screen: 'home' });
+    let id;
+    if (arg === 'mystery') {
+      id = mysteryGuest(CAST_PACKS.map(cp => cp.key));
+      if (!id) return toast(null, 'No mystery guests left', 'Pick one of the packs above instead.', () => {});
+    } else {
+      const cp = CAST_BY_KEY[arg];
+      if (!cp || state[cp.key] || !castAgeOk(cp.key)) return;
+      id = `${cp.data.creatures[0].type}_${welcomeGender(cp)}`;
+      if (seenAnywhere(id)) return toast(CHAR[id], `You've already met ${CHAR[id].name}`, 'Pick someone else.', () => {});
+    }
+    state.welcomeGuest = id;
+    const c = CHAR[id], cp = giveGuest(id, '🎁', 'your welcome guest');
+    if (arg === 'mystery') setTimeout(() => toast(c, `🎲 Your mystery guest: ${c.name}!`, `${c.creature} from the ${cp.name}.`, () => openChat(id)), 1200);
+    openChat(id);
+  }
+  const packOfChar = c => CAST_BY_KEY[CREATURE_TYPES.find(t => t.type === c.type).pack];
+  // a random pack character from these packs: pack still locked, age OK, fits who you're into, not met on any profile
+  function mysteryGuest(keys) {
+    const pool = CREATURES.filter(c => { const cp = packOfChar(c);
+      return keys.includes(cp.key) && !state[cp.key] && castAgeOk(cp.key) && state.profile.interests.includes(c.gender) && !seenAnywhere(c.id); });
+    return pool.length ? pick(pool).id : null;
+  }
+  // a pack character joins as a free match (a taste of their pack); returns their pack
+  function giveGuest(id, emoji, what) {
+    const c = CHAR[id], cp = packOfChar(c);
+    state.profile.creatures = state.profile.creatures || {};
+    state.profile.creatures[c.type] = c.gender; // if the pack is unlocked later, they count as already met
+    addMatch(id);
+    const m = state.matches[id];
+    m.kept = true; // a gift: doesn't take up one of your 10 undecided spots
+    m.log.push({ from: 'sys', text: `${emoji} ${c.name} is ${what} from the ${cp.name}. ${cp.data.creatures.length - 1} more like them are waiting on the 🛍️ Dating packs page.` });
+    save();
+    return cp;
+  }
+  /* 🔥 streak guests: a mystery guest from a pack on days 2, 5 and 7 of a streak, once per device, on top of the sparkles */
+  const STREAK_GUESTS = { 2: 'monsterPack', 5: 'darkPack', 7: 'courtPack' };
+  function streakGuestFor(day) {
+    const key = STREAK_GUESTS[day];
+    if (!key || !CAST_BY_KEY[key] || (state.streakGuests || {})[day] || !state.profile) return null;
+    // their pack already unlocked or not for their age: someone from another locked pack instead
+    return mysteryGuest([key]) || mysteryGuest(CAST_PACKS.map(cp => cp.key));
   }
 
   function unlockCast(key) {
@@ -1388,8 +1480,9 @@
       </header>
       <div class="home-body">
         ${st.claimed
-          ? `<div class="streak done">🔥 <span><b>${st.count}-day streak</b> Come back tomorrow for ✨${streakReward(st.next)}</span></div>`
-          : `<button class="streak" data-act="claimStreak">🔥 <span><b>Day ${st.next} streak${st.next > 1 ? '!' : ''}</b> Tap to claim your daily ✨${streakReward(st.next)}</span><span class="cost">Claim</span></button>`}
+          ? `<div class="streak done">🔥 <span><b>${st.count}-day streak</b> Come back tomorrow for ✨${streakReward(st.next)}${streakGuestFor(st.next) ? ' + 🎲 a mystery guest' : ''}</span></div>`
+          : `<button class="streak" data-act="claimStreak">🔥 <span><b>Day ${st.next} streak${st.next > 1 ? '!' : ''}</b> Tap to claim your daily ✨${streakReward(st.next)}${streakGuestFor(st.next) ? ' + 🎲 a mystery guest' : ''}</span><span class="cost">Claim</span></button>`}
+        ${welcomeOpen() ? `<button class="welcome-gift" data-act="welcome">🎁 <span><b>Welcome gift: meet a pack guest free</b>Pick ${CAST_PACKS.filter(cp => !state[cp.key]).map(cp => 'a ' + cp.data.creatures[0].creature.toLowerCase()).join(', ')}, or a 🎲 mystery guest</span><span class="cost">Pick</span></button>` : ''}
         ${favs.length ? `<h3>⭐ Favorites</h3><div class="new-row favs">${favs.map(id => {
           const c = CHAR[id], m = state.matches[id];
           return `<button class="new-match starred" data-act="openChat" data-arg="${id}" aria-label="${c.name}${m.unread ? `, ${m.unread} unread` : ''}">${avatar(c, 64)}<span>${c.name}${m.unread ? ' 💬' : ''}</span></button>`;
@@ -2649,6 +2742,9 @@
     toggleFav(id) { toggleFav(id); },
     meetMore() { meetMore(); },
     packOpen(k) { view.open = view.open === k ? null : k; render(); },
+    welcome() { go({ screen: 'welcome', wg: {} }); },
+    welcomeG(arg) { const [k, g] = arg.split(':'); view.wg = { ...(view.wg || {}), [k]: g }; render(); },
+    welcomeClaim(arg) { welcomeClaim(arg); },
     unlockDates() { if (DATES) buyPack('datePack'); },
     playStory() { playStory(); },
     resumeStory() { const m = state.matches[view.id]; if (!busy && m.storyRun) storyAdvance(view.id, m); },

@@ -611,6 +611,19 @@ button.pack { width: 100%; text-align: left; font: inherit; border: 0; cursor: p
   background: linear-gradient(135deg, var(--accent-a), var(--accent-b)); color: #fff; text-align: left; font: inherit; font-size: 13px; line-height: 1.35; cursor: pointer; font-size: 22px; }
 .packs-link > span { flex: 1; font-size: 13px; }
 .packs-link b { display: block; font-size: 16px; }
+/* 🎁 welcome guest */
+.welcome-gift { display: flex; align-items: center; gap: 10px; width: calc(100% - 32px); margin: 8px 16px; padding: 14px; border-radius: 16px; text-align: left; font-size: 24px;
+  background: linear-gradient(135deg, #ffe29f, #c3a6ff); color: #1d1030; box-shadow: 0 6px 16px rgba(120, 80, 200, .25); }
+.welcome-gift > span:not(.cost) { flex: 1; font-size: 12px; line-height: 1.35; }
+.welcome-gift b { display: block; font-size: 15px; }
+.welcome-gift .cost { font-size: 13px; font-weight: 900; background: #1d1030; color: #fff; padding: 6px 12px; border-radius: 999px; }
+.wg-card { align-items: center; }
+.wg-card > .av { flex: none; }
+.wg-card .seg.mini { margin: 8px 0; max-width: 180px; }
+.wg-card .btn.primary { padding: 8px 16px; font-size: 14px; margin-top: 4px; }
+.wg-mystery { --a: #fbc2eb; --b: #a6c1ee; }
+.pack > .wg-note { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 800; }
+.pack .wg-note .av { flex: none; }
 .me .packs-link { width: 100%; margin: 12px 0; }
 
 .fav.new { background: rgba(255, 255, 255, .85); color: #7a2a4a; }
