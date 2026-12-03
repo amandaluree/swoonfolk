@@ -58,7 +58,8 @@
     });
     CREATURES.push({ id, type: t.type, name: v.name, age: t.age, gender: g, pronouns: v.pronouns, prUse: v.prUse,
       archetype: t.archetype, creature: v.creature || t.creature, hobbies: t.hobbies, venue: t.venue, emoji: v.emoji || t.emoji,
-      colors: v.colors || t.colors, job: own(t.job), bio: own(t.bio), opener: t.opener, chat: t.chat || null });
+      colors: v.colors || t.colors, job: own(t.job), bio: own(t.bio), opener: t.opener, chat: t.chat || null,
+      addon: t.addon || (typeof TYPE_ADDONS !== 'undefined' ? TYPE_ADDONS[t.type] : null) });
     LOOKS[id] = v.look || {};
     FAV_GIFTS[id] = t.favGift;
     STORY[id] = t.stories;
@@ -72,7 +73,14 @@
   const CHAR = Object.fromEntries([...CHARACTERS, ...CREATURES].map(c => [c.id, {
     ...c,
     pr: PRONOUN_SETS[c.prUse || c.pronouns],
-    get img() { return this._img || (this._img = avatarSrc({ seed: c.id, ...AVATAR_BASE, ...(LOOKS[c.id] || {}) })); },
+    get img() {
+      if (this._img) return this._img;
+      const look = { ...AVATAR_BASE, ...(LOOKS[c.id] || {}) };
+      let src = avatarSrc({ seed: c.id, ...look });
+      // pack creatures wear an add-on piece (wolf ears, fangs...) from addons.js
+      if (c.addon && typeof withAddon === 'function') src = withAddon(src, c.addon, look);
+      return (this._img = src);
+    },
   }]));
   // the main cast's own early replies and reaction lines (cast-chat-*.js); pack characters carry theirs inline
   const CAST_CHAT = { ...(typeof CAST_CHAT_A !== 'undefined' ? CAST_CHAT_A : {}), ...(typeof CAST_CHAT_B !== 'undefined' ? CAST_CHAT_B : {}) };
