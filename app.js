@@ -1916,6 +1916,27 @@
     go(g);
   }
 
+  /* game piece colors: the player picks theirs, the opponent gets a clearly different one */
+  const PIECE_COLORS = [
+    { id: 'pink', name: 'Pink', c: '#ff5c8a', hi: '#ffb3c9', vs: 'blue' },
+    { id: 'red', name: 'Red', c: '#e0313f', hi: '#ff9aa2', vs: 'yellow' },
+    { id: 'orange', name: 'Orange', c: '#f77f00', hi: '#ffc677', vs: 'blue' },
+    { id: 'yellow', name: 'Yellow', c: '#f2b100', hi: '#ffe48a', vs: 'red' },
+    { id: 'green', name: 'Green', c: '#1f9d55', hi: '#8fe3b0', vs: 'pink' },
+    { id: 'blue', name: 'Blue', c: '#2f6fe4', hi: '#9cc0ff', vs: 'orange' },
+  ];
+  const pieceColor = id => PIECE_COLORS.find(p => p.id === id) || PIECE_COLORS[0];
+  function pieceVars() {
+    const me = pieceColor(state.pieceColor), op = pieceColor(me.vs);
+    return `--p1:${me.c};--p1h:${me.hi};--p2:${op.c};--p2h:${op.hi}`;
+  }
+  function piecePicker(c) {
+    const me = pieceColor(state.pieceColor), op = pieceColor(me.vs);
+    return `<div class="piece-pick" role="radiogroup" aria-label="Your piece color">
+      <span>You</span>${PIECE_COLORS.map(p => `<button class="pp-dot${p.id === me.id ? ' on' : ''}" role="radio" aria-checked="${p.id === me.id}" aria-label="${p.name}" data-act="pieceColor" data-arg="${p.id}" style="--pc:${p.c};--ph:${p.hi}"></button>`).join('')}
+      <span class="pp-vs">${esc(c.name)} <i class="pp-dot" style="--pc:${op.c};--ph:${op.hi}" aria-label="${op.name}"></i></span></div>`;
+  }
+
   function renderGame() {
     const v = view, c = CHAR[v.id], game = GAMES.find(x => x.id === v.game);
     const board = v.game === 'c4' ? renderC4(v, c) : renderCk(v, c);
@@ -1934,8 +1955,9 @@
     return `
       <header class="chat-head"><button class="back" data-act="openChat" data-arg="${c.id}" aria-label="Back">‹</button>
         <div class="who"><b>${game.emoji} ${game.name}</b><small>vs ${c.name}</small></div>${wallet()}</header>
-      <div class="game" style="--them:${c.colors[0]}">
+      <div class="game" style="--them:${c.colors[0]};${pieceVars()}">
         <div class="say">${avatar(c, 38)}<div class="bubble">${esc(v.line)}</div></div>
+        ${piecePicker(c)}
         ${board}
         ${bottom}
       </div>`;
@@ -2658,6 +2680,7 @@
     c4(col) { c4Play(Number(col)); },
     ck(arg) { ckClick(arg); },
     resign() { if (!view.over && confirm('Forfeit this game?')) finishGame('lose'); },
+    pieceColor(id) { state.pieceColor = pieceColor(id).id; save(); render(); },
     editDetails() { go({ screen: 'details', details: { ...(state.profile.details || {}) } }); },
     saveDetails() { saveDetails(); },
     pickDetail(arg) {
