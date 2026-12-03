@@ -3012,7 +3012,7 @@
 
   // TESTING ONLY: tops every device up to 5000 sparkles once, so testers can open everything.
   // Set to 0 before launch (APP_STORE.md, "Before launch"). New players normally start with SPARKLE_REWARDS.start.
-  const TEST_SPARKLES = 5000;
+  const TEST_SPARKLES = 0;
   if (TEST_SPARKLES && !state.testSparkles) { state.testSparkles = true; state.sparkles = Math.max(state.sparkles, TEST_SPARKLES); save(); }
 
   catchUp();

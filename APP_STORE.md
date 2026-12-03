@@ -181,7 +181,7 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 
 ## Before launch
 
-- [ ] **Turn off the test sparkles:** set `TEST_SPARKLES = 0` near the bottom of `app.js`. While it's on, every device is topped up to ✨5000 once so testers can open everything. Testers keep what they already have, but new players will start with ✨25 again.
+- [x] **Turn off the test sparkles:** set `TEST_SPARKLES = 0` near the bottom of `app.js`. While it's on, every device is topped up to ✨5000 once so testers can open everything. Testers keep what they already have, but new players will start with ✨25 again.
 
 ## Later, if you form an LLC (not needed to launch)
 
