@@ -9,7 +9,9 @@
 
 ## Style (add to every prompt)
 
-> retro illustrated portrait, grainy texture, warm plum, pink and coral colors, shoulders up, facing the viewer, friendly smile, plain soft background, no text
+They should match the cartoon avatars already in the game. Attach a screenshot of one (e.g. a character's profile picture) and say "in the same style as this image".
+
+> flat vector cartoon avatar, simple rounded shapes, solid colors, no outlines, no shading, friendly smile, head and shoulders, facing the viewer, plain solid color background, no text
 
 ## Prompts
 
