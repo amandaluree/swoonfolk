@@ -191,7 +191,14 @@
     });
   }
   function sharedHobbies(c) { return c.hobbies.filter(h => state.profile.hobbies.includes(h)); }
-  function hobbyFor(c) { return HOBBY[sharedHobbies(c)[0] || state.profile.hobbies[0]].phrase; }
+  const hobbyId = c => sharedHobbies(c)[0] || state.profile.hobbies[0]; // the hobby their first question is about
+  function hobbyFor(c) { return HOBBY[hobbyId(c)].phrase; }
+  // your answers to that question: a character's own lines are written for their first hobby
+  function hobbyAnswers(c) {
+    const own = c.chat && c.chat.hobbyReplies, h = hobbyId(c);
+    if (own && h === c.hobbies[0]) return own;
+    return CHAT.hobbyByType[h] || own || CHAT.hobbyReplies;
+  }
   function ctxFor(c) {
     const p = state.profile;
     return {
@@ -1595,7 +1602,7 @@
     if (m.askBack) return m.askBack.map(qid => ({ tone: 'ask', text: ASK_BY_ID[qid].text }));
     const own = c.chat || {}; // pack characters bring their own early replies
     if (m.step === 0) return own.openerReplies || CHAT.openerReplies;
-    if (m.step === 1) return own.hobbyReplies || CHAT.hobbyReplies;
+    if (m.step === 1) return hobbyAnswers(c);
     if (m.step === 2) return firstQ(c).choices;
     if (m.pendingQ) return TALK_BY_ID[m.pendingQ].choices;
     return [];

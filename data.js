@@ -358,6 +358,70 @@ const CHAT = {
     'So, {hobby}. What does it do for you?',
     'Question about your profile: how big a deal is {hobby} for you?',
   ],
+  // your answers to the hobby question, per hobby. Characters' own hobbyReplies are written for
+  // their first hobby, so they're used only when that's the hobby being asked about.
+  hobbyByType: {
+    coffee: [
+      { tone: 'sweet', text: 'It\'s my little morning ritual. A warm cup and a quiet minute before the day starts.' },
+      { tone: 'witty', text: 'Into it? I\'m 60% coffee. The other 40% is waiting for coffee.' },
+      { tone: 'bold',  text: 'Enough to know the best café in town. I\'ll take you. You\'re buying the pastries.' },
+    ],
+    movies: [
+      { tone: 'sweet', text: 'Nothing beats a cozy movie night. Blanket, snacks, someone to share them with.' },
+      { tone: 'witty', text: 'I have a ranked list. It has a spreadsheet. The spreadsheet has a sequel.' },
+      { tone: 'bold',  text: 'Enough to take you to a late showing. Back row. You pick the movie.' },
+    ],
+    books: [
+      { tone: 'sweet', text: 'Books are my safe place. I still get butterflies starting a new one.' },
+      { tone: 'witty', text: 'My to-read pile is now load-bearing. I can\'t remove a single one.' },
+      { tone: 'bold',  text: 'Enough to read you my favorite page out loud. In person.' },
+    ],
+    gaming: [
+      { tone: 'sweet', text: 'It\'s how I unwind. A cozy game and a cup of something warm.' },
+      { tone: 'witty', text: 'Don\'t look at my playtime. Nobody look at my playtime.' },
+      { tone: 'bold',  text: 'Enough to beat you at anything. Pick the game. Loser buys snacks.' },
+    ],
+    hiking: [
+      { tone: 'sweet', text: 'It\'s how I clear my head. Fresh air, a good view, nowhere to be.' },
+      { tone: 'witty', text: 'My boots have more stamps than my passport. They\'re very well traveled.' },
+      { tone: 'bold',  text: 'Enough to drag you up a mountain this weekend. Bring snacks.' },
+    ],
+    music: [
+      { tone: 'sweet', text: 'There\'s a song for every mood. Music gets me through everything.' },
+      { tone: 'witty', text: 'My playlists have playlists. It\'s become an organizational problem.' },
+      { tone: 'bold',  text: 'Enough to make you a playlist. Fair warning: every song is a hint.' },
+    ],
+    cooking: [
+      { tone: 'sweet', text: 'Cooking for people I like is my love language, honestly.' },
+      { tone: 'witty', text: 'I own four kinds of salt. I have opinions about all four.' },
+      { tone: 'bold',  text: 'Enough to cook you dinner. You just have to stay for dessert.' },
+    ],
+    art: [
+      { tone: 'sweet', text: 'Making things helps me slow down and notice the little stuff.' },
+      { tone: 'witty', text: 'Every receipt I own has a doodle on the back. Accounting hates me.' },
+      { tone: 'bold',  text: 'Enough to want to draw you. Sit still. Or don\'t.' },
+    ],
+    fitness: [
+      { tone: 'sweet', text: 'It\'s my reset button. I always feel better after.' },
+      { tone: 'witty', text: 'I talk about my rest days the way other people talk about vacations.' },
+      { tone: 'bold',  text: 'Enough to challenge you to a race. Winner picks the date.' },
+    ],
+    travel: [
+      { tone: 'sweet', text: 'I love finding little corners of the world that feel like home.' },
+      { tone: 'witty', text: 'I have a bag permanently half-packed. Just in case. Of anything.' },
+      { tone: 'bold',  text: 'Enough to plan a trip right now. You\'re coming, obviously.' },
+    ],
+    dancing: [
+      { tone: 'sweet', text: 'It\'s when I feel most like myself. Even dancing badly in the kitchen counts.' },
+      { tone: 'witty', text: 'I have exactly one move. I\'ve perfected it. It goes with every song.' },
+      { tone: 'bold',  text: 'Enough to pull you onto the dance floor. No sitting this one out.' },
+    ],
+    animals: [
+      { tone: 'sweet', text: 'Animals just make everything better. I say hi to every dog I meet.' },
+      { tone: 'witty', text: 'I\'ve stopped mid-sentence to look at a dog more times than I can count.' },
+      { tone: 'bold',  text: 'Enough to say any date with a dog in it is an automatic yes.' },
+    ],
+  },
   hobbyReplies: [
     { tone: 'sweet', text: 'It\'s my comfort thing. I could talk about it for hours.' },
     { tone: 'witty', text: 'On a scale of 1 to 10? Unhealthy.' },
