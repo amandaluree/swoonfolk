@@ -171,6 +171,10 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 >
 > Local notifications are optional. They tell the player when a character is back from a break.
 
+## Before launch
+
+- [ ] **Turn off the test sparkles:** set `TEST_SPARKLES = 0` near the bottom of `app.js`. While it's on, every device is topped up to ✨5000 once so testers can open everything. Testers keep what they already have, but new players will start with ✨25 again.
+
 ## Known caveats
 
 - `@revenuecat/purchases-capacitor` 15 says it's built for Capacitor 8, and the app uses Capacitor 9. It synced fine, and the first Codemagic build will confirm it compiles. If it doesn't, check for a newer RevenueCat release.
