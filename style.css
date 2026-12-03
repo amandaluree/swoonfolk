@@ -135,7 +135,7 @@ h1, h2, h3, h4 { margin: 0; }
 
 /* ---------- onboarding ---------- */
 .welcome { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px 28px; }
-.logo { font-size: 84px; animation: float 3s ease-in-out infinite; }
+.logo { display: block; width: 96px; height: 96px; margin: 0 auto; border-radius: 22px; box-shadow: 0 8px 24px rgba(66, 1, 46, .3); animation: float 3s ease-in-out infinite; }
 @keyframes float { 50% { transform: translateY(-10px) rotate(-4deg); } }
 .welcome h1 { font-size: 42px; font-weight: 900; background: linear-gradient(135deg, var(--pink), var(--purple)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tag { font-weight: 800; color: var(--pink); margin: 4px 0 12px; }
@@ -187,7 +187,9 @@ h1, h2, h3, h4 { margin: 0; }
 
 /* ---------- home ---------- */
 .top { display: flex; justify-content: space-between; align-items: center; padding: 8px 20px 6px; }
-.brand { font-weight: 900; font-size: 22px; color: var(--pink-ink); }
+.brand { font-weight: 900; font-size: 22px; color: var(--pink-ink); display: flex; align-items: center; gap: 8px; }
+.toast-logo { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; }
+.brand img { width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0; }
 .me-btn { border-radius: 50%; flex: none; }
 .home-body { padding: 6px 0 24px; }
 .home-body h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 14px 20px 10px; }

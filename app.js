@@ -817,7 +817,7 @@
     if (step === 'welcome') {
       return `
         <div class="welcome">
-          <div class="logo">💞</div>
+          <img class="logo" src="apple-touch-icon.png" alt="">
           <h1>Swoonfolk</h1>
           <p class="tag">Swipe less. Swoon more.</p>
           <p class="sub">A choose-your-own-adventure dating sim. Make a profile, match, flirt, and pick where your dates happen.</p>
@@ -1287,7 +1287,7 @@
   let toastTimer = null;
   function toast(c, title, text, onClick) {
     NATIVE.haptic(c ? 'Medium' : 'Light');
-    $toast.innerHTML = `${c ? avatar(c, 38) : '<div class="av" style="--a:#ff5c8a;--b:#8b5cf6;--s:38px"><span>💞</span></div>'}<div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
+    $toast.innerHTML = `${c ? avatar(c, 38) : '<img class="toast-logo" src="apple-touch-icon.png" alt="">'}<div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
     $toast.onclick = () => { $toast.classList.remove('show'); onClick(); };
     $toast.classList.add('show');
     clearTimeout(toastTimer);
@@ -1331,7 +1331,7 @@
     };
     return `
       <header class="top">
-        <div class="brand">💞 Swoonfolk</div>
+        <div class="brand"><img src="apple-touch-icon.png" alt="">Swoonfolk</div>
         ${wallet()}
         <button class="me-btn" data-act="me" aria-label="My profile">${playerAvatar(40)}</button>
       </header>
