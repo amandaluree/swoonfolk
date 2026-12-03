@@ -91,6 +91,12 @@ h1, h2, h3, h4 { margin: 0; }
   position: relative; overflow: hidden;
 }
 .av > * { grid-area: 1 / 1; }
+/* pack characters: a frame in the pack's colors instead of the plain ring */
+.av.pk { --ring: calc(2px + var(--s) * .04); box-shadow: 0 0 0 2px var(--card), 0 0 0 calc(2px + var(--ring)) var(--f1), 0 4px 10px rgba(0, 0, 0, .15); }
+.av.pk::after { content: ''; grid-area: 1 / 1; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 calc(var(--ring) * .6) var(--f2); pointer-events: none; }
+.av.pk-mp { --f1: #2e9e6b; --f2: rgba(140, 230, 180, .55); }  /* Monster: moss green */
+.av.pk-kp { --f1: #9b1030; --f2: rgba(20, 0, 8, .45); }       /* Dark Romance: crimson */
+.av.pk-fc { --f1: #d9a62a; --f2: rgba(255, 236, 170, .6); }   /* Fantasy Court: gold */
 .av:has(img) > span { visibility: hidden; } /* fallback only shows if the image fails */
 .av .initial { color: #fff; font-weight: 900; font-size: calc(var(--s) * .42); }
 .me-btn .av { box-shadow: 0 0 0 2px var(--pink-2); }
@@ -478,6 +484,15 @@ textarea.field { resize: none; font-family: inherit; line-height: 1.4; }
 .tools-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .tool-btn { font-size: 13px; font-weight: 800; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); color: var(--ink); }
 .tool-btn:disabled { opacity: .5; }
+.tool-btn.bal { border-color: var(--gold, #f2c14e); }
+/* sparkle goal on home */
+.goal { display: block; width: calc(100% - 32px); margin: 8px 16px; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); text-align: left; color: var(--ink); font-size: 14px; }
+.goal-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.goal-num { font-weight: 900; white-space: nowrap; font-size: 13px; }
+.goal-bar { display: block; height: 8px; margin-top: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.goal-bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f6c453, #ff8fb1); }
+/* ♂ ♀ ⚲ in running text: same symbol font as the picker buttons so they sit on the line */
+.gsym { font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols', 'Nunito', sans-serif; font-size: 1.15em; line-height: 1; font-style: normal; }
 .game-link { width: 100%; margin-top: 4px; padding: 8px; font-size: 14px; }
 .game { display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 20px; }
 .turn { text-align: center; font-weight: 800; margin: 0; color: var(--muted); }
@@ -596,7 +611,6 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
 }
 :focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
 /* Monster Pack */
-.av .cr { position: relative; z-index: 1; place-self: end center; margin-bottom: 4%; font-size: calc(var(--s) * .28); line-height: 1; background: rgba(255, 255, 255, .9); border-radius: 999px; padding: 2px 5px; font-weight: 400; box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
 .packs { display: flex; flex-direction: column; gap: 10px; }
 .pack { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: linear-gradient(135deg, var(--a), var(--b)); color: #1d1030; }
 .pack.mp { --a: #c3a6ff; --b: #7fd1c7; }

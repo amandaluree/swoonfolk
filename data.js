@@ -340,8 +340,24 @@ const CHAT = {
     { tone: 'witty', text: 'Finally, a notification worth un-muting my phone for.' },
     { tone: 'bold',  text: 'Hey. Honestly? I swiped right before I finished reading your bio.' },
   ],
-  hobbyShared: 'Okay wait, you\'re into {hobby} too?? Be honest: how into it are you?',
-  hobbyOther:  'I saw {hobby} on your profile. Be honest: how into it are you?',
+  // the first hobby question; each character always asks the same one, so chats don't all open alike
+  hobbyShared: [
+    'Okay wait, you\'re into {hobby} too?? Be honest: how into it are you?',
+    'Hold on. {Hobby}? Same! Casual fan or full-blown obsession?',
+    'We both picked {hobby}! Okay, what does it actually mean to you?',
+    'Wait, a fellow {hobby} person?! What do you love most about it?',
+    'Finally, someone else who gets {hobby}. How big a part of your life is it?',
+    '{Hobby} too? Okay, I need details. Is it a hobby or a whole personality?',
+    'Ooh, {hobby}! Same here. What\'s it like for you?',
+  ],
+  hobbyOther: [
+    'I saw {hobby} on your profile. Be honest: how into it are you?',
+    'Okay, tell me about the {hobby} thing. How deep does it go?',
+    '{Hobby}, huh? I want to hear about it. What do you love about it?',
+    'Your profile says {hobby}. Hobby, or whole personality? 😄',
+    'So, {hobby}. What does it do for you?',
+    'Question about your profile: how big a deal is {hobby} for you?',
+  ],
   hobbyReplies: [
     { tone: 'sweet', text: 'It\'s my comfort thing. I could talk about it for hours.' },
     { tone: 'witty', text: 'On a scale of 1 to 10? Unhealthy.' },
@@ -1190,11 +1206,20 @@ const TALK = [
 
 const SPICY_REACTIONS = {
   love: ['😳 Okay. You can\'t just SAY things like that.', 'Well. Now I can\'t stop thinking about it. 🔥', 'Is it hot in here or is it just this conversation?',
-    'I need a glass of water. And a minute. 🥵', 'You\'re trouble. The best kind. 😏', 'I just read that three times. No regrets.'],
+    'I need a glass of water. And a minute. 🥵', 'You\'re trouble. The best kind. 😏', 'I just read that three times. No regrets.',
+    'I had to put my phone down for a second. Okay. I\'m back. Hi. 😳', 'You did NOT just say that. Say it again.',
+    'My face is so red right now. Thanks for that. 🔥', 'Oh, you\'re dangerous. Noted. Delighted, but noted.',
+    'Someone just asked why I\'m grinning at my phone. I panicked and said "memes."', 'Okay, that one\'s getting a screenshot. For research.'],
   ok:   ['Ha! I like where your head\'s at 😏', 'Noted. Very, very noted.', 'Mm. Interesting answer...',
-    'Oh? Tell me more. Slowly.', 'I\'ll be thinking about that later. 😌', 'Not what I expected, and now I\'m intrigued.'],
+    'Oh? Tell me more. Slowly.', 'I\'ll be thinking about that later. 😌', 'Not what I expected, and now I\'m intrigued.',
+    'Hm. I see you. I\'m not complaining.', 'Filing that under "things to bring up in person." 😏',
+    'Okay, cute. A little spicy. I approve.', 'You\'re full of surprises, aren\'t you?',
+    'Bold of you. I respect it.', 'Mm, that\'s a good answer. Dangerous, but good.'],
   meh:  ['Ha, okay, maybe save that one for in person 😅', 'Whoa there. Slow down, tiger.', 'Smooth. Ish. 😂',
-    'Easy there. Buy me dinner first 😂', 'That was a lot. I\'m laughing, but it was a lot.', 'Maybe dial it back a notch? Just one notch. 😅'],
+    'Easy there. Buy me dinner first 😂', 'That was a lot. I\'m laughing, but it was a lot.', 'Maybe dial it back a notch? Just one notch. 😅',
+    'Wow. Okay. Warm up the engine first, maybe? 😂', 'Points for confidence. Minus points for subtlety.',
+    'I choked on my drink. Not in a good way. Mostly not.', 'That\'s a third-date sentence and we\'re barely on date one.',
+    'Hold that thought. Hold it for a while, actually. 😅', 'Ha! Bold. Too bold. Let\'s rewind like ten seconds.'],
 };
 
 /* ---------- Time gate ----------

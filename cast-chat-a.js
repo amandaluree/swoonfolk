@@ -298,7 +298,7 @@ const CAST_CHAT_A = {
       choices: [
         { tone: 'sweet', text: "Say yes and hope they're patient with my two left feet." },
         { tone: 'witty', text: "Politely decline. Then do the dance anyway, alone, for the crowd." },
-        { tone: 'bold',  text: "Say yes. Then look around for you and steal the next song." },
+        { tone: 'bold',  text: "Say yes, then dance like nobody's watching. Fair warning: you're next." },
       ],
     },
     reactions: {

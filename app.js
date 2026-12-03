@@ -202,15 +202,39 @@
   }
   const say = (c, str) => esc(fill(str, ctxFor(c)));
 
-  function toneLevel(c, tone) {
+  // small stable hash, so the same character + question always behaves the same way
+  function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  const TONES = ['sweet', 'witty', 'bold'];
+  // With a question key, about 4 in 10 questions get a different favorite tone than the
+  // character's personality, so nobody only ever likes 🔥 (or 💗, or 😏) answers.
+  function toneTaste(c, key) {
     const a = ARCHETYPES[c.archetype];
-    return tone === a.loves ? 'love' : tone === a.dislikes ? 'meh' : 'ok';
+    const h = key ? hashStr(c.id + '|' + key) : 0;
+    if (!key || h % 10 >= 4) return { loves: a.loves, dislikes: a.dislikes, shifted: false };
+    const loves = TONES.filter(t => t !== a.loves)[(h >> 4) % 2];
+    return { loves, dislikes: TONES.find(t => t !== loves && t !== a.loves), shifted: true };
   }
+  function toneLevel(c, tone, key) {
+    const t = toneTaste(c, key);
+    return tone === t.loves ? 'love' : tone === t.dislikes ? 'meh' : 'ok';
+  }
+  // reaction lines are flavored by the tone they answer ("adorably earnest" fits a sweet reply),
+  // so on a shifted question borrow the lines of the personality that reacts to that tone the same way
+  function toneReactions(c, tone, lvl, key) {
+    if (!toneTaste(c, key).shifted || lvl === 'ok') return null;
+    const a = Object.values(ARCHETYPES).find(x => (lvl === 'love' ? x.loves : x.dislikes) === tone);
+    return a ? a.reactions[lvl] : null;
+  }
+  // which question a plain chat reply is answering (the key for toneLevel)
+  const qKey = m => m.step >= 3 && m.pendingQ ? 'q:' + m.pendingQ : 'step' + m.step;
+  const hobbyQ = c => { const list = sharedHobbies(c).length ? CHAT.hobbyShared : CHAT.hobbyOther; return list[hashStr(c.id) % list.length]; };
   function avatar(c, size = 48) {
     // emoji shows underneath as a fallback if the avatar image can't load (e.g. offline)
-    return `<div class="av" style="--a:${c.colors[0]};--b:${c.colors[1]};--s:${size}px"><span>${c.emoji}</span>` +
-      `<img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.remove()">` +
-      (c.creature && size >= 36 ? `<b class="cr" title="${esc(c.creature)}" aria-label="${esc(c.creature)}">${c.emoji}</b>` : '') + `</div>`;
+    // pack characters get a pack-colored frame (their add-on piece shows what they are)
+    const t = c.creature && CREATURE_TYPES.find(x => x.type === c.type);
+    const pk = t && CAST_BY_KEY[t.pack] ? ' pk pk-' + CAST_BY_KEY[t.pack].cls : '';
+    return `<div class="av${pk}" style="--a:${c.colors[0]};--b:${c.colors[1]};--s:${size}px"${t ? ` title="${esc(c.creature)}"` : ''}><span>${c.emoji}</span>` +
+      `<img src="${esc(c.img)}" alt="" loading="lazy" onerror="this.remove()"></div>`;
   }
   function hearts(aff) {
     const n = Math.max(0, Math.min(5, Math.round(aff / 5)));
@@ -350,6 +374,23 @@
     toast(c, text, 'Visit their profile to change what you two are.', () => go({ screen: 'char', id }));
   }
   function earn(n) { state.sparkles += n; save(); }
+  /* Earn-page activities only pay out a few times an hour (per device), so sparkles can't be farmed.
+     You can always keep playing; extra rounds just don't pay. Solo pack puzzles use 'solo:<id>'. */
+  const EARN_LIMITS = { memory: 1, scramble: 5, game: 3, solo: 1 }; // paid rounds per hour
+  const EARN_WINDOW = 60 * 60 * 1000;
+  function earnTimes(key) {
+    const log = state.earnLog || (state.earnLog = {});
+    const t = Date.now();
+    return (log[key] = (log[key] || []).filter(x => t - x < EARN_WINDOW && x <= t));
+  }
+  const earnLeft = key => Math.max(0, (EARN_LIMITS[key.split(':')[0]] || 1) - earnTimes(key).length);
+  function earnWaitMin(key) { // minutes until the next paid round opens up
+    const times = earnTimes(key);
+    return times.length ? Math.max(1, Math.ceil((times[0] + EARN_WINDOW - Date.now()) / 60000)) : 0;
+  }
+  function takeEarn(key) { if (!earnLeft(key)) return false; earnTimes(key).push(Date.now()); return true; }
+  const earnCost = (key, label) => earnLeft(key) ? label : `⏳ ${earnWaitMin(key)} min`;
+  const cappedNote = key => `<p class="hint center">That round was just for fun. Sparkles come back in ${earnWaitMin(key)} min.</p>`;
 
   /* ----- time gate: per-person energy, then a rest ----- */
   const now = () => Date.now();
@@ -775,7 +816,7 @@
   /* ----- 📘 how to play: a short walkthrough the first time you reach the home screen (replay it from your profile) ----- */
   const TUTORIAL = [
     { emoji: '💘', title: 'Matches come to you', text: 'People who fit what you\'re into show up here as notifications. Tap anyone to start chatting.' },
-    { emoji: '💬', title: 'Pick your replies', text: 'Answer 💗 sweet, 😏 witty or 🔥 bold, or ✏️ type your own. Everyone loves a different style. Tap their picture to see their profile.' },
+    { emoji: '💬', title: 'Pick your replies', text: 'Answer 💗 sweet, 😏 witty or 🔥 bold, or ✏️ type your own. Everyone has a favorite style, but it can change from question to question. Tap their picture to see their profile.' },
     { emoji: '💖', title: 'Keep, pass, favorite', text: 'You can have 10 undecided matches at once. Tap 💖 Keep or 🙅 Pass at the top of a chat, and ☆ to pin your favorites up top.' },
     { emoji: '📍', title: 'Dates and stories', text: 'Go on dates, play games together, and unlock each person\'s 4-chapter story. Every chapter leaves a keepsake in your 📒 scrapbook.' },
     { emoji: '⚡', title: 'Everyone needs a breather', text: 'Each person has a little energy per visit. When it runs out they step away for a few minutes, so go say hi to someone else.' },
@@ -1090,7 +1131,7 @@
       <p class="hint" style="margin:0">${state.age ? `This pack is for ages ${cp.minAge}+.` : `This pack is for ages ${cp.minAge}+. How old are you?`}</p>
       ${state.age ? '' : `<div class="seg mini">${AGE_OPTIONS.map(o => `<button data-act="castAge" data-arg="${o.age}">${esc(o.label)}</button>`).join('')}</div>`}</div>`;
     return `<div class="pack-panel creature-picks">
-      <p class="hint" style="margin:0">${esc(cp.pickHint)}</p>
+      <p class="hint" style="margin:0">${esc(cp.pickHint).replace(/[♂♀⚲]/g, s => `<span class="gsym">${s}︎</span>`)}</p>
       ${cp.data.creatures.map(t => {
         const i = CREATURE_TYPES.indexOf(t), cur = creaturePref(t, i), met = metType(t.type), matched = met && state.matches[met] && !untouched(state.matches[met]);
         return `<div class="cp-row"><span class="cp-name">${t.emoji} ${esc(t.creature)}</span>${matched
@@ -1470,6 +1511,19 @@
   }
 
   /* ----- home ----- */
+  // the nearest thing your sparkles are saving toward: the cheapest pack you don't have yet
+  function sparkleGoal() {
+    const left = packList().filter(p => !state[p.k]).map(p => ({ ...p, cost: PACK_COST[p.k] || 1000 }))
+      .sort((a, b) => a.cost - b.cost);
+    if (!left.length) return '';
+    const g = left[0], have = state.sparkles, pct = Math.min(100, Math.round(have / g.cost * 100));
+    const name = g.cast ? g.cast.name : g.name;
+    const text = have >= g.cost ? `You can unlock the <b>${esc(name)}</b> now!`
+      : `<b>${g.cost - have}</b> more to unlock the ${esc(name)}`;
+    return `<button class="goal" data-act="packs" aria-label="Sparkle goal: ${have} of ${g.cost} for the ${esc(name)}">
+      <span class="goal-top"><span>🎯 ${text}</span><span class="goal-num">✨ ${have} / ${g.cost}</span></span>
+      <span class="goal-bar"><i style="width:${pct}%"></i></span></button>`;
+  }
   function renderHome() {
     const p = state.profile;
     if (!dripTimer && state.queue.length && !matchesFull()) setTimeout(startDrip, 0); // a date or keep may have opened a spot
@@ -1508,6 +1562,7 @@
           ? `<div class="streak done">🔥 <span><b>${st.count}-day streak</b> Come back tomorrow for ✨${streakReward(st.next)}${streakGuestFor(st.next) ? ' + 🎲 a mystery guest' : ''}</span></div>`
           : `<button class="streak" data-act="claimStreak">🔥 <span><b>Day ${st.next} streak${st.next > 1 ? '!' : ''}</b> Tap to claim your daily ✨${streakReward(st.next)}${streakGuestFor(st.next) ? ' + 🎲 a mystery guest' : ''}</span><span class="cost">Claim</span></button>`}
         ${welcomeOpen() ? `<button class="welcome-gift" data-act="welcome">🎁 <span><b>Welcome gift: meet a pack guest free</b>Pick ${CAST_PACKS.filter(cp => !state[cp.key]).map(cp => 'a ' + cp.data.creatures[0].creature.toLowerCase()).join(', ')}, or a 🎲 mystery guest</span><span class="cost">Pick</span></button>` : ''}
+        ${sparkleGoal()}
         ${favs.length ? `<h3>⭐ Favorites</h3><div class="new-row favs">${favs.map(id => {
           const c = CHAR[id], m = state.matches[id];
           return `<button class="new-match starred" data-act="openChat" data-arg="${id}" aria-label="${c.name}${m.unread ? `, ${m.unread} unread` : ''}">${avatar(c, 64)}<span>${c.name}${m.unread ? ' 💬' : ''}</span></button>`;
@@ -1551,8 +1606,10 @@
   const canUndo = m => !!(m.undo && m.undo.after === m.log.length && !m.ended);
   function hintTools(c, m) {
     const hint = plainQ(m) && !m.hint, undo = canUndo(m);
-    if (!hint && !undo) return '';
-    return `<div class="tools-row">${hint ? `<button class="tool-btn" data-act="useHint" ${state.sparkles >= HINT_COST ? '' : 'disabled'}>💡 Read the room · ✨${HINT_COST}</button>` : ''}${undo
+    // your balance is always in view while chatting, so you know what you can spend
+    const bal = `<button class="tool-btn bal" data-act="earn" aria-label="You have ${state.sparkles} sparkles. Earn more">✨ ${state.sparkles}</button>`;
+    if (!hint && !undo) return `<div class="tools-row">${bal}</div>`;
+    return `<div class="tools-row">${bal}${hint ? `<button class="tool-btn" data-act="useHint" ${state.sparkles >= HINT_COST ? '' : 'disabled'}>💡 Read the room · ✨${HINT_COST}</button>` : ''}${undo
       ? `<button class="tool-btn" data-act="undoReply" ${state.sparkles >= UNDO_COST ? '' : 'disabled'}>↩️ Take that back · ✨${UNDO_COST}</button>` : ''}</div>`;
   }
   function useHint() {
@@ -1595,7 +1652,7 @@
       if (choices.length) {
         const plain = plainQ(m);
         const fq = plain && m.step >= 3 && m.pendingQ && TALK_BY_ID[m.pendingQ].fav;
-        const hinted = ch => plain && m.hint && toneLevel(c, ch.tone) === 'love';
+        const hinted = ch => plain && m.hint && toneLevel(c, ch.tone, qKey(m)) === 'love';
         bottom = hintTools(c, m) + `<div class="choices">${m.askBack && !m.storyRun && !m.consentAsk ? `<p class="ask-label">Ask ${esc(c.name)}…</p>` : ''}${choices.map((ch, i) =>
           `<button class="choice t-${ch.tone}${hinted(ch) ? ' hinted' : ''}" data-act="chatChoice" data-arg="${i}">${say(c, ch.text)}${hinted(ch) ? `<span class="hint-tag">💡 ${esc(c.name)} would love this</span>` : ''}</button>`).join('')}</div>` +
           (plain ? `<div class="fav-type">
@@ -1676,7 +1733,7 @@
     m.askFree = !!free;
   }
   function pendingPrompt(m, c) { // the question they'd asked you before you changed the subject
-    if (m.step === 1) return sharedHobbies(c).length ? CHAT.hobbyShared : CHAT.hobbyOther;
+    if (m.step === 1) return hobbyQ(c);
     if (m.step === 2) return firstQ(c).text;
     if (m.step >= 3 && m.pendingQ) return TALK_BY_ID[m.pendingQ].text;
     return null;
@@ -1721,7 +1778,9 @@
       energy: m.energy, tired: m.tired, restUntil: m.restUntil, status: m.status } };
     m.undo = null; m.hint = false;
     spend(id, 'chat');
-    const lvl = choice.free ? 'ok' : choice.typed ? 'love' : toneLevel(c, choice.tone);
+    const key = qKey(m); // before step/pendingQ move on
+    const lvl = choice.free ? 'ok' : choice.typed ? 'love' : toneLevel(c, choice.tone, key);
+    const shiftedLines = !choice.typed && toneReactions(c, choice.tone, lvl, key);
     m.log.push({ from: 'me', text: choice.typed ? choice.text : fill(choice.text, ctxFor(c)) });
     if (q) { m.pendingQ = null; warm(m, HEAT_STEPS[choice.tone] || 0); } else m.step += 1;
     if (q && q.fav && choice.fav) { m.faves = m.faves || {}; m.faves[q.fav] = choice.fav; }
@@ -1733,7 +1792,7 @@
       : q && q.tier >= 2 ? SPICY_REACTIONS : ARCHETYPES[c.archetype].reactions;
     const favPool = q && q.fav && choice.fav && (choice.typed ? (Math.random() < 0.5 ? FAV_REPLIES.know : FAV_REPLIES.unknown) : FAV_REPLIES.preset);
     await theyType(id, 1100, favPool ? favLine(pick(favPool), choice.fav) : choice.free ? pick(TYPED_REPLIES)
-      : pool === ARCHETYPES[c.archetype].reactions ? reactLine(c, lvl) : pick(pool[lvl]));
+      : pool === ARCHETYPES[c.archetype].reactions ? (shiftedLines ? pick(shiftedLines) : reactLine(c, lvl)) : pick(pool[lvl]));
     const done = () => {
       busy = false;
       settle(id, m);
@@ -1742,7 +1801,7 @@
     };
     if (q) return done();
     let next;
-    if (m.step === 1) next = sharedHobbies(c).length ? CHAT.hobbyShared : CHAT.hobbyOther;
+    if (m.step === 1) next = hobbyQ(c);
     else if (m.step === 2) next = firstQ(c).text;
     else next = pick(CHAT.askOut);
     await sleep(500);
@@ -1832,17 +1891,17 @@
         <div class="who"><b>Earn sparkles</b><small>Spend them on gifts</small></div>${wallet()}</header>
       <div class="earn-list">
         <button class="earn-card" data-act="gamePick" style="--a:#fbc2eb;--b:#a6c1ee">
-          <span class="e-emoji">🎲</span><div><b>Game date</b><small>${state.gamesPack && GPACK ? 'Four in a Row, Checkers, Rock Paper Scissors, the quiz or Sea Battle' : 'Four in a Row or Checkers'} against one of your matches.</small></div><span class="cost">up to ✨ ${GAME_REWARDS.win.sparkles}</span></button>
+          <span class="e-emoji">🎲</span><div><b>Game date</b><small>${state.gamesPack && GPACK ? 'Four in a Row, Checkers, Rock Paper Scissors, the quiz or Sea Battle' : 'Four in a Row or Checkers'} against one of your matches.</small></div><span class="cost">${earnCost('game', `up to ✨ ${GAME_REWARDS.win.sparkles}`)}</span></button>
         ${packGames('solo').map(g => `<button class="earn-card" data-act="playPack" data-arg="${g.id}" style="--a:#ffd6a5;--b:#fdffb6">
-          <span class="e-emoji">${g.emoji}</span><div><b>${g.name}</b><small>${esc(g.blurb)}</small></div><span class="cost">up to ✨ 40</span></button>`).join('')}
+          <span class="e-emoji">${g.emoji}</span><div><b>${g.name}</b><small>${esc(g.blurb)}</small></div><span class="cost">${earnCost('solo:' + g.id, 'up to ✨ 40')}</span></button>`).join('')}
         <button class="earn-card" data-act="playMemory" style="--a:#ff9a9e;--b:#fad0c4">
-          <span class="e-emoji">🃏</span><div><b>Memory Match</b><small>Flip cards, find the pairs. Fewer moves = more sparkles.</small></div><span class="cost">up to ✨ 40</span></button>
+          <span class="e-emoji">🃏</span><div><b>Memory Match</b><small>Flip cards, find the pairs. Fewer moves = more sparkles.</small></div><span class="cost">${earnCost('memory', 'up to ✨ 40')}</span></button>
         <button class="earn-card" data-act="playScramble" style="--a:#a18cd1;--b:#fbc2eb">
-          <span class="e-emoji">🔤</span><div><b>Love Letters</b><small>Unscramble the romantic word.</small></div><span class="cost">✨ ${SPARKLE_REWARDS.scramble} each</span></button>
+          <span class="e-emoji">🔤</span><div><b>Love Letters</b><small>Unscramble the romantic word.</small></div><span class="cost">${earnCost('scramble', `✨ ${SPARKLE_REWARDS.scramble} each`)}</span></button>
         <button class="earn-card" disabled style="--a:#cfd9df;--b:#e2ebf0">
           <span class="e-emoji">📺</span><div><b>Watch a short ad</b><small>Coming soon</small></div><span class="cost">✨ ?</span></button>
       </div>
-      <p class="hint center">You also earn sparkles every time you go on a date.</p>
+      <p class="hint center">Each game pays out a few times an hour (Memory Match and the puzzles once, Love Letters 5 words, game dates 3). You also earn sparkles every time you go on a date.</p>
       ${shopOpen() ? `<h3 class="shop-title">✨ Sparkle shop</h3><div class="earn-list">${shopPacks().map(shopCard).join('')}</div>
         <p class="hint center">Sparkles are spent in the game only and can't be refunded or restored.</p>` : ''}`;
   }
@@ -1861,7 +1920,7 @@
         <div class="who"><b>Memory Match</b><small>Moves: ${v.moves}</small></div>${wallet()}</header>
       <div class="mem-grid">${v.cards.map((cd, i) =>
         `<button class="mem ${cd.up || cd.done ? 'up' : ''} ${cd.done ? 'done' : ''}" data-act="flip" data-arg="${i}" aria-label="${cd.up || cd.done ? 'Card ' + cd.e + (cd.done ? ', matched' : '') : 'Face-down card'}"><span>${cd.up || cd.done ? cd.e : ''}</span></button>`).join('')}</div>
-      ${done ? `<div class="win"><b>All matched in ${v.moves} moves!</b><span>+✨ ${v.reward}</span>
+      ${done ? `<div class="win"><b>All matched in ${v.moves} moves!</b><span>+✨ ${v.reward}</span>${v.capped ? cappedNote('memory') : ''}
         <div class="btn-row"><button class="btn soft" data-act="earnBack">Done</button><button class="btn primary" data-act="playMemory">Play again</button></div></div>` : ''}`;
   }
   function flip(i) {
@@ -1874,7 +1933,10 @@
     v.first = null;
     if (a.e === cd.e) {
       a.done = cd.done = true;
-      if (v.cards.every(x => x.done)) { v.reward = Math.max(10, 40 - Math.max(0, v.moves - 8) * 3); earn(v.reward); }
+      if (v.cards.every(x => x.done)) {
+        v.reward = Math.max(10, 40 - Math.max(0, v.moves - 8) * 3);
+        if (takeEarn('memory')) earn(v.reward); else { v.capped = true; v.reward = 0; save(); }
+      }
       render();
     } else {
       v.lock = true;
@@ -1904,7 +1966,7 @@
       <div class="scramble">
         <p class="sub center">Unscramble the romantic word 💌</p>
         <div class="slots ${v.status === 'wrong' ? 'shake' : ''} ${v.status === 'right' ? 'right' : ''}">${slots}</div>
-        ${v.status === 'right' ? `<div class="win"><b>Yes! ${v.word} 💘</b><span>+✨ ${SPARKLE_REWARDS.scramble}</span>
+        ${v.status === 'right' ? `<div class="win"><b>Yes! ${v.word} 💘</b><span>+✨ ${v.capped ? 0 : SPARKLE_REWARDS.scramble}</span>${v.capped ? cappedNote('scramble') : ''}
           <div class="btn-row"><button class="btn soft" data-act="earnBack">Done</button><button class="btn primary" data-act="nextWord">Next word</button></div></div>` : `
         <div class="tiles">${v.letters.map((ch, i) =>
           `<button class="tile" data-act="tapLetter" data-arg="${i}" ${v.picked.includes(i) ? 'disabled' : ''}>${ch}</button>`).join('')}</div>
@@ -1917,7 +1979,8 @@
     v.picked.push(i);
     if (v.picked.length === v.word.length) {
       if (v.picked.map(j => v.letters[j]).join('') === v.word) {
-        v.status = 'right'; v.earned += SPARKLE_REWARDS.scramble; earn(SPARKLE_REWARDS.scramble);
+        v.status = 'right';
+        if (takeEarn('scramble')) { v.earned += SPARKLE_REWARDS.scramble; earn(SPARKLE_REWARDS.scramble); } else { v.capped = true; save(); }
       } else {
         v.status = 'wrong';
         setTimeout(() => { if (view !== v) return; v.picked = []; v.status = null; render(); }, 650);
@@ -1989,8 +2052,10 @@
       done: res => {
         if (view !== v || v.over) return;
         if (v.solo) {
-          v.over = res; state.sparkles += res.sparkles || 0;
-          if (res.sparkles) NATIVE.haptic('medium');
+          v.over = res;
+          if (res.sparkles && !takeEarn('solo:' + v.game)) { v.capped = true; v.over = { ...res, sparkles: 0 }; }
+          state.sparkles += v.over.sparkles || 0;
+          if (v.over.sparkles) NATIVE.haptic('medium');
           save(); render();
         } else finishGame(res);
       },
@@ -2001,12 +2066,12 @@
     const v = view, game = anyGame(v.game), c = v.solo ? null : CHAR[v.id];
     let bottom = '';
     if (v.solo && v.over) {
-      bottom = `<div class="win"><b>${game.emoji} ${v.over.score} points</b><span>+✨ ${v.over.sparkles}</span>
+      bottom = `<div class="win"><b>${game.emoji} ${v.over.score} points</b><span>+✨ ${v.over.sparkles}</span>${v.capped ? cappedNote('solo:' + v.game) : ''}
         <div class="btn-row"><button class="btn soft" data-act="gameBack">Done</button><button class="btn primary" data-act="playPack" data-arg="${v.game}">Play again</button></div></div>`;
     } else if (!v.solo && v.over) {
       const r = GAME_REWARDS[v.over];
       const title = { win: '🏆 You won!', lose: `${c.name} won!`, draw: '🤝 It\'s a draw' }[v.over];
-      bottom = `<div class="win"><b>${title}</b><span>+✨ ${r.sparkles} · +${r.affection} 💗</span>
+      bottom = `<div class="win"><b>${title}</b><span>+✨ ${v.paid} · +${r.affection} 💗</span>${v.paid ? '' : cappedNote('game')}
         <div class="btn-row"><button class="btn soft" data-act="openChat" data-arg="${c.id}">Back to chat</button>${resting(state.matches[c.id])
           ? `<button class="btn primary" disabled>💤 ${c.name} needs a break</button>`
           : `<button class="btn primary" data-act="startGame" data-arg="${v.game}">Rematch</button>`}</div></div>`;
@@ -2061,7 +2126,7 @@
     if (v.over) {
       const r = GAME_REWARDS[v.over];
       const title = { win: '🏆 You won!', lose: `${c.name} won!`, draw: '🤝 It\'s a draw' }[v.over];
-      bottom = `<div class="win"><b>${title}</b><span>+✨ ${r.sparkles} · +${r.affection} 💗</span>
+      bottom = `<div class="win"><b>${title}</b><span>+✨ ${v.paid} · +${r.affection} 💗</span>${v.paid ? '' : cappedNote('game')}
         <div class="btn-row"><button class="btn soft" data-act="openChat" data-arg="${c.id}">Back to chat</button>${resting(state.matches[c.id])
           ? `<button class="btn primary" disabled>💤 ${c.name} needs a break</button>`
           : `<button class="btn primary" data-act="startGame" data-arg="${v.game}">Rematch</button>`}</div></div>`;
@@ -2092,7 +2157,8 @@
     }
     v.over = result; v.thinking = false;
     const r = GAME_REWARDS[result];
-    state.sparkles += r.sparkles;
+    v.paid = takeEarn('game') ? r.sparkles : 0; // affection always counts; sparkles a few times an hour
+    state.sparkles += v.paid;
     if (m) {
       const game = anyGame(v.game);
       const how = { win: 'you won!', lose: `${c.name} won!`, draw: 'a draw!' }[result];
