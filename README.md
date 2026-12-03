@@ -1,6 +1,6 @@
 # 💞 Swoonfolk
 
-A queer-friendly choose-your-own-adventure romance sim that looks and feels like a dating app.
+A queer-friendly choose-your-own-adventure romance sim that looks and feels like a dating app. Made by **Corvid Hill Press**.
 
 **Play it:** <https://amandaluree.github.io/swoonfolk/>
 

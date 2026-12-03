@@ -911,6 +911,7 @@
           <p class="sub">A choose-your-own-adventure dating sim. Make a profile, match, flirt, and pick where your dates happen.</p>
           <button class="btn primary big" data-act="next">Create my profile</button>
           ${state.slots.some(s => s.profile) ? `<button class="btn ghost" data-act="cancelNewProfile">Cancel, back to my profiles</button>` : ''}
+          <p class="studio">A Corvid Hill Press game</p>
         </div>`;
     }
     let body = '';
@@ -2705,7 +2706,7 @@
           </div>
         </div>
         <button class="btn danger" data-act="reset">Delete this profile</button>
-        <p class="legal"><a href="https://amandaluree.github.io/swoonfolk/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · Everyone here is fictional. Your save stays on this device.</p>
+        <p class="legal"><a href="https://amandaluree.github.io/swoonfolk/privacy.html" target="_blank" rel="noopener">Privacy policy</a> · Everyone here is fictional. Your save stays on this device.<br>© 2026 Corvid Hill Press</p>
       </div>`;
   }
 

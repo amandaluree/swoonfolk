@@ -123,6 +123,14 @@ To test purchases without paying:
 > ✨ Bonus chapters and special dates (a masquerade, a sunrise balloon ride, a snowed-in cabin…) unlock with sparkles you earn by playing.
 >
 > Everyone in Swoonfolk is fictional. No real people, no accounts, no ads, no tracking. Your save stays on your phone.
+>
+> Made with love by Corvid Hill Press, a small independent studio.
+
+**Studio name: Corvid Hill Press.** Use it everywhere a store lets you pick:
+- **App Store Connect → your app → the version page → Copyright:** `2026 Corvid Hill Press` (shown on the App Store page; Apple adds the ©).
+- **App Store Connect → TestFlight → Test Information:** you can put Corvid Hill Press in the description.
+- **Google Play Console → Settings → Developer account → Developer name:** `Corvid Hill Press` (personal accounts can pick this freely; check what contact details Google shows publicly before you save).
+- The App Store's "Developer" line under the app name can't be changed on an individual account. It shows your legal name until the account is an Organization (needs an LLC; see Before launch).
 
 **Privacy policy URL:** https://amandaluree.github.io/swoonfolk/privacy.html
 **Support URL:** https://github.com/amandaluree/swoonfolk/issues (or a support email if you prefer)
@@ -174,7 +182,11 @@ Answer honestly for what's in the build. Expect **Apple 18+** and **Google / IAR
 ## Before launch
 
 - [ ] **Turn off the test sparkles:** set `TEST_SPARKLES = 0` near the bottom of `app.js`. While it's on, every device is topped up to ✨5000 once so testers can open everything. Testers keep what they already have, but new players will start with ✨25 again.
-- [ ] **Developer name:** `privacy.html` says "Corvid Hill Press" as a placeholder. Once the LLC is registered, change it to the exact legal name (e.g. "Corvid Hill Press LLC"), and convert the Apple account to an Organization so the App Store shows that name instead of a personal one.
+
+## Later, if you form an LLC (not needed to launch)
+
+- [ ] Change "Corvid Hill Press" to the LLC's exact legal name (e.g. "Corvid Hill Press LLC") in `privacy.html`, the in-app footer in `app.js`, and the store Copyright fields.
+- [ ] Get a free D-U-N-S number (developer.apple.com/enroll/duns-lookup), then ask Apple Developer Support (Membership and Account) to convert the account to an Organization, so the App Store "Developer" line shows the studio instead of your legal name. Ask whether apps already published switch to the new name.
 
 ## Known caveats
 
