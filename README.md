@@ -69,6 +69,7 @@ Up to 3 profiles, each its own persona with its own matches. Progress is saved i
 | `heat-pack.js` | Shelved draft of an 18+ level-5 pack (not loaded, not shown anywhere in the game) |
 | `app.js` | The game logic and screens |
 | `native.js` | Phone-app features (notifications, haptics, purchases); does nothing on the web |
+| `banners/` | Date and hangout banner art (1200 × 600 WebP, named after the venue id; list them in `BANNERS` in `app.js`). Prompts for new ones are in `marketing/banner-prompts.md` |
 | `vendor/`, `fonts/` | Bundled avatar generator and Nunito font, so it works offline |
 | `privacy.html` | Privacy policy (linked from the stores) |
 

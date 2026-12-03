@@ -714,8 +714,8 @@
         <button class="btn primary big" data-act="hangNext">${v.beat < h.beats.length - 1 ? 'Continue' : 'Wrap up the day'}</button>`;
     }
     return `
-      <div class="date" style="--a:${h.colors[0]};--b:${h.colors[1]}">
-        <div class="date-hero"><div class="trio">${avatar(a, 52)}${playerAvatar(52)}${avatar(b, 52)}</div><b>${h.emoji} ${h.name}</b><div class="beats">${dots}</div></div>
+      <div class="date" style="--a:${h.colors[0]};--b:${h.colors[1]}${artStyle('hang-' + h.id)}">
+        <div class="date-hero${artCls('hang-' + h.id)}"><div class="trio">${avatar(a, 52)}${playerAvatar(52)}${avatar(b, 52)}</div><b>${h.emoji} ${h.name}</b><div class="beats">${dots}</div></div>
         <div class="date-card">${lower}</div>
       </div>`;
   }
@@ -2295,6 +2295,13 @@
     return (inkCache[key] = { ink: false, cls: '', tint: 'rgba(20,10,30,.6)' });
   }
   const venueStyle = v => `--a:${v.colors[0]};--b:${v.colors[1]};--tint:${venueInk(v.colors).tint}`;
+  // banner art in banners/<id>.webp (1200 x 600). Venues without one keep their gradient and emoji.
+  const BANNERS = new Set(['coffee', 'movies', 'park', 'dinner', 'minigolf', 'amusement', 'aquarium', 'cooking',
+    'stargazing', 'rollerrink', 'pottery', 'escaperoom', 'masquerade', 'balloon', 'lanterns', 'museum', 'cabin',
+    'nightmarket', 'hang-game', 'hang-picnic', 'hang-karaoke']);
+  const hasArt = id => BANNERS.has(id);
+  const artStyle = id => hasArt(id) ? `;--art:url(banners/${id}.webp)` : '';
+  const artCls = id => hasArt(id) ? ' art' : '';
   function specialList(c) {
     const list = Object.entries(VENUES).filter(([, v]) => v.special);
     if (!list.length) return '';
@@ -2302,7 +2309,7 @@
     return `<h3 class="shop-title">✨ Special dates</h3>
       <p class="hint" style="margin:4px 16px 0">${ready ? 'Bigger, one-of-a-kind nights. Booked with sparkles, and each one leaves a keepsake.' : `Go on one regular date with ${esc(c.name)} first to unlock these.`}</p>
       <div class="venues">${list.map(([k, v]) => `
-        <button class="venue special${venueInk(v.colors).cls}" data-act="startSpecial" data-arg="${k}" ${ready && state.sparkles >= v.cost ? '' : 'disabled'} style="${venueStyle(v)}">
+        <button class="venue special${venueInk(v.colors).cls}${artCls(k)}" data-act="startSpecial" data-arg="${k}" ${ready && state.sparkles >= v.cost ? '' : 'disabled'} style="${venueStyle(v)}${artStyle(k)}">
           <span class="v-emoji">${v.emoji}</span><b>${v.name}</b><small>${v.blurb}</small>
           <span class="fav new">✨ ${v.cost}</span>
         </button>`).join('')}
@@ -2314,7 +2321,7 @@
       <header class="chat-head"><button class="back" data-act="openChat" data-arg="${c.id}" aria-label="Back">‹</button>
         <div class="who"><b>Where to?</b><small>Your date with ${c.name}</small></div></header>
       <div class="venues">${Object.entries(VENUES).filter(venueOpen).map(([k, v]) => `
-        <button class="venue${venueInk(v.colors).cls}" data-act="startDate" data-arg="${k}" style="${venueStyle(v)}">
+        <button class="venue${venueInk(v.colors).cls}${artCls(k)}" data-act="startDate" data-arg="${k}" style="${venueStyle(v)}${artStyle(k)}">
           <span class="v-emoji">${v.emoji}</span><b>${v.name}</b><small>${v.blurb}</small>
           ${k === c.venue ? `<span class="fav">${c.name} loves this place</span>` : v.pack ? '<span class="fav new">Date Pack</span>' : ''}
         </button>`).join('')}
@@ -2344,8 +2351,8 @@
         <button class="btn primary big" data-act="dateNext">${view.beat < v.beats.length - 1 ? 'Continue' : 'End of the night…'}</button>`;
     }
     return `
-      <div class="date${venueInk(v.colors).ink ? ' light' : ''}" style="${venueStyle(v)}">
-        <div class="date-hero"><span class="v-emoji">${v.emoji}</span><b>${v.name}</b><div class="beats">${dots}</div></div>
+      <div class="date${venueInk(v.colors).ink ? ' light' : ''}" style="${venueStyle(v)}${artStyle(view.venue)}">
+        <div class="date-hero${artCls(view.venue)}"><span class="v-emoji">${v.emoji}</span><b>${v.name}</b><div class="beats">${dots}</div></div>
         <div class="date-card">
           ${view.phase === 'choose' ? `<p class="narr">${say(c, beat.text)}</p>
           <div class="say">${avatar(c, 36)}<div class="bubble">${say(c, beat.line)}</div></div>` : ''}

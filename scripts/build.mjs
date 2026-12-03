@@ -12,7 +12,7 @@ import { join } from 'node:path';
 const root = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const out = join(root, 'www');
 const FILES = ['index.html', 'style.css', 'native.js', 'data.js', 'stories.js', 'cast-chat-a.js', 'cast-chat-b.js', 'addons.js', 'monster-pack.js', 'date-pack.js', 'dark-pack.js', 'court-pack-a.js', 'court-pack-b.js', 'games-pack.js', 'games-pack.css', 'special-dates.js', 'bonus-a.js', 'bonus-b.js', 'bonus-packs.js', 'app.js', 'favicon.png', 'apple-touch-icon.png'];
-const DIRS = ['vendor', 'fonts'];
+const DIRS = ['vendor', 'fonts', 'banners'];
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });

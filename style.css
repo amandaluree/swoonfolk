@@ -305,6 +305,18 @@ h1, h2, h3, h4 { margin: 0; }
 .f-ok { background: #e6f4ff; color: #2b6cb0; }
 .f-meh { background: #f2eef4; color: var(--muted); }
 .date-card .btn.big { margin-top: auto; }
+/* banner art (banners/*.webp): a soft dark fade keeps the white text readable */
+.venue.art { background: linear-gradient(180deg, rgba(20, 10, 30, .05) 25%, rgba(20, 10, 30, .85)), var(--art) center / cover; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.venue.art.ink, .venue.art.ink small, .venue.art small { color: #fff; }
+.venue.art .v-emoji { visibility: hidden; }
+.date-hero.art {
+  aspect-ratio: 2 / 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  padding-bottom: 44px; margin-bottom: -28px;
+  background: linear-gradient(180deg, rgba(20, 10, 30, 0) 35%, rgba(20, 10, 30, .75)), var(--art) center / cover;
+}
+.date .date-hero.art, .date.light .date-hero.art { color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.date-hero.art .v-emoji { display: none; }
+.date-card { position: relative; z-index: 1; }
 
 /* ---------- ending ---------- */
 .ending { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 30px 20px 24px; background: linear-gradient(180deg, var(--a), var(--b) 45%, var(--bg) 45%); text-align: center; }
