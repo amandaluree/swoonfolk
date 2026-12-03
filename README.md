@@ -63,7 +63,7 @@ Up to 3 profiles, each its own persona with its own matches. Progress is saved i
 | `data.js` | Characters, chat lines, dates, relationships, consent lines, hangouts, break-ups and other content |
 | `stories.js` | The 4-chapter storyline for every character |
 | `monster-pack.js`, `date-pack.js`, `dark-pack.js`, `court-pack-a.js` + `court-pack-b.js`, `games-pack.js` + `games-pack.css` | The add-on packs |
-| `addons.js` | Avatar add-on pieces drawn onto the cartoon faces (wolf ears, fins, fangs, pointed ears, ghostly glow, stone horns, pearls, courier strap) and which Monster Pack type wears which (`TYPE_ADDONS`). Ready to reuse as player add-ons later |
+| `addons.js` | Avatar add-on pieces drawn onto the cartoon faces, one per pack character type (`TYPE_ADDONS`): wolf ears, fangs, crowns, hats, masks, armour and so on. Ready to reuse as player add-ons later |
 | `special-dates.js` | The six sparkle-booked special dates |
 | `bonus-a.js`, `bonus-b.js`, `bonus-packs.js` | Bonus chapters (main cast, and pack characters by type) |
 | `heat-pack.js` | Shelved draft of an 18+ level-5 pack (not loaded, not shown anywhere in the game) |

@@ -613,7 +613,7 @@ const COURT_B = [
       female:    { name: 'Mirelle', pronouns: 'she/her',
         look: { top: 'frizzle', hairColor: 'b58143', skinColor: 'f4ece8', clothing: 'shirtScoopNeck', clothesColor: '6a3093' } },
       nonbinary: { name: 'Juniper', pronouns: 'they/them',
-        look: { top: 'hat', hairColor: '724133', skinColor: 'edb98a', accessories: 'kurt', accessoriesProbability: '100', clothing: 'collarAndSweater', clothesColor: '7a3e1d' } },
+        look: { top: 'shaggy', hairColor: '724133', skinColor: 'edb98a', accessories: 'kurt', accessoriesProbability: '100', clothing: 'collarAndSweater', clothesColor: '7a3e1d' } },
     },
     stories: [
       {
