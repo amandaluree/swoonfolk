@@ -127,9 +127,14 @@ h1, h2, h3, h4 { margin: 0; }
   display: flex; gap: 12px; align-items: center; padding: 12px 14px;
   background: var(--toast); backdrop-filter: blur(10px);
   border-radius: 20px; box-shadow: 0 12px 30px rgba(60, 20, 80, .22);
-  transform: translateY(-140%); transition: transform .4s cubic-bezier(.2, 1.3, .4, 1); cursor: pointer;
+  transform: translateY(calc(-100% - 60px)); cursor: pointer; touch-action: none; user-select: none;
+  /* fully hidden once it has slid away, so it never peeks out under the status bar */
+  visibility: hidden; transition: transform .4s cubic-bezier(.2, 1.3, .4, 1), opacity .2s, visibility 0s .4s;
 }
-.toast.show { transform: translateY(0); }
+.toast.show { transform: translateY(0); visibility: visible; transition: transform .4s cubic-bezier(.2, 1.3, .4, 1), opacity .2s, visibility 0s; }
+.toast.drag { transition: none; }
+/* the header with who you're talking to stays pinned while the screen scrolls */
+.screen > .chat-head { position: sticky; top: 0; z-index: 5; }
 .toast b { display: block; font-size: 14px; }
 .toast span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; color: var(--muted); }
 

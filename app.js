@@ -1288,11 +1288,54 @@
   function toast(c, title, text, onClick) {
     NATIVE.haptic(c ? 'Medium' : 'Light');
     $toast.innerHTML = `${c ? avatar(c, 38) : '<img class="toast-logo" src="apple-touch-icon.png" alt="">'}<div><b>${esc(title)}</b><span>${esc(text)}</span></div>`;
-    $toast.onclick = () => { $toast.classList.remove('show'); onClick(); };
+    $toast.onclick = () => { if (toastSwiped) return; hideToast(); onClick(); };
+    $toast.style.transform = '';
     $toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => $toast.classList.remove('show'), 4500);
+    toastTimer = setTimeout(hideToast, 4500);
   }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    $toast.classList.remove('show', 'drag');
+    $toast.style.transform = '';
+    $toast.style.opacity = '';
+  }
+  // swipe the notification up or sideways to dismiss it
+  let toastDrag = null, toastSwiped = false;
+  $toast.addEventListener('pointerdown', e => {
+    toastDrag = { x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+    toastSwiped = false;
+    clearTimeout(toastTimer);
+  });
+  window.addEventListener('pointermove', e => {
+    if (!toastDrag) return;
+    const dx = e.clientX - toastDrag.x, dy = Math.min(0, e.clientY - toastDrag.y);
+    toastDrag.dx = dx; toastDrag.dy = dy;
+    if (Math.abs(dx) > 6 || dy < -6) {
+      toastSwiped = true;
+      $toast.classList.add('drag');
+      $toast.style.transform = `translate(${dx}px, ${dy}px)`;
+      $toast.style.opacity = String(Math.max(0.2, 1 - Math.max(Math.abs(dx), -dy) / 200));
+    }
+  });
+  const endToastDrag = () => {
+    if (!toastDrag) return;
+    const { dx, dy } = toastDrag;
+    toastDrag = null;
+    $toast.classList.remove('drag');
+    if (Math.abs(dx) > 70 || dy < -30) {
+      $toast.style.transform = Math.abs(dx) > 70 ? `translate(${dx > 0 ? 120 : -120}%, 0)` : '';
+      $toast.style.opacity = '0';
+      setTimeout(hideToast, 200);
+    } else {
+      $toast.style.transform = '';
+      $toast.style.opacity = '';
+      toastTimer = setTimeout(hideToast, 3000);
+    }
+    setTimeout(() => { toastSwiped = false; }, 50);
+  };
+  window.addEventListener('pointerup', endToastDrag);
+  window.addEventListener('pointercancel', endToastDrag);
   function bump(id, title, text) {
     const m = state.matches[id];
     if (!m) return;
