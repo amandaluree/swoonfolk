@@ -76,6 +76,8 @@
     get img() {
       if (this._img) return this._img;
       const look = { ...AVATAR_BASE, ...(LOOKS[c.id] || {}) };
+      // an eyewear add-on (goggles, mask) replaces the avatar's own glasses, so nobody wears two pairs
+      if (c.addon && typeof AVATAR_ADDONS !== 'undefined' && AVATAR_ADDONS[c.addon]?.eyewear) look.accessoriesProbability = '0';
       let src = avatarSrc({ seed: c.id, ...look });
       // pack creatures wear an add-on piece (wolf ears, fangs...) from addons.js
       if (c.addon && typeof withAddon === 'function') src = withAddon(src, c.addon, look);

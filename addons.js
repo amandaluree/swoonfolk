@@ -5,6 +5,7 @@
    back(look)  draws behind the avatar (hair covers the base of ears and horns)
    front(look) draws on top
    fade        makes the whole avatar see-through
+   eyewear     the piece is glasses/goggles/a mask, so the avatar's own glasses are left off
    Later these can be sold or earned as add-ons for the player's own avatar too. */
 const AVATAR_ADDONS = (() => {
   const hair = (l, d = '4a312c') => '#' + (l.hairColor || d);
@@ -96,6 +97,7 @@ const AVATAR_ADDONS = (() => {
     },
     mask: {
       label: 'Domino mask',
+      eyewear: true,
       front: () => `<path fill-rule="evenodd" fill="#1d1d26" d="M76 104 Q110 86 140 100 Q170 86 204 104 Q206 128 176 131 Q156 133 140 119 Q124 133 104 131 Q74 128 76 104 Z ` +
         `M95 112 a15 10 0 1 0 30 0 a15 10 0 1 0 -30 0 Z M155 112 a15 10 0 1 0 30 0 a15 10 0 1 0 -30 0 Z"/>` +
         `<path d="M78 108 L60 100 L64 114 Z M202 108 L220 100 L216 114 Z" fill="#1d1d26"/>`,
@@ -119,6 +121,7 @@ const AVATAR_ADDONS = (() => {
     },
     goggles: {
       label: 'Flight goggles',
+      eyewear: true,
       front: () => `<rect x="78" y="54" width="124" height="10" rx="3" fill="#5a3a22"/>` +
         [118, 162].map(x => `<circle cx="${x}" cy="58" r="17" fill="#b07a45" stroke="#5a3a22" stroke-width="3"/><circle cx="${x}" cy="58" r="11" fill="#8fd3e8"/><circle cx="${x - 4}" cy="54" r="3" fill="#fff" opacity=".8"/>`).join(''),
     },
