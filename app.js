@@ -761,7 +761,7 @@
     // a running Games Pack game owns its own DOM and timers: lift it out and put it back
     const live = gpRun && gpRun.view === view ? gpRun.el : null;
     if (live) live.remove();
-    $screen.innerHTML = r();
+    $screen.innerHTML = r() + (view.screen === 'home' && !state.tutorialDone && state.profile ? renderTutorial() : '');
     const slot = document.getElementById('gp-slot');
     if (slot) { if (live) slot.replaceWith(live); else mountPackGame(slot); }
     $screen.scrollTop = keepScroll;
@@ -770,6 +770,31 @@
     if (msgs) msgs.scrollTop = msgs.scrollHeight;
     const focus = $screen.querySelector('[autofocus]');
     if (focus) focus.focus();
+  }
+
+  /* ----- 📘 how to play: a short walkthrough the first time you reach the home screen (replay it from your profile) ----- */
+  const TUTORIAL = [
+    { emoji: '💘', title: 'Matches come to you', text: 'People who fit what you\'re into show up here as notifications. Tap anyone to start chatting.' },
+    { emoji: '💬', title: 'Pick your replies', text: 'Answer 💗 sweet, 😏 witty or 🔥 bold, or ✏️ type your own. Everyone loves a different style. Tap their picture to see their profile.' },
+    { emoji: '💖', title: 'Keep, pass, favorite', text: 'You can have 10 undecided matches at once. Tap 💖 Keep or 🙅 Pass at the top of a chat, and ☆ to pin your favorites up top.' },
+    { emoji: '📍', title: 'Dates and stories', text: 'Go on dates, play games together, and unlock each person\'s 4-chapter story. Every chapter leaves a keepsake in your 📒 scrapbook.' },
+    { emoji: '⚡', title: 'Everyone needs a breather', text: 'Each person has a little energy per visit. When it runs out they step away for a few minutes, so go say hi to someone else.' },
+    { emoji: '✨', title: 'Earn sparkles', text: 'Claim your 🔥 daily streak, win games and finish stories. Spend sparkles on gifts, hints and new dating packs.' },
+    { emoji: '🎁', title: 'A gift to start', text: 'Pick a free welcome guest from a dating pack on your home screen. Have fun, and swoon responsibly. 💞' },
+  ];
+  let tutStep = 0;
+  function renderTutorial() {
+    const steps = TUTORIAL.filter(s => s.emoji !== '🎁' || welcomeOpen());
+    const i = Math.min(tutStep, steps.length - 1), s = steps[i], last = i === steps.length - 1;
+    return `<div class="tut" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+      <div class="tut-card">
+        <div class="tut-emoji" aria-hidden="true">${s.emoji}</div>
+        <h2 id="tutTitle">${s.title}</h2>
+        <p>${s.text}</p>
+        <div class="tut-dots" aria-label="Step ${i + 1} of ${steps.length}">${steps.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div>
+        <button class="btn primary big" data-act="${last ? 'tutDone' : 'tutNext'}" autofocus>${last ? 'Let\'s go 💞' : 'Next'}</button>
+        ${last ? '' : '<button class="btn ghost" data-act="tutDone">Skip</button>'}
+      </div></div>`;
   }
 
   const RENDER = {
@@ -1591,11 +1616,10 @@
     return `
       <header class="chat-head">
         <button class="back" data-act="home" aria-label="Back">‹</button>
-        ${avatar(c, 40)}
-        <div class="who"><b>${c.name} ${resting(m) ? '<small class="zz">💤 away</small>' : `<small class="energy" title="Energy left this visit">⚡${Math.max(0, energyOf(m))}</small>`}</b><span>${hearts(m.affection)} <button class="heat h${Math.min(h, 2)}" data-act="charProfile" data-arg="${c.id}">${relOf(m).emoji} ${relOf(m).label}${h > 0 ? ` · <span aria-label="Heat ${curHeat(m)} of ${h}">${'🌶️'.repeat(curHeat(m))}<span class="dim-pep">${'🌶️'.repeat(h - curHeat(m))}</span></span>` : ''}</button></span></div>
+        <button class="av-btn" data-act="charProfile" data-arg="${c.id}" aria-label="View ${esc(c.name)}'s profile">${avatar(c, 40)}</button>
+        <div class="who"><b><button class="name-btn" data-act="charProfile" data-arg="${c.id}" tabindex="-1">${c.name}</button> ${resting(m) ? '<small class="zz">💤 away</small>' : `<small class="energy" title="Energy left this visit">⚡${Math.max(0, energyOf(m))}</small>`}</b><span>${hearts(m.affection)} <button class="heat h${Math.min(h, 2)}" data-act="charProfile" data-arg="${c.id}">${relOf(m).emoji} ${relOf(m).label}${h > 0 ? ` · <span aria-label="Heat ${curHeat(m)} of ${h}">${'🌶️'.repeat(curHeat(m))}<span class="dim-pep">${'🌶️'.repeat(h - curHeat(m))}</span></span>` : ''}</button></span></div>
         ${m.ended ? '' : `<button class="fav-btn ${m.fav ? 'on' : ''}" data-act="toggleFav" data-arg="${c.id}" aria-pressed="${!!m.fav}" aria-label="${m.fav ? 'Remove from favorites' : 'Add to favorites'}" title="${m.fav ? 'Favorite' : 'Add to favorites'}">${m.fav ? '⭐' : '☆'}</button>`}
         <button class="gift-btn" data-act="gifts" ${busy ? 'disabled' : ''} aria-label="Send a gift">🎁</button>
-        <button class="info" data-act="charProfile" data-arg="${c.id}" aria-label="View profile">ⓘ</button>
       </header>
       ${!m.ended && !kept(m) ? `<div class="decide-bar"><span>Keep ${esc(c.name)}?</span>
         <button class="btn primary slim" data-act="keepMatch" data-arg="${c.id}">💖 Keep</button>
@@ -2583,6 +2607,7 @@
           }).join('')}</div>
         </div>
         <button class="packs-link" data-act="packs">🛍️ <span><b>Dating packs</b>${packsOwned()} of ${packList().length} unlocked · See all packs</span> ›</button>
+        <button class="btn soft how-to" data-act="howToPlay">📘 How to play</button>
         <div class="card">
           <h4>Appearance</h4>
           <div class="seg">${[['auto', '🌗 Auto'], ['light', '☀️ Light'], ['dark', '🌙 Dark']].map(([k, l]) =>
@@ -2743,6 +2768,9 @@
     meetMore() { meetMore(); },
     packOpen(k) { view.open = view.open === k ? null : k; render(); },
     welcome() { go({ screen: 'welcome', wg: {} }); },
+    tutNext() { tutStep++; render(); },
+    tutDone() { tutStep = 0; state.tutorialDone = true; save(); render(); },
+    howToPlay() { tutStep = 0; state.tutorialDone = false; go({ screen: 'home' }); },
     welcomeG(arg) { const [k, g] = arg.split(':'); view.wg = { ...(view.wg || {}), [k]: g }; render(); },
     welcomeClaim(arg) { welcomeClaim(arg); },
     unlockDates() { if (DATES) buyPack('datePack'); },
