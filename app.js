@@ -2296,7 +2296,7 @@
   }
   const venueStyle = v => `--a:${v.colors[0]};--b:${v.colors[1]};--tint:${venueInk(v.colors).tint}`;
   // banner art in banners/<id>.webp (1200 x 600). Venues without one keep their gradient and emoji.
-  const BANNERS = new Set(['coffee', 'movies', 'park', 'dinner', 'minigolf', 'amusement', 'aquarium', 'cooking',
+  const BANNERS = new Set(['coffee', 'movies', 'park', 'arcade', 'dinner', 'bookstore', 'minigolf', 'amusement', 'aquarium', 'cooking',
     'stargazing', 'rollerrink', 'pottery', 'escaperoom', 'masquerade', 'balloon', 'lanterns', 'museum', 'cabin',
     'nightmarket', 'hang-game', 'hang-picnic', 'hang-karaoke']);
   const hasArt = id => BANNERS.has(id);
