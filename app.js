@@ -1217,13 +1217,13 @@
 
   /* ----- 🎁 welcome guest: once per device, pick one person from a dating pack to meet for free
      (each pack's headline character, or a random 🎲 mystery guest from any pack). A taste of the pack. ----- */
-  const GENDERS = [['female', '♀', 'Female'], ['male', '♂', 'Male'], ['nonbinary', '⚲', 'Non-binary']];
+  const CAST_GENDERS = [['female', '♀', 'Female'], ['male', '♂', 'Male'], ['nonbinary', '⚲', 'Non-binary']];
   const welcomeOpen = () => !state.welcomeGuest && !!state.profile && CAST_PACKS.some(cp => !state[cp.key]);
   const seenAnywhere = id => state.slots.some(s => s.matches[id] || s.queue.includes(id));
   function welcomeGender(cp) {
     const t = cp.data.creatures[0], pick = (view.wg || {})[cp.key];
     if (pick && t.variants[pick]) return pick;
-    return GENDERS.map(([g]) => g).find(g => state.profile.interests.includes(g) && t.variants[g]) || 'female';
+    return CAST_GENDERS.map(([g]) => g).find(g => state.profile.interests.includes(g) && t.variants[g]) || 'female';
   }
   function renderWelcome() {
     const card = cp => {
@@ -1234,7 +1234,7 @@
       const g = welcomeGender(cp), c = CHAR[`${t.type}_${g}`];
       return `<div class="pack ${cp.cls} wg-card">${avatar(c, 64)}<div>
         <b>${esc(c.name)}, the ${esc(c.creature.toLowerCase())}</b><small>${esc(cp.name)} · ${esc(c.bio)}</small>
-        <div class="seg mini" role="group" aria-label="${esc(t.creature)}">${GENDERS.filter(([gg]) => t.variants[gg]).map(([gg, sym, label]) =>
+        <div class="seg mini" role="group" aria-label="${esc(t.creature)}">${CAST_GENDERS.filter(([gg]) => t.variants[gg]).map(([gg, sym, label]) =>
           `<button class="sym ${gg === g ? 'on' : ''}" data-act="welcomeG" data-arg="${cp.key}:${gg}" aria-pressed="${gg === g}" aria-label="${label}: ${esc(t.variants[gg].name)}">${sym}</button>`).join('')}</div>
         <button class="btn primary" data-act="welcomeClaim" data-arg="${cp.key}">Meet ${esc(c.name)}</button></div></div>`;
     };
