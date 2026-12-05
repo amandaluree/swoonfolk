@@ -94,7 +94,7 @@ To test purchases without paying:
 ## 7. Store listing (copy and paste)
 
 **Name:** Swoonfolk
-**Subtitle (iOS, 30 chars max):** Queer romance, your way
+**Subtitle (iOS, 30 chars max):** Queer dating sim & love story
 **Short description (Google, 80 max):** A queer-friendly romance story game. Match, flirt, date, and fall for someone.
 **Category:** Games → Simulation (secondary: Games → Role Playing / Adventure)
 **Keywords (iOS, 100 chars max):** `romance,dating sim,lgbtq,queer,otome,visual novel,story,choices,love,interactive,monster`
